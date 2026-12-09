@@ -183,7 +183,7 @@ public interface IVpnEngine
         IProgress<SmartConnectProgress>? progress = null,
         CancellationToken ct = default);
 
-    (bool WireGuardInstalled, string? WireGuardPath, bool OpenVpnInstalled, string? OpenVpnPath) GetEngineReadiness();
+    Task<(bool WireGuardInstalled, string? WireGuardPath, bool OpenVpnInstalled, string? OpenVpnPath)> GetEngineReadinessAsync(CancellationToken ct = default);
 }
 
 public interface IRobloxMonitorService : IDisposable

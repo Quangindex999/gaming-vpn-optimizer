@@ -72,7 +72,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public async Task InitializeAsync()
     {
-        RefreshEngineReadiness();
+        await RefreshEngineReadinessAsync();
         try
         {
             var (ipv4, _, geo) = await _diagnostics.GetPublicIpInfoAsync();
@@ -87,9 +87,9 @@ public sealed partial class DashboardViewModel : ObservableObject
         }
     }
 
-    public void RefreshEngineReadiness()
+    public async Task RefreshEngineReadinessAsync()
     {
-        var (wg, wgPath, ovpn, ovpnPath) = _vpnEngine.GetEngineReadiness();
+        var (wg, wgPath, ovpn, ovpnPath) = await _vpnEngine.GetEngineReadinessAsync();
         bool admin = _optimizer.IsElevatedAdministrator();
 
         if (wg || ovpn)
@@ -174,7 +174,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     private void OnVpnStatusChanged(object? sender, VpnTunnelStatus s)
     {
-        Application.Current?.Dispatcher.Invoke(() =>
+        Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             ConnectionState = s.State;
             IsConnected = s.State == ConnectionState.Connected;

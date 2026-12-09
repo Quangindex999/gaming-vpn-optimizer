@@ -68,7 +68,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         _vpnEngine.StatusChanged += (_, s) =>
         {
-            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
             {
                 HeaderVpnState = s.State;
                 HeaderVpnLabel = s.State == ConnectionState.Connected && s.ActiveServer is not null
@@ -87,16 +87,22 @@ public sealed partial class MainViewModel : ObservableObject
         _localization.ApplyLanguage(s.Language);
         LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
 
-        await Dashboard.InitializeAsync();
-        await Servers.LoadAsync();
-        await SmartConnect.LoadAsync();
-        await NetworkLab.LoadAsync();
-        await RobloxMode.LoadAsync();
-        await Optimizer.LoadAsync();
-        await Profiles.LoadAsync();
-        await History.LoadAsync();
-        await Settings.LoadAsync();
-        About.RefreshMatrix();
+        await Task.WhenAll(
+            SafeRunAsync(() => Dashboard.InitializeAsync()),
+            SafeRunAsync(() => Servers.LoadAsync()),
+            SafeRunAsync(() => SmartConnect.LoadAsync()),
+            SafeRunAsync(() => NetworkLab.LoadAsync()),
+            SafeRunAsync(() => RobloxMode.LoadAsync()),
+            SafeRunAsync(() => Optimizer.LoadAsync()),
+            SafeRunAsync(() => Profiles.LoadAsync()),
+            SafeRunAsync(() => History.LoadAsync()),
+            SafeRunAsync(() => Settings.LoadAsync()),
+            SafeRunAsync(() => About.RefreshMatrixAsync()));
+    }
+
+    private static async Task SafeRunAsync(Func<Task> action)
+    {
+        try { await action(); } catch { }
     }
 
     [RelayCommand]
@@ -121,8 +127,8 @@ public sealed partial class MainViewModel : ObservableObject
         };
 
         if (key == "History") _ = History.LoadAsync();
-        if (key == "About") About.RefreshMatrix();
-        if (key == "Dashboard") Dashboard.RefreshEngineReadiness();
+        if (key == "About") _ = About.RefreshMatrixAsync();
+        if (key == "Dashboard") _ = Dashboard.RefreshEngineReadinessAsync();
     }
 
     [RelayCommand]

@@ -106,12 +106,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         EnableDesktopNotifications = s.EnableDesktopNotifications;
         TelemetryEnabled = s.TelemetryEnabled;
 
-        RefreshProtocolReadiness();
+        await RefreshProtocolReadinessAsync();
     }
 
-    public void RefreshProtocolReadiness()
+    public async Task RefreshProtocolReadinessAsync()
     {
-        var (wg, wgPath, ovpn, ovpnPath) = _vpnEngine.GetEngineReadiness();
+        var (wg, wgPath, ovpn, ovpnPath) = await _vpnEngine.GetEngineReadinessAsync();
         ProtocolReadinessText =
             $"WireGuard Engine: {(wg ? $"Detected ({wgPath})" : "Not Installed (Requires WireGuard for Windows)")}\n" +
             $"OpenVPN Engine: {(ovpn ? $"Detected ({ovpnPath})" : "Not Installed (Requires OpenVPN Community Client)")}";
@@ -163,7 +163,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         await _settingsStore.SaveAsync(current);
         _localization.ApplyLanguage(Language);
-        RefreshProtocolReadiness();
+        await RefreshProtocolReadinessAsync();
         SaveStatusMessage = $"Settings saved successfully at {DateTime.Now:T}.";
     }
 
@@ -222,7 +222,7 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
 
-    public string AppVersion => "1.0.0 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "1.0.1 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(IVpnEngine vpnEngine, IWindowsOptimizerService optimizer)
@@ -231,9 +231,9 @@ public sealed partial class AboutViewModel : ObservableObject
         _optimizer = optimizer;
     }
 
-    public void RefreshMatrix()
+    public async Task RefreshMatrixAsync()
     {
-        var (wg, wgPath, ovpn, ovpnPath) = _vpnEngine.GetEngineReadiness();
+        var (wg, wgPath, ovpn, ovpnPath) = await _vpnEngine.GetEngineReadinessAsync();
         bool admin = _optimizer.IsElevatedAdministrator();
 
         VerificationMatrix.Clear();

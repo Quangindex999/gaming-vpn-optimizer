@@ -41,12 +41,12 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
         try
         {
             IsAdmin = _optimizer.IsElevatedAdministrator();
-            var items = await _optimizer.InspectSystemAsync();
+            var items = await Task.Run(() => _optimizer.InspectSystemAsync());
             OptimizationItems.Clear();
             foreach (var it in items) OptimizationItems.Add(it);
             ApplyProfileSelection(SelectedProfile);
 
-            var diag = await _optimizer.CaptureTcpIpDiagnosticsAsync();
+            var diag = await Task.Run(() => _optimizer.CaptureTcpIpDiagnosticsAsync());
             ActiveAdapters.Clear();
             foreach (var a in diag.ActiveAdapters) ActiveAdapters.Add(a);
             SelectedAdapter = ActiveAdapters.FirstOrDefault();

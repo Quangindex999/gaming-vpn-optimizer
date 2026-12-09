@@ -48,9 +48,9 @@ public sealed class VpnConnectionManager : IVpnEngine, IDisposable
         _adapters = adapters.ToDictionary(a => a.Protocol);
     }
 
-    public (bool WireGuardInstalled, string? WireGuardPath, bool OpenVpnInstalled, string? OpenVpnPath) GetEngineReadiness()
+    public async Task<(bool WireGuardInstalled, string? WireGuardPath, bool OpenVpnInstalled, string? OpenVpnPath)> GetEngineReadinessAsync(CancellationToken ct = default)
     {
-        var settings = _settingsStore.LoadAsync().GetAwaiter().GetResult();
+        var settings = await _settingsStore.LoadAsync(ct).ConfigureAwait(false);
         string? wgPath = null;
         bool wgOk = _adapters.TryGetValue(VpnProtocol.WireGuard, out var wg) &&
                     wg.IsEngineInstalled(settings, out wgPath, out _);

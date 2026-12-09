@@ -200,7 +200,7 @@ public sealed partial class RobloxModeViewModel : ObservableObject
 
     private void OnMonitorUpdated(object? sender, RobloxRuntimeStatus s)
     {
-        Application.Current?.Dispatcher.Invoke(() =>
+        Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             IsRobloxRunning = s.IsRobloxRunning;
             ProcessStatusText = s.IsRobloxRunning ? $"Running ({s.ProcessName}, PID {s.ProcessId})" : "Not Running";

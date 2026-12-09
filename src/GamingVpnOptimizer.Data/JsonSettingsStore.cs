@@ -22,17 +22,17 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     public async Task<AppSettings> LoadAsync(CancellationToken ct = default)
     {
-        await _lock.WaitAsync(ct);
+        await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             if (!File.Exists(_paths.SettingsPath))
             {
                 var defaults = new AppSettings();
-                await SaveInternalAsync(defaults, ct);
+                await SaveInternalAsync(defaults, ct).ConfigureAwait(false);
                 return defaults;
             }
 
-            string json = await File.ReadAllTextAsync(_paths.SettingsPath, ct);
+            string json = await File.ReadAllTextAsync(_paths.SettingsPath, ct).ConfigureAwait(false);
             return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
         }
         catch
@@ -47,10 +47,10 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     public async Task SaveAsync(AppSettings settings, CancellationToken ct = default)
     {
-        await _lock.WaitAsync(ct);
+        await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await SaveInternalAsync(settings, ct);
+            await SaveInternalAsync(settings, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -61,7 +61,7 @@ public sealed class JsonSettingsStore : ISettingsStore
     public async Task<AppSettings> ResetToDefaultsAsync(CancellationToken ct = default)
     {
         var defaults = new AppSettings();
-        await SaveAsync(defaults, ct);
+        await SaveAsync(defaults, ct).ConfigureAwait(false);
         return defaults;
     }
 
@@ -70,7 +70,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         Directory.CreateDirectory(Path.GetDirectoryName(_paths.SettingsPath)!);
         string tempPath = _paths.SettingsPath + ".tmp";
         string json = JsonSerializer.Serialize(settings, JsonOptions);
-        await File.WriteAllTextAsync(tempPath, json, ct);
+        await File.WriteAllTextAsync(tempPath, json, ct).ConfigureAwait(false);
         File.Move(tempPath, _paths.SettingsPath, overwrite: true);
     }
 }
