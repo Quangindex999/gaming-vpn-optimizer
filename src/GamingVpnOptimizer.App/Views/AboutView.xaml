@@ -1,0 +1,43 @@
+<UserControl x:Class="GamingVpnOptimizer.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="{DynamicResource NavAbout}" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Gaming VPN Optimizer — Native Windows Desktop VPN Client, Network Laboratory, Roblox Mode &amp; Safe Windows Gaming Optimizer." Style="{StaticResource PageSubtitleStyle}" />
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Application Information" Style="{StaticResource SectionHeadingStyle}" />
+                    <TextBlock Text="{Binding AppVersion, StringFormat='Version: {0}'}" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding RuntimeInfo, StringFormat='Runtime: {0}'}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                    <TextBlock Text="Security &amp; Honesty Commitment: Zero fake servers, zero fabricated latency metrics, zero plain-text secrets, zero DLL injection or anti-cheat interference, and Windows security mechanisms (Defender, Firewall, Update, VBS) are never disabled." Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="Live Feature Verification &amp; System Readiness Matrix" Style="{StaticResource SectionHeadingStyle}" />
+                    <DataGrid ItemsSource="{Binding VerificationMatrix}" Height="390">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="105" />
+                            <DataGridTextColumn Header="Feature" Binding="{Binding FeatureName}" Width="240" />
+                            <DataGridTemplateColumn Header="Status" Width="190">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="9" Height="9" Fill="{Binding Status, Converter={StaticResource VerificationStatusToBrush}}" Margin="0,0,6,0" />
+                                            <TextBlock Text="{Binding Status}" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Verification &amp; External Requirements" Binding="{Binding Notes}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

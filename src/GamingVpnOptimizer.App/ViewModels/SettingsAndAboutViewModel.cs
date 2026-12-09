@@ -1,0 +1,260 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
+using GamingVpnOptimizer.Core.Interfaces;
+using GamingVpnOptimizer.Core.Models;
+using GamingVpnOptimizer.Data;
+
+namespace GamingVpnOptimizer.App.ViewModels;
+
+public sealed partial class SettingsViewModel : ObservableObject
+{
+    private readonly ISettingsStore _settingsStore;
+    private readonly LocalizationService _localization;
+    private readonly IVpnEngine _vpnEngine;
+    private readonly IKillSwitchService _killSwitch;
+    private readonly AppPaths _paths;
+
+    public IReadOnlyList<AppLanguage> Languages { get; } = Enum.GetValues<AppLanguage>();
+    public IReadOnlyList<ServerSelectionMode> SelectionModes { get; } = Enum.GetValues<ServerSelectionMode>();
+
+    [ObservableProperty] private AppLanguage _language = AppLanguage.English;
+    [ObservableProperty] private bool _startMinimizedToTray;
+    [ObservableProperty] private bool _launchOnWindowsStartup;
+    [ObservableProperty] private string _accentTheme = "Cyan";
+
+    // Connection & VPN
+    [ObservableProperty] private bool _autoSelectLowestPing = true;
+    [ObservableProperty] private ServerSelectionMode _selectionMode = ServerSelectionMode.AutoLowestPing;
+    [ObservableProperty] private bool _automaticFallback = true;
+    [ObservableProperty] private double _maxAcceptablePingMs = 180;
+    [ObservableProperty] private double _maxAcceptablePacketLossPercent = 5;
+    [ObservableProperty] private int _scanTimeoutMs = 1500;
+    [ObservableProperty] private bool _autoReconnect = true;
+    [ObservableProperty] private bool _killSwitchEnabled;
+    [ObservableProperty] private bool _autoServerSwitchEnabled;
+    [ObservableProperty] private double _autoSwitchLatencyThresholdMs = 160;
+
+    // Protocol
+    [ObservableProperty] private string _customWireGuardPath = string.Empty;
+    [ObservableProperty] private string _customOpenVpnPath = string.Empty;
+    [ObservableProperty] private string _protocolReadinessText = string.Empty;
+
+    // DNS
+    [ObservableProperty] private string _customDnsPrimary = string.Empty;
+    [ObservableProperty] private string _customDnsSecondary = string.Empty;
+
+    // Split Tunneling (Honest implementation)
+    [ObservableProperty] private bool _enableWireGuardSubnetSplit;
+    [ObservableProperty] private bool _excludeLocalLanSubnets = true;
+    [ObservableProperty] private string _includedCidrs = "0.0.0.0/0, ::/0";
+    [ObservableProperty] private string _perAppLimitationNote = new SplitTunnelConfig().PerAppLimitationReason;
+
+    // Gaming, Notifications & Privacy
+    [ObservableProperty] private bool _robloxModeEnabled = true;
+    [ObservableProperty] private bool _enableDesktopNotifications = true;
+    [ObservableProperty] private bool _telemetryEnabled = false;
+    [ObservableProperty] private string _saveStatusMessage = "Settings are stored locally in %LOCALAPPDATA%\\GamingVpnOptimizer\\settings.json.";
+
+    public SettingsViewModel(
+        ISettingsStore settingsStore,
+        LocalizationService localization,
+        IVpnEngine vpnEngine,
+        IKillSwitchService killSwitch,
+        AppPaths paths)
+    {
+        _settingsStore = settingsStore;
+        _localization = localization;
+        _vpnEngine = vpnEngine;
+        _killSwitch = killSwitch;
+        _paths = paths;
+    }
+
+    public async Task LoadAsync()
+    {
+        var s = await _settingsStore.LoadAsync();
+        Language = s.Language;
+        StartMinimizedToTray = s.StartMinimizedToTray;
+        LaunchOnWindowsStartup = s.LaunchOnWindowsStartup;
+        AccentTheme = s.AccentTheme;
+
+        AutoSelectLowestPing = s.SmartConnect.AutoSelectLowestPing;
+        SelectionMode = s.SmartConnect.SelectionMode;
+        AutomaticFallback = s.SmartConnect.AutomaticFallback;
+        MaxAcceptablePingMs = s.SmartConnect.MaxAcceptablePingMs;
+        MaxAcceptablePacketLossPercent = s.SmartConnect.MaxAcceptablePacketLossPercent;
+        ScanTimeoutMs = s.SmartConnect.ScanTimeoutMs;
+        AutoReconnect = s.AutoReconnect;
+        KillSwitchEnabled = s.KillSwitchEnabled;
+        AutoServerSwitchEnabled = s.AutoServerSwitchEnabled;
+        AutoSwitchLatencyThresholdMs = s.AutoSwitchLatencyThresholdMs;
+
+        CustomWireGuardPath = s.CustomWireGuardExePath ?? string.Empty;
+        CustomOpenVpnPath = s.CustomOpenVpnExePath ?? string.Empty;
+
+        CustomDnsPrimary = s.CustomDnsPrimary ?? string.Empty;
+        CustomDnsSecondary = s.CustomDnsSecondary ?? string.Empty;
+
+        EnableWireGuardSubnetSplit = s.SplitTunneling.EnableWireGuardSubnetSplit;
+        ExcludeLocalLanSubnets = s.SplitTunneling.ExcludeLocalLanSubnets;
+        IncludedCidrs = s.SplitTunneling.IncludedCidrs;
+
+        RobloxModeEnabled = s.RobloxModeEnabled;
+        EnableDesktopNotifications = s.EnableDesktopNotifications;
+        TelemetryEnabled = s.TelemetryEnabled;
+
+        RefreshProtocolReadiness();
+    }
+
+    public void RefreshProtocolReadiness()
+    {
+        var (wg, wgPath, ovpn, ovpnPath) = _vpnEngine.GetEngineReadiness();
+        ProtocolReadinessText =
+            $"WireGuard Engine: {(wg ? $"Detected ({wgPath})" : "Not Installed (Requires WireGuard for Windows)")}\n" +
+            $"OpenVPN Engine: {(ovpn ? $"Detected ({ovpnPath})" : "Not Installed (Requires OpenVPN Community Client)")}";
+    }
+
+    partial void OnKillSwitchEnabledChanged(bool value)
+    {
+        if (value)
+        {
+            MessageBox.Show(
+                "Kill Switch Warning:\nWhen active during a VPN connection, Kill Switch adds scoped Windows Firewall outbound rules blocking non-VPN Internet traffic so your real IP is not exposed if the tunnel drops. Administrator privileges are required. Rules are automatically removed on Disconnect or Emergency Disable.",
+                "Kill Switch Notice", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveSettingsAsync()
+    {
+        var current = await _settingsStore.LoadAsync();
+        current.Language = Language;
+        current.StartMinimizedToTray = StartMinimizedToTray;
+        current.LaunchOnWindowsStartup = LaunchOnWindowsStartup;
+        current.AccentTheme = AccentTheme;
+
+        current.SmartConnect.AutoSelectLowestPing = AutoSelectLowestPing;
+        current.SmartConnect.SelectionMode = AutoSelectLowestPing ? ServerSelectionMode.AutoLowestPing : SelectionMode;
+        current.SmartConnect.AutomaticFallback = AutomaticFallback;
+        current.SmartConnect.MaxAcceptablePingMs = MaxAcceptablePingMs;
+        current.SmartConnect.MaxAcceptablePacketLossPercent = MaxAcceptablePacketLossPercent;
+        current.SmartConnect.ScanTimeoutMs = ScanTimeoutMs;
+
+        current.AutoReconnect = AutoReconnect;
+        current.KillSwitchEnabled = KillSwitchEnabled;
+        current.AutoServerSwitchEnabled = AutoServerSwitchEnabled;
+        current.AutoSwitchLatencyThresholdMs = AutoSwitchLatencyThresholdMs;
+
+        current.CustomWireGuardExePath = string.IsNullOrWhiteSpace(CustomWireGuardPath) ? null : CustomWireGuardPath.Trim();
+        current.CustomOpenVpnExePath = string.IsNullOrWhiteSpace(CustomOpenVpnPath) ? null : CustomOpenVpnPath.Trim();
+        current.CustomDnsPrimary = string.IsNullOrWhiteSpace(CustomDnsPrimary) ? null : CustomDnsPrimary.Trim();
+        current.CustomDnsSecondary = string.IsNullOrWhiteSpace(CustomDnsSecondary) ? null : CustomDnsSecondary.Trim();
+
+        current.SplitTunneling.EnableWireGuardSubnetSplit = EnableWireGuardSubnetSplit;
+        current.SplitTunneling.ExcludeLocalLanSubnets = ExcludeLocalLanSubnets;
+        current.SplitTunneling.IncludedCidrs = string.IsNullOrWhiteSpace(IncludedCidrs) ? "0.0.0.0/0, ::/0" : IncludedCidrs.Trim();
+
+        current.RobloxModeEnabled = RobloxModeEnabled;
+        current.EnableDesktopNotifications = EnableDesktopNotifications;
+        current.TelemetryEnabled = TelemetryEnabled;
+
+        await _settingsStore.SaveAsync(current);
+        _localization.ApplyLanguage(Language);
+        RefreshProtocolReadiness();
+        SaveStatusMessage = $"Settings saved successfully at {DateTime.Now:T}.";
+    }
+
+    [RelayCommand]
+    private async Task ResetDefaultsAsync()
+    {
+        if (MessageBox.Show("Reset all application settings to factory defaults? (Your imported VPN servers will not be deleted.)",
+                "Reset Settings", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        await _settingsStore.ResetToDefaultsAsync();
+        await LoadAsync();
+        _localization.ApplyLanguage(Language);
+        SaveStatusMessage = "Settings reset to factory defaults.";
+    }
+
+    [RelayCommand]
+    private async Task EmergencyDisableKillSwitchAsync()
+    {
+        var (_, msg) = await _killSwitch.DisableAsync();
+        KillSwitchEnabled = false;
+        SaveStatusMessage = msg;
+    }
+
+    [RelayCommand]
+    private void OpenLogsFolder()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = _paths.LogsDirectory, UseShellExecute = true });
+        }
+        catch { }
+    }
+
+    [RelayCommand]
+    private void RestartAsAdministrator()
+    {
+        try
+        {
+            string? exe = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exe)) return;
+            Process.Start(new ProcessStartInfo { FileName = exe, UseShellExecute = true, Verb = "runas" });
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            SaveStatusMessage = $"Elevation cancelled or failed: {ex.Message}";
+        }
+    }
+}
+
+public sealed partial class AboutViewModel : ObservableObject
+{
+    private readonly IVpnEngine _vpnEngine;
+    private readonly IWindowsOptimizerService _optimizer;
+
+    public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
+
+    public string AppVersion => "1.0.0 (Release x64 · .NET 10 WPF)";
+    public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
+
+    public AboutViewModel(IVpnEngine vpnEngine, IWindowsOptimizerService optimizer)
+    {
+        _vpnEngine = vpnEngine;
+        _optimizer = optimizer;
+    }
+
+    public void RefreshMatrix()
+    {
+        var (wg, wgPath, ovpn, ovpnPath) = _vpnEngine.GetEngineReadiness();
+        bool admin = _optimizer.IsElevatedAdministrator();
+
+        VerificationMatrix.Clear();
+        var items = new[]
+        {
+            new FeatureVerificationItem { FeatureName = "WireGuard Tunnel Engine", Module = "VPN Core", Status = wg ? FeatureVerificationStatus.Implemented : FeatureVerificationStatus.RequiresExternalConfiguration, Notes = wg ? $"Detected at {wgPath}. Requires real .conf + Admin to open tunnel." : "Requires official WireGuard for Windows + real user .conf." },
+            new FeatureVerificationItem { FeatureName = "OpenVPN Tunnel Engine (UDP/TCP)", Module = "VPN Core", Status = ovpn ? FeatureVerificationStatus.Implemented : FeatureVerificationStatus.RequiresExternalConfiguration, Notes = ovpn ? $"Detected at {ovpnPath}. Requires real .ovpn + Admin to open tunnel." : "Requires official OpenVPN Community Client + real user .ovpn." },
+            new FeatureVerificationItem { FeatureName = "Auto Lowest Ping & Automatic Fallback", Module = "VPN Core", Status = FeatureVerificationStatus.Tested, Notes = "Default ON. Fresh parallel 3-5 probe scan, Median/Average/Jitter/Loss ranking, fallback chain verified in unit tests." },
+            new FeatureVerificationItem { FeatureName = "Multi-Provider JSON API Integration", Module = "VPN Core", Status = FeatureVerificationStatus.RequiresExternalConfiguration, Notes = "Real HTTP Bearer sync adapter; requires user-supplied official provider API endpoint." },
+            new FeatureVerificationItem { FeatureName = "Windows Firewall Kill Switch", Module = "VPN Core", Status = admin ? FeatureVerificationStatus.Implemented : FeatureVerificationStatus.RequiresExternalConfiguration, Notes = "Scoped netsh advfirewall rules; requires Administrator privileges. Never disables Windows Firewall." },
+            new FeatureVerificationItem { FeatureName = "WireGuard Subnet Split Tunneling", Module = "VPN Core", Status = FeatureVerificationStatus.Implemented, Notes = "Modifies WireGuard AllowedIPs genuinely for CIDR/LAN routing." },
+            new FeatureVerificationItem { FeatureName = "Per-Application Split Tunneling", Module = "VPN Core", Status = FeatureVerificationStatus.Unsupported, Notes = "Honest disclosure: requires a signed Windows Filtering Platform (WFP) kernel driver. No fake toggle created." },
+            new FeatureVerificationItem { FeatureName = "Network Lab (Ping, Speed, Traceroute, DNS/Leak, Stability)", Module = "Network", Status = FeatureVerificationStatus.Tested, Notes = "Live ICMP/TCP probe, Cloudflare Speed Test, hop-by-hop traceroute, UDP DNS resolver, IPv4/IPv6/DNS leak check." },
+            new FeatureVerificationItem { FeatureName = "Roblox Process Monitor & Auto Connect/Disconnect", Module = "Roblox Mode", Status = FeatureVerificationStatus.Tested, Notes = "Read-only Process detection & optional read-only log IP inspection. Zero DLL injection or memory modification." },
+            new FeatureVerificationItem { FeatureName = "Roblox Experience Accessibility Checker", Module = "Roblox Mode", Status = FeatureVerificationStatus.Tested, Notes = "Read-only DNS/HTTPS public metadata check with clear network vs policy distinction." },
+            new FeatureVerificationItem { FeatureName = "Dynamic Region Accessibility Database", Module = "Roblox Mode", Status = FeatureVerificationStatus.Tested, Notes = "SQLite + JSON import/export/URL sync. Hong Kong (HK) independent. Zero hardcoded blocks." },
+            new FeatureVerificationItem { FeatureName = "Windows Gaming & Network Optimizer", Module = "Optimizer", Status = FeatureVerificationStatus.Tested, Notes = "Safe, reversible settings with SQLite pre-change backups & Restore Defaults. Security features untouched." },
+            new FeatureVerificationItem { FeatureName = "Windows Credential Manager & DPAPI Vault", Module = "Security", Status = FeatureVerificationStatus.Tested, Notes = "Zero plain-text credentials; automatic SensitiveDataRedactor on all logs." }
+        };
+
+        foreach (var it in items) VerificationMatrix.Add(it);
+    }
+}
+

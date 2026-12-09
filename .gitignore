@@ -1,0 +1,17 @@
+bin/
+obj/
+.nuget/
+.vs/
+*.user
+*.suo
+*.log
+*.db
+*.db-shm
+*.db-wal
+dist/
+publish/
+TestResults/
+*.pfx
+*.key
+!samples/*.conf
+!samples/*.ovpn

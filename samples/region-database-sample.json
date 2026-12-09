@@ -1,0 +1,27 @@
+[
+  {
+    "CountryCode": "VN",
+    "CountryName": "Vietnam",
+    "AccessibilityStatus": 0,
+    "LastCheckedUtc": null,
+    "VerificationSource": "Sample Template (Unverified)",
+    "Notes": "Update AccessibilityStatus (0=Unverified, 1=Unknown, 2=Allowed, 3=Restricted) with verified evidence."
+  },
+  {
+    "CountryCode": "SG",
+    "CountryName": "Singapore",
+    "AccessibilityStatus": 0,
+    "LastCheckedUtc": null,
+    "VerificationSource": "Sample Template (Unverified)",
+    "Notes": "Priority Asia-Pacific hub."
+  },
+  {
+    "CountryCode": "HK",
+    "CountryName": "Hong Kong",
+    "AccessibilityStatus": 0,
+    "LastCheckedUtc": null,
+    "VerificationSource": "Sample Template (Unverified)",
+    "Notes": "Managed independently as a distinct region (HK)."
+  }
+]
+

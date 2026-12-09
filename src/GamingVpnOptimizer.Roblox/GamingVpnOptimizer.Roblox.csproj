@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>GamingVpnOptimizer.Roblox</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GamingVpnOptimizer.Core\GamingVpnOptimizer.Core.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.Network\GamingVpnOptimizer.Network.csproj" />
+  </ItemGroup>
+</Project>
+

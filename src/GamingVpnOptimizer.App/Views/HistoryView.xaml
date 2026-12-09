@@ -1,0 +1,53 @@
+<UserControl x:Class="GamingVpnOptimizer.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource NavHistory}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="0,0,8,0" />
+                <Button Content="Clear VPN History" Style="{StaticResource DangerButtonStyle}" Command="{Binding ClearConnectionHistoryCommand}" />
+            </StackPanel>
+        </DockPanel>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="VPN Sessions">
+                <DataGrid ItemsSource="{Binding ConnectionSessions}" Margin="0,12,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Started" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="140" />
+                        <DataGridTextColumn Header="Ended" Binding="{Binding EndedUtc.LocalDateTime, StringFormat=g, TargetNullValue=Active}" Width="140" />
+                        <DataGridTextColumn Header="Server" Binding="{Binding ServerName}" Width="160" />
+                        <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="110" />
+                        <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="100" />
+                        <DataGridTextColumn Header="Avg Ping" Binding="{Binding AverageLatencyMs, StringFormat={}{0:F1} ms, TargetNullValue=—}" Width="85" />
+                        <DataGridTextColumn Header="Public IP" Binding="{Binding AssignedPublicIp, TargetNullValue=—}" Width="125" />
+                        <DataGridTextColumn Header="Reason" Binding="{Binding EndReason}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="Roblox Gaming Sessions">
+                <DataGrid ItemsSource="{Binding RobloxSessions}" Margin="0,12,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Started" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="145" />
+                        <DataGridTextColumn Header="Ended" Binding="{Binding EndedUtc.LocalDateTime, StringFormat=g, TargetNullValue=Active}" Width="145" />
+                        <DataGridTextColumn Header="VPN Server" Binding="{Binding VpnServerName, TargetNullValue=Direct}" Width="160" />
+                        <DataGridTextColumn Header="Public IP" Binding="{Binding PublicIp, TargetNullValue=—}" Width="125" />
+                        <DataGridTextColumn Header="Avg VPN Ping" Binding="{Binding AverageVpnLatencyMs, StringFormat={}{0:F1} ms, TargetNullValue=—}" Width="105" />
+                        <DataGridTextColumn Header="Loss %" Binding="{Binding AveragePacketLossPercent, StringFormat=F1, TargetNullValue=—}" Width="75" />
+                        <DataGridTextColumn Header="Alerts" Binding="{Binding AnomalyAlertCount}" Width="65" />
+                        <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
+

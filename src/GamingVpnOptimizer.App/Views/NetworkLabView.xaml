@@ -1,0 +1,235 @@
+<UserControl x:Class="GamingVpnOptimizer.App.Views.NetworkLabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{DynamicResource NavNetworkLab}" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Real-time Ping, Cloudflare Speed Test, Traceroute, DNS Resolution, Stability Monitoring, and IPv4/IPv6/DNS Leak Diagnostics." Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+
+        <TabControl Grid.Row="1">
+            <!-- 4.1 PING TEST -->
+            <TabItem Header="Ping Test">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,14,0,0">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <WrapPanel VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Target Host / IP" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="180" Text="{Binding PingTarget}" /></StackPanel>
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="TCP Fallback Port" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="90" Text="{Binding PingPort}" /></StackPanel>
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Count" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="70" Text="{Binding PingCount}" /></StackPanel>
+                                <StackPanel Margin="0,0,14,0"><TextBlock Text="Interval (ms)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="80" Text="{Binding PingIntervalMs}" /></StackPanel>
+                                <Button Content="Start Ping Test" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunPingTestCommand}" VerticalAlignment="Bottom" Margin="0,0,8,0" />
+                                <Button Content="Stop" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" VerticalAlignment="Bottom" />
+                            </WrapPanel>
+                        </Border>
+
+                        <TextBlock Text="{Binding PingSummaryText}" Foreground="{StaticResource AccentCyanBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Live Latency Graph (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                                <Canvas Height="120" Background="#0C1220">
+                                    <Polyline Stroke="{StaticResource AccentCyanBrush}" StrokeThickness="2"
+                                              Points="{Binding PingChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                                </Canvas>
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid ItemsSource="{Binding PingSamples}" Height="220">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Sequence}" Width="50" />
+                                <DataGridTextColumn Header="Time" Binding="{Binding TimestampUtc.LocalDateTime, StringFormat=HH:mm:ss.fff}" Width="120" />
+                                <DataGridTextColumn Header="Method" Binding="{Binding Method}" Width="110" />
+                                <DataGridTextColumn Header="RTT (ms)" Binding="{Binding RoundTripMs, StringFormat=F2, TargetNullValue=Timeout}" Width="100" />
+                                <DataGridTextColumn Header="Status" Binding="{Binding Success}" Width="80" />
+                                <DataGridTextColumn Header="Detail" Binding="{Binding ErrorMessage}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 4.2 SPEED TEST -->
+            <TabItem Header="Speed Test">
+                <StackPanel Margin="0,14,0,0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="Trusted Throughput Benchmark" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding SpeedEndpointNote}" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="Run Real Speed Test" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunSpeedTestCommand}" Margin="0,0,8,0" />
+                                <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding SpeedStage}" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,6" />
+                    <ProgressBar Value="{Binding SpeedProgressPercent}" Maximum="100" Margin="0,0,0,14" />
+
+                    <UniformGrid Columns="4" Margin="-6,0,-6,14">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                            <StackPanel><TextBlock Text="Download" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding DownloadResultText}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource HealthExcellentBrush}" Margin="0,6,0,0" /></StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                            <StackPanel><TextBlock Text="Upload" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding UploadResultText}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,6,0,0" /></StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                            <StackPanel><TextBlock Text="Unloaded Latency" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding UnloadedLatencyText}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" /></StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="6">
+                            <StackPanel><TextBlock Text="Loaded Latency" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding LoadedLatencyText}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" /></StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Real-Time Throughput Curve (Mbps)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                            <Canvas Height="125" Background="#0C1220">
+                                <Polyline Stroke="{StaticResource HealthExcellentBrush}" StrokeThickness="2.5"
+                                          Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                            </Canvas>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 4.3 ROUTE & DNS TEST -->
+            <TabItem Header="Route &amp; DNS">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,14,0,0">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Traceroute &amp; Path Diagnostics" Style="{StaticResource SectionHeadingStyle}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBox Width="240" Text="{Binding RouteTarget}" Margin="0,0,10,0" />
+                                    <Button Content="Run Traceroute" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunTracerouteCommand}" Margin="0,0,8,0" />
+                                    <Button Content="Stop" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
+                                </StackPanel>
+                                <DataGrid ItemsSource="{Binding TracerouteHops}" Height="200">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Hop" Binding="{Binding HopNumber}" Width="55" />
+                                        <DataGridTextColumn Header="IP Address" Binding="{Binding Address}" Width="145" />
+                                        <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="220" />
+                                        <DataGridTextColumn Header="RTT (ms)" Binding="{Binding RoundTripMs, StringFormat=F1, TargetNullValue=*}" Width="85" />
+                                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="DNS Resolution Benchmark" Style="{StaticResource SectionHeadingStyle}" />
+                                <WrapPanel Margin="0,0,0,8">
+                                    <TextBox Width="210" Text="{Binding DnsHostname}" ToolTip="Hostname to resolve" Margin="0,0,8,0" />
+                                    <TextBox Width="150" Text="{Binding DnsCustomResolver}" ToolTip="Direct UDP DNS Server IP (e.g. 1.1.1.1)" Margin="0,0,8,0" />
+                                    <Button Content="Test DNS Resolution" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunDnsTestCommand}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding DnsResultText}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="Local Network Interfaces &amp; Gateways" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
+                                    <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" HorizontalAlignment="Right" Command="{Binding RefreshAdaptersCommand}" />
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding NetworkAdapters}" Height="165">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="130" />
+                                        <DataGridTextColumn Header="Type" Binding="{Binding InterfaceType}" Width="110" />
+                                        <DataGridTextColumn Header="Status" Binding="{Binding OperationalStatus}" Width="80" />
+                                        <DataGridTextColumn Header="Speed (Mbps)" Binding="{Binding SpeedMbps}" Width="95" />
+                                        <DataGridTextColumn Header="VPN?" Binding="{Binding IsVpnTunnel}" Width="60" />
+                                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 4.4 STABILITY TEST -->
+            <TabItem Header="Stability Test">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,14,0,0">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <WrapPanel VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Target Host" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="200" Text="{Binding StabilityTarget}" /></StackPanel>
+                                <StackPanel Margin="0,0,14,0"><TextBlock Text="Duration (sec)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="90" Text="{Binding StabilityDurationSeconds}" /></StackPanel>
+                                <Button Content="Start Stability Test" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunStabilityTestCommand}" VerticalAlignment="Bottom" Margin="0,0,8,0" />
+                                <Button Content="Stop" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" VerticalAlignment="Bottom" />
+                            </WrapPanel>
+                        </Border>
+
+                        <TextBlock Text="{Binding StabilitySummaryText}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <Canvas Height="115" Background="#0C1220">
+                                <Polyline Stroke="{StaticResource AccentBlueBrush}" StrokeThickness="2"
+                                          Points="{Binding StabilityChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                            </Canvas>
+                        </Border>
+
+                        <TextBlock Text="Saved Stability Test History (Server Comparison)" Style="{StaticResource SectionHeadingStyle}" />
+                        <DataGrid ItemsSource="{Binding SavedStabilityTests}" Height="220">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Server / Route" Binding="{Binding ServerName}" Width="140" />
+                                <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="120" />
+                                <DataGridTextColumn Header="Duration (s)" Binding="{Binding DurationSeconds}" Width="85" />
+                                <DataGridTextColumn Header="Avg Ping" Binding="{Binding AveragePingMs, StringFormat=F1}" Width="80" />
+                                <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs, StringFormat=F1}" Width="75" />
+                                <DataGridTextColumn Header="Loss %" Binding="{Binding PacketLossPercent, StringFormat=F1}" Width="75" />
+                                <DataGridTextColumn Header="Drops" Binding="{Binding DisconnectionEvents}" Width="65" />
+                                <DataGridTextColumn Header="Score %" Binding="{Binding StabilityScorePercent, StringFormat=F1}" Width="75" />
+                                <DataGridTextColumn Header="Date" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 4.5 DNS & LEAK TEST -->
+            <TabItem Header="DNS &amp; Leak Test">
+                <StackPanel Margin="0,14,0,0">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="Public IP, IPv6 &amp; DNS Leak Inspector" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
+                                <TextBlock Text="Checks live public IPv4/IPv6 egress, active Windows DNS resolvers, and VPN tunnel interface alignment." Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <Button Content="Run Leak Test" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding RunLeakTestCommand}" />
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Visibility="{Binding LeakReport, Converter={StaticResource BoolToVisibility}, FallbackValue=Visible}">
+                        <StackPanel>
+                            <UniformGrid Columns="3" Margin="0,0,0,12">
+                                <StackPanel><TextBlock Text="Public IPv4" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding LeakReport.PublicIpv4, TargetNullValue=—}" FontSize="16" FontWeight="Bold" /></StackPanel>
+                                <StackPanel><TextBlock Text="Public IPv6" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding LeakReport.PublicIpv6, TargetNullValue=None / Blocked}" FontSize="14" FontWeight="SemiBold" /></StackPanel>
+                                <StackPanel><TextBlock Text="Detected Edge / Geo" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding LeakReport.GeoLocationHint, TargetNullValue=—}" FontSize="14" FontWeight="SemiBold" /></StackPanel>
+                            </UniformGrid>
+                            <UniformGrid Columns="3" Margin="0,0,0,12">
+                                <StackPanel><TextBlock Text="Routed via VPN" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding LeakReport.IsRoutedThroughVpn}" FontSize="15" FontWeight="Bold" /></StackPanel>
+                                <StackPanel><TextBlock Text="Potential DNS Leak" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding LeakReport.PotentialDnsLeakDetected}" FontSize="15" FontWeight="Bold" /></StackPanel>
+                                <StackPanel><TextBlock Text="Potential IPv6 Leak" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding LeakReport.PotentialIpv6LeakDetected}" FontSize="15" FontWeight="Bold" /></StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="Summary &amp; Warnings:" FontWeight="SemiBold" Margin="0,6,0,4" />
+                            <TextBlock Text="{Binding LeakReport.Summary, TargetNullValue='Click Run Leak Test to inspect your active connection.'}" TextWrapping="Wrap" Foreground="{StaticResource AccentCyanBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
+

@@ -1,0 +1,157 @@
+<UserControl x:Class="GamingVpnOptimizer.App.Views.ServersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource NavServers}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Manage real WireGuard / OpenVPN servers across Vietnam, Singapore, Thailand, Malaysia, Hong Kong, Taiwan, Japan, South Korea, Philippines, and global regions." Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="+ Import WG / OVPN" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ImportServerCommand}" Margin="0,0,8,0" />
+                <Button Content="+ Provider API" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddProviderCommand}" Margin="0,0,8,0" />
+                <Button Content="Sync Providers" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncProvidersCommand}" Margin="0,0,8,0" />
+                <Button Content="Test All Live" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestAllServersCommand}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Search, Filter, Sort & View Mode Toolbar -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBox Width="210" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search by country, city, name, or address" Margin="0,0,10,0" />
+                <ComboBox Width="220" ItemsSource="{Binding RegionFilterOptions}" SelectedItem="{Binding SelectedRegionFilter}" Margin="0,0,10,0" />
+                <ComboBox Width="170" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Margin="0,0,10,0" />
+                <CheckBox Content="Favorites Only" IsChecked="{Binding FavoritesOnly}" Margin="4,0,12,0" />
+                <Button Content="List / Grid View" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleViewModeCommand}" Padding="10,6" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Status Banner -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusBanner}" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,10" TextWrapping="Wrap" />
+
+        <!-- List View (DataGrid) -->
+        <DataGrid Grid.Row="3" ItemsSource="{Binding FilteredServers}" SelectedItem="{Binding SelectedServer}"
+                  Visibility="{Binding IsGridView, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Health" Width="85">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="{Binding LastMetrics.HealthStatus, Converter={StaticResource HealthToBrush}, FallbackValue=#6B7280}" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding LastMetrics.HealthStatus, FallbackValue=Unknown}" FontSize="12" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="110" />
+                <DataGridTextColumn Header="City" Binding="{Binding City}" Width="100" />
+                <DataGridTextColumn Header="Server Name" Binding="{Binding Name}" Width="160" />
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="95" />
+                <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="100" />
+                <DataGridTextColumn Header="Address" Binding="{Binding EndpointAddress}" Width="140" />
+                <DataGridTextColumn Header="Ping (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1, TargetNullValue=—}" Width="80" />
+                <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1, TargetNullValue=—}" Width="80" />
+                <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1, TargetNullValue=—}" Width="75" />
+                <DataGridTextColumn Header="Down/Up" Binding="{Binding LastMetrics.DownloadMbps, StringFormat={}{0:F1} Mbps, TargetNullValue=—}" Width="90" />
+                <DataGridTextColumn Header="Load (%)" Binding="{Binding ServerLoadPercent, StringFormat=F0, TargetNullValue=N/A}" Width="75" />
+                <DataGridTextColumn Header="Last Tested" Binding="{Binding LastMetrics.MeasuredAtUtc.LocalDateTime, StringFormat=HH:mm:ss, TargetNullValue=Never}" Width="85" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Grid View (Cards) -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding IsGridView, Converter={StaticResource BoolToVisibility}}">
+            <ItemsControl ItemsSource="{Binding FilteredServers}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorderStyle}" Width="270" Margin="0,0,12,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Ellipse Width="10" Height="10" Fill="{Binding LastMetrics.HealthStatus, Converter={StaticResource HealthToBrush}, FallbackValue=#6B7280}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Country, StringFormat='Region: {0}'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding EndpointAddress, StringFormat='Endpoint: {0}'}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,2,0,8" />
+                                <UniformGrid Columns="3" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Ping" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding LastMetrics.MedianPingMs, StringFormat={}{0:F1}ms, TargetNullValue=—}" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Jitter" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding LastMetrics.JitterMs, StringFormat={}{0:F1}ms, TargetNullValue=—}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Loss" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding LastMetrics.PacketLossPercent, StringFormat={}{0:F1}%, TargetNullValue=—}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Connect" Style="{StaticResource PrimaryButtonStyle}" Padding="10,5" Margin="0,0,6,0"
+                                            Command="{Binding DataContext.ConnectToServerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="Probe" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5"
+                                            Command="{Binding DataContext.TestSelectedServerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Action Footer + Server Comparison Bar -->
+        <StackPanel Grid.Row="4" Margin="0,12,0,0">
+            <WrapPanel Margin="0,0,0,8">
+                <Button Content="Connect Selected" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ConnectToServerCommand}" Margin="0,0,8,0" />
+                <Button Content="Test Selected" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestSelectedServerCommand}" Margin="0,0,8,0" />
+                <Button Content="★ Toggle Favorite" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,8,0" />
+                <Button Content="Set as Manual Server" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SetAsManualServerCommand}" Margin="0,0,8,0" />
+                <Button Content="+ Compare" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleCompareCommand}" Margin="0,0,8,0" />
+                <Button Content="Delete Server" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteServerCommand}" />
+            </WrapPanel>
+
+            <!-- Side-by-Side Comparison Tray -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="10" Visibility="{Binding ComparisonServers.Count, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="Server Comparison (Up to 4 Servers)" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" />
+                        <Button Content="Clear" Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" HorizontalAlignment="Right" Command="{Binding ClearCompareCommand}" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding ComparisonServers}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#0E1525" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                                        <TextBlock Text="{Binding Country}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding LastMetrics.MedianPingMs, StringFormat='Median Ping: {0:F1} ms', TargetNullValue='Median Ping: —'}" FontSize="12" Foreground="{StaticResource AccentCyanBrush}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding LastMetrics.JitterMs, StringFormat='Jitter: {0:F1} ms', TargetNullValue='Jitter: —'}" FontSize="12" />
+                                        <TextBlock Text="{Binding LastMetrics.PacketLossPercent, StringFormat='Loss: {0:F1}%', TargetNullValue='Loss: —'}" FontSize="12" />
+                                        <TextBlock Text="{Binding LastMetrics.CompositeScore, StringFormat='Score: {0:F1}/100', TargetNullValue='Score: —'}" FontSize="12" Foreground="{StaticResource HealthExcellentBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>
+

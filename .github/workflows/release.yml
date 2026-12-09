@@ -1,0 +1,53 @@
+name: Build & Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore GamingVpnOptimizer.sln --configfile nuget.config -r win-x64
+
+      - name: Build Release
+        run: dotnet build GamingVpnOptimizer.sln -c Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test tests/GamingVpnOptimizer.Tests/GamingVpnOptimizer.Tests.csproj -c Release --no-build --verbosity normal
+
+      - name: Publish Standalone x64
+        run: dotnet publish src/GamingVpnOptimizer.App/GamingVpnOptimizer.App.csproj -c Release -r win-x64 --self-contained true --configfile nuget.config -o publish/win-x64
+
+      - name: Compile Inno Setup Installer (.exe)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc installer/GamingVpnOptimizer.iss
+
+      - name: Create GitHub Release with Installer EXE
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Gaming VPN Optimizer ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            dist/GamingVpnOptimizer-Setup-*.exe

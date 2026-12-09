@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>GamingVpnOptimizer.App</RootNamespace>
+    <AssemblyName>GamingVpnOptimizer</AssemblyName>
+    <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GamingVpnOptimizer.Core\GamingVpnOptimizer.Core.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.Security\GamingVpnOptimizer.Security.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.Data\GamingVpnOptimizer.Data.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.Network\GamingVpnOptimizer.Network.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.VpnCore\GamingVpnOptimizer.VpnCore.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.Roblox\GamingVpnOptimizer.Roblox.csproj" />
+    <ProjectReference Include="..\GamingVpnOptimizer.Optimizer\GamingVpnOptimizer.Optimizer.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+    <PackageReference Include="Serilog" Version="4.2.0" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="9.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app_icon.ico" />
+  </ItemGroup>
+</Project>

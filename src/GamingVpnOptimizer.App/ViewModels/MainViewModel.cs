@@ -1,0 +1,139 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
+using GamingVpnOptimizer.Core.Interfaces;
+using GamingVpnOptimizer.Core.Models;
+
+namespace GamingVpnOptimizer.App.ViewModels;
+
+public sealed partial class MainViewModel : ObservableObject
+{
+    private readonly ISettingsStore _settingsStore;
+    private readonly LocalizationService _localization;
+    private readonly IWindowsOptimizerService _optimizer;
+    private readonly IVpnEngine _vpnEngine;
+
+    public DashboardViewModel Dashboard { get; }
+    public ServersViewModel Servers { get; }
+    public SmartConnectViewModel SmartConnect { get; }
+    public NetworkLabViewModel NetworkLab { get; }
+    public RobloxModeViewModel RobloxMode { get; }
+    public WindowsOptimizerViewModel Optimizer { get; }
+    public ProfilesViewModel Profiles { get; }
+    public HistoryViewModel History { get; }
+    public SettingsViewModel Settings { get; }
+    public AboutViewModel About { get; }
+
+    [ObservableProperty] private object? _currentViewModel;
+    [ObservableProperty] private string _activeNavKey = "Dashboard";
+    [ObservableProperty] private bool _isElevatedAdmin;
+    [ObservableProperty] private string _languageChipText = "EN";
+    [ObservableProperty] private ConnectionState _headerVpnState = ConnectionState.Disconnected;
+    [ObservableProperty] private string _headerVpnLabel = "VPN Disconnected";
+
+    public MainViewModel(
+        ISettingsStore settingsStore,
+        LocalizationService localization,
+        IWindowsOptimizerService optimizer,
+        IVpnEngine vpnEngine,
+        DashboardViewModel dashboard,
+        ServersViewModel servers,
+        SmartConnectViewModel smartConnect,
+        NetworkLabViewModel networkLab,
+        RobloxModeViewModel robloxMode,
+        WindowsOptimizerViewModel optimizerVm,
+        ProfilesViewModel profiles,
+        HistoryViewModel history,
+        SettingsViewModel settings,
+        AboutViewModel about)
+    {
+        _settingsStore = settingsStore;
+        _localization = localization;
+        _optimizer = optimizer;
+        _vpnEngine = vpnEngine;
+
+        Dashboard = dashboard;
+        Servers = servers;
+        SmartConnect = smartConnect;
+        NetworkLab = networkLab;
+        RobloxMode = robloxMode;
+        Optimizer = optimizerVm;
+        Profiles = profiles;
+        History = history;
+        Settings = settings;
+        About = about;
+
+        Dashboard.NavigateToSmartConnect = () => Navigate("SmartConnect");
+        Dashboard.NavigateToOptimizer = () => Navigate("Optimizer");
+
+        _vpnEngine.StatusChanged += (_, s) =>
+        {
+            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            {
+                HeaderVpnState = s.State;
+                HeaderVpnLabel = s.State == ConnectionState.Connected && s.ActiveServer is not null
+                    ? $"VPN: {s.ActiveServer.Name} ({s.CurrentLatencyMs?.ToString("F0") ?? "—"} ms)"
+                    : $"VPN {s.State}";
+            });
+        };
+
+        CurrentViewModel = Dashboard;
+    }
+
+    public async Task InitializeAsync()
+    {
+        IsElevatedAdmin = _optimizer.IsElevatedAdministrator();
+        var s = await _settingsStore.LoadAsync();
+        _localization.ApplyLanguage(s.Language);
+        LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
+
+        await Dashboard.InitializeAsync();
+        await Servers.LoadAsync();
+        await SmartConnect.LoadAsync();
+        await NetworkLab.LoadAsync();
+        await RobloxMode.LoadAsync();
+        await Optimizer.LoadAsync();
+        await Profiles.LoadAsync();
+        await History.LoadAsync();
+        await Settings.LoadAsync();
+        About.RefreshMatrix();
+    }
+
+    [RelayCommand]
+    private void Navigate(string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        ActiveNavKey = key;
+
+        CurrentViewModel = key switch
+        {
+            "Dashboard" => Dashboard,
+            "Servers" => Servers,
+            "SmartConnect" => SmartConnect,
+            "NetworkLab" => NetworkLab,
+            "RobloxMode" => RobloxMode,
+            "Optimizer" => Optimizer,
+            "Profiles" => Profiles,
+            "History" => History,
+            "Settings" => Settings,
+            "About" => About,
+            _ => Dashboard
+        };
+
+        if (key == "History") _ = History.LoadAsync();
+        if (key == "About") About.RefreshMatrix();
+        if (key == "Dashboard") Dashboard.RefreshEngineReadiness();
+    }
+
+    [RelayCommand]
+    private async Task ToggleLanguageAsync()
+    {
+        var s = await _settingsStore.LoadAsync();
+        s.Language = s.Language == AppLanguage.English ? AppLanguage.Vietnamese : AppLanguage.English;
+        await _settingsStore.SaveAsync(s);
+        _localization.ApplyLanguage(s.Language);
+        LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
+        Settings.Language = s.Language;
+    }
+}
+

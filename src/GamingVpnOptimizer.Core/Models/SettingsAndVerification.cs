@@ -1,0 +1,51 @@
+namespace GamingVpnOptimizer.Core.Models;
+
+public sealed class AppSettings
+{
+    // General & Appearance
+    public AppLanguage Language { get; set; } = AppLanguage.English;
+    public bool StartMinimizedToTray { get; set; } = false;
+    public bool LaunchOnWindowsStartup { get; set; } = false;
+    public string AccentTheme { get; set; } = "Cyan"; // Cyan, ElectricBlue
+
+    // Connection & Smart Connect (Auto Lowest Ping ON by default)
+    public SmartConnectOptions SmartConnect { get; set; } = new();
+    public bool AutoReconnect { get; set; } = true;
+    public bool KillSwitchEnabled { get; set; } = false;
+    public bool AutoServerSwitchEnabled { get; set; } = false;
+    public double AutoSwitchLatencyThresholdMs { get; set; } = 160.0;
+    public double AutoSwitchPacketLossThresholdPercent { get; set; } = 8.0;
+
+    // Protocol Paths (auto-detected if empty)
+    public string? CustomWireGuardExePath { get; set; }
+    public string? CustomOpenVpnExePath { get; set; }
+
+    // DNS & Split Tunneling
+    public string SelectedDnsPresetId { get; set; } = "dhcp";
+    public string? CustomDnsPrimary { get; set; }
+    public string? CustomDnsSecondary { get; set; }
+    public SplitTunnelConfig SplitTunneling { get; set; } = new();
+
+    // Roblox Mode
+    public bool RobloxModeEnabled { get; set; } = true;
+    public bool RobloxAutoConnectVpn { get; set; } = false;
+    public bool RobloxAutoDisconnectVpn { get; set; } = false;
+    public int RobloxDisconnectGraceSeconds { get; set; } = 15;
+    public double RobloxPingAlertThresholdMs { get; set; } = 120.0;
+    public bool ReadRobloxLocalLogsForDiagnostics { get; set; } = true;
+    public string? RegionDatabaseSyncUrl { get; set; }
+
+    // Notifications & Privacy
+    public bool EnableDesktopNotifications { get; set; } = true;
+    public bool TelemetryEnabled { get; set; } = false; // Strictly OFF by default
+    public string? ActiveProfileId { get; set; }
+}
+
+public sealed class FeatureVerificationItem
+{
+    public string FeatureName { get; set; } = string.Empty;
+    public string Module { get; set; } = string.Empty;
+    public FeatureVerificationStatus Status { get; set; }
+    public string Notes { get; set; } = string.Empty;
+}
+

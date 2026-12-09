@@ -1,0 +1,70 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35506.116
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Core", "src\GamingVpnOptimizer.Core\GamingVpnOptimizer.Core.csproj", "{A1000001-0001-4001-8001-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Security", "src\GamingVpnOptimizer.Security\GamingVpnOptimizer.Security.csproj", "{A1000002-0002-4002-8002-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Data", "src\GamingVpnOptimizer.Data\GamingVpnOptimizer.Data.csproj", "{A1000003-0003-4003-8003-000000000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Network", "src\GamingVpnOptimizer.Network\GamingVpnOptimizer.Network.csproj", "{A1000004-0004-4004-8004-000000000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.VpnCore", "src\GamingVpnOptimizer.VpnCore\GamingVpnOptimizer.VpnCore.csproj", "{A1000005-0005-4005-8005-000000000005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Roblox", "src\GamingVpnOptimizer.Roblox\GamingVpnOptimizer.Roblox.csproj", "{A1000006-0006-4006-8006-000000000006}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Optimizer", "src\GamingVpnOptimizer.Optimizer\GamingVpnOptimizer.Optimizer.csproj", "{A1000007-0007-4007-8007-000000000007}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.App", "src\GamingVpnOptimizer.App\GamingVpnOptimizer.App.csproj", "{A1000008-0008-4008-8008-000000000008}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamingVpnOptimizer.Tests", "tests\GamingVpnOptimizer.Tests\GamingVpnOptimizer.Tests.csproj", "{A1000009-0009-4009-8009-000000000009}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A1000001-0001-4001-8001-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000001-0001-4001-8001-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000001-0001-4001-8001-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000001-0001-4001-8001-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000002-0002-4002-8002-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000002-0002-4002-8002-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000002-0002-4002-8002-000000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000002-0002-4002-8002-000000000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000003-0003-4003-8003-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000003-0003-4003-8003-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000003-0003-4003-8003-000000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000003-0003-4003-8003-000000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000004-0004-4004-8004-000000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000004-0004-4004-8004-000000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000004-0004-4004-8004-000000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000004-0004-4004-8004-000000000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000005-0005-4005-8005-000000000005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000005-0005-4005-8005-000000000005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000005-0005-4005-8005-000000000005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000005-0005-4005-8005-000000000005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000006-0006-4006-8006-000000000006}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000006-0006-4006-8006-000000000006}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000006-0006-4006-8006-000000000006}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000006-0006-4006-8006-000000000006}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000007-0007-4007-8007-000000000007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000007-0007-4007-8007-000000000007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000007-0007-4007-8007-000000000007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000007-0007-4007-8007-000000000007}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000008-0008-4008-8008-000000000008}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000008-0008-4008-8008-000000000008}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000008-0008-4008-8008-000000000008}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000008-0008-4008-8008-000000000008}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000009-0009-4009-8009-000000000009}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000009-0009-4009-8009-000000000009}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000009-0009-4009-8009-000000000009}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000009-0009-4009-8009-000000000009}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
+

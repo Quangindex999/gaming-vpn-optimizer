@@ -1,0 +1,137 @@
+<UserControl x:Class="GamingVpnOptimizer.App.Views.WindowsOptimizerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <DockPanel Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource NavOptimizer}" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="Safe, verified, reversible Windows 10/11 gaming &amp; network optimizations with automatic SQLite configuration backups." Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ComboBox Width="165" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" Margin="0,0,8,0" />
+                    <Button Content="{DynamicResource BtnOneClickOptimize}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding OneClickOptimizeCommand}" Margin="0,0,8,0" />
+                    <Button Content="{DynamicResource BtnRestoreDefaults}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreDefaultsCommand}" />
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Text="{Binding StatusBanner}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,4,0,14" />
+
+            <!-- Gaming & Network Optimizations Checklist -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Gaming &amp; System Optimizations (Check to Include in One-Click Optimize)" Style="{StaticResource SectionHeadingStyle}" />
+                    <ItemsControl ItemsSource="{Binding OptimizationItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#0E1525" BorderBrush="#1F2D46" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsSupportedOnSystem}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding CurrentStateSummary, StringFormat='[Current: {0}]'}" FontSize="12" Foreground="{StaticResource AccentCyanBrush}" Margin="0,1,10,0" />
+                                                <TextBlock Text="[Requires Admin]" FontSize="11.5" Foreground="{StaticResource HealthAverageBrush}" Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVisibility}}" Margin="0,1,8,0" />
+                                                <TextBlock Text="[Unsupported on PC]" FontSize="11.5" Foreground="{StaticResource HealthPoorBrush}" Visibility="{Binding IsSupportedOnSystem, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" Margin="0,1,0,0" />
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding Description}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,2" />
+                                            <TextBlock Text="{Binding ExpectedImpact, StringFormat='Expected Impact: {0}'}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding UnsupportedReason}" Foreground="{StaticResource HealthAverageBrush}" FontSize="11.5" TextWrapping="Wrap" Visibility="{Binding IsSupportedOnSystem, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Apply" Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Margin="0,0,6,0" IsEnabled="{Binding IsSupportedOnSystem}"
+                                                    Command="{Binding DataContext.ApplySingleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Content="Restore" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" IsEnabled="{Binding HasBackup}"
+                                                    Command="{Binding DataContext.RestoreSingleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Network Optimization: Trusted DNS Provider Selector + Reset -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Network Optimization &amp; Trusted DNS Provider" Style="{StaticResource SectionHeadingStyle}" />
+                    <WrapPanel VerticalAlignment="Bottom" Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="Active Network Adapter" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox Width="200" ItemsSource="{Binding ActiveAdapters}" SelectedItem="{Binding SelectedAdapter}" DisplayMemberPath="Name" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="Trusted DNS Provider" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox Width="250" ItemsSource="{Binding DnsPresets}" SelectedItem="{Binding SelectedDnsPreset}" DisplayMemberPath="Name" />
+                        </StackPanel>
+                        <Button Content="Apply DNS (Admin)" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyDnsPresetCommand}" Margin="0,0,8,0" />
+                        <Button Content="Restore Original DNS" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreDnsCommand}" Margin="0,0,8,0" />
+                        <Button Content="Network Reset (Warning)" Style="{StaticResource DangerButtonStyle}" Command="{Binding ExecuteNetworkResetCommand}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding SelectedDnsPreset.Description}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                </StackPanel>
+            </Border>
+
+            <!-- User Startup Apps Manager + TCP/IP Diagnostics -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Startup Applications (User Scope)" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
+                            <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Padding="8,4" HorizontalAlignment="Right" Command="{Binding RefreshStartupAppsCommand}" />
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding StartupApps}" Height="200">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="App" Binding="{Binding Name}" Width="120" />
+                                <DataGridTextColumn Header="Enabled" Binding="{Binding IsEnabled}" Width="70" />
+                                <DataGridTemplateColumn Header="Action" Width="85">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Toggle" Style="{StaticResource SecondaryButtonStyle}" Padding="8,3"
+                                                    Command="{Binding DataContext.ToggleStartupAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Command" Binding="{Binding Command}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="TCP/IP &amp; Power Diagnostics (Read-Only)" Style="{StaticResource SectionHeadingStyle}" />
+                        <TextBox Text="{Binding TcpDiagnosticsText}" IsReadOnly="True" Height="200" FontFamily="Consolas" FontSize="11.5" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Execution Report -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,14,0,0" Visibility="{Binding LastExecutionReport.Count, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <StackPanel>
+                    <TextBlock Text="Optimization Execution Report" Style="{StaticResource SectionHeadingStyle}" />
+                    <DataGrid ItemsSource="{Binding LastExecutionReport}" Height="150">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Setting" Binding="{Binding OptimizationName}" Width="210" />
+                            <DataGridTextColumn Header="Outcome" Binding="{Binding Outcome}" Width="125" />
+                            <DataGridTextColumn Header="Details" Binding="{Binding Message}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

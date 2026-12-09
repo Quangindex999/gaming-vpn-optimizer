@@ -1,0 +1,59 @@
+<UserControl x:Class="GamingVpnOptimizer.App.Views.ProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="{DynamicResource NavProfiles}" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Switch between tailored VPN &amp; gaming profiles (Roblox Gaming, Low Latency, General Browsing, Privacy Mode, or Custom)." Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,12" />
+
+            <ItemsControl ItemsSource="{Binding Profiles}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                            <DockPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding Description}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,6" />
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding SelectionMode, StringFormat='Selection: {0}  ·  '}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding MaxAcceptablePingMs, StringFormat='Max Ping: {0:F0} ms  ·  '}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding EnableKillSwitch, StringFormat='Kill Switch: {0}  ·  '}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding EnableRobloxMode, StringFormat='Roblox Mode: {0}'}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="Activate" Style="{StaticResource PrimaryButtonStyle}" Padding="14,7" Margin="0,0,8,0"
+                                            Command="{Binding DataContext.ActivateProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="Delete" Style="{StaticResource DangerButtonStyle}" Padding="10,7"
+                                            Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                                            Command="{Binding DataContext.DeleteProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="Create Custom Connection Profile" Style="{StaticResource SectionHeadingStyle}" />
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,10,0"><TextBlock Text="Name" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding NewName}" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel Margin="0,0,10,0"><TextBlock Text="Selection Mode" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><ComboBox ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding NewSelectionMode}" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel><TextBlock Text="Max Ping (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding NewMaxPingMs}" Margin="0,4,0,0" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="Description" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                    <TextBox Text="{Binding NewDescription}" Margin="0,4,0,10" />
+                    <WrapPanel Margin="0,0,0,12">
+                        <CheckBox Content="Auto Reconnect" IsChecked="{Binding NewAutoReconnect}" Margin="0,0,16,0" />
+                        <CheckBox Content="Kill Switch" IsChecked="{Binding NewKillSwitch}" Margin="0,0,16,0" />
+                        <CheckBox Content="Roblox Mode" IsChecked="{Binding NewRobloxMode}" />
+                    </WrapPanel>
+                    <Button Content="Create Profile" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Command="{Binding CreateProfileCommand}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="NavDashboard">Bảng Điều Khiển</sys:String>
+    <sys:String x:Key="NavServers">Máy Chủ VPN</sys:String>
+    <sys:String x:Key="NavSmartConnect">Kết Nối Thông Minh</sys:String>
+    <sys:String x:Key="NavNetworkLab">Phòng Đo Mạng</sys:String>
+    <sys:String x:Key="NavRobloxMode">Chế Độ Roblox</sys:String>
+    <sys:String x:Key="NavOptimizer">Tối Ưu Windows</sys:String>
+    <sys:String x:Key="NavProfiles">Hồ Sơ Kết Nối</sys:String>
+    <sys:String x:Key="NavHistory">Lịch Sử Kết Nối</sys:String>
+    <sys:String x:Key="NavSettings">Cài Đặt</sys:String>
+    <sys:String x:Key="NavAbout">Thông Tin</sys:String>
+
+    <sys:String x:Key="BtnConnect">KẾT NỐI</sys:String>
+    <sys:String x:Key="BtnDisconnect">NGẮT KẾT NỐI</sys:String>
+    <sys:String x:Key="BtnFindBestServer">TÌM MÁY CHỦ TỐT NHẤT</sys:String>
+    <sys:String x:Key="BtnQuickOptimize">TỐI ƯU NHANH</sys:String>
+    <sys:String x:Key="BtnOneClickOptimize">TỐI ƯU MỘT CHẠM</sys:String>
+    <sys:String x:Key="BtnRestoreDefaults">KHÔI PHỤC MẶC ĐỊNH</sys:String>
+
+    <sys:String x:Key="LblStatus">Trạng Thái Kết Nối</sys:String>
+    <sys:String x:Key="LblLocation">Vị Trí VPN Hiện Tại</sys:String>
+    <sys:String x:Key="LblPublicIp">Địa Chỉ IP Công Khai</sys:String>
+    <sys:String x:Key="LblProtocol">Giao Thức</sys:String>
+    <sys:String x:Key="LblPing">Độ Trễ Hiện Tại</sys:String>
+    <sys:String x:Key="LblSpeed">Tải Xuống / Tải Lên</sys:String>
+    <sys:String x:Key="LblDuration">Thời Gian Kết Nối</sys:String>
+    <sys:String x:Key="LblStability">Độ Ổn Định Mạng</sys:String>
+</ResourceDictionary>
+
