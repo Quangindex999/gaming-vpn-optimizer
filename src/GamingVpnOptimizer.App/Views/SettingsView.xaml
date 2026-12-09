@@ -1,124 +1,134 @@
 <UserControl x:Class="GamingVpnOptimizer.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="24">
+    <Grid Margin="26,22,26,22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,10">
-            <StackPanel>
+        <!-- Clean Non-Clipping Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
                 <TextBlock Text="{DynamicResource NavSettings}" Style="{StaticResource PageTitleStyle}" />
                 <TextBlock Text="{Binding SaveStatusMessage}" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Reset Defaults" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetDefaultsCommand}" Margin="0,0,8,0" />
                 <Button Content="Save All Settings" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveSettingsCommand}" />
             </StackPanel>
-        </DockPanel>
+        </Grid>
 
         <TabControl Grid.Row="1">
-            <!-- General & Appearance -->
             <TabItem Header="General &amp; Appearance">
-                <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
-                    <StackPanel MaxWidth="620" HorizontalAlignment="Left">
-                        <TextBlock Text="Language / Ngôn Ngữ" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" Width="240" HorizontalAlignment="Left" Margin="0,0,0,14" />
-                        <CheckBox Content="Start Minimized to System Tray" IsChecked="{Binding StartMinimizedToTray}" Margin="0,0,0,10" />
-                        <CheckBox Content="Launch on Windows Startup" IsChecked="{Binding LaunchOnWindowsStartup}" Margin="0,0,0,14" />
-                        <TextBlock Text="Theme Mode: Premium Dark Gaming (Default)" Foreground="{StaticResource TextSecondaryBrush}" />
-                    </StackPanel>
-                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
+                        <StackPanel MaxWidth="620" HorizontalAlignment="Left">
+                            <TextBlock Text="Language / Ngôn Ngữ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6" />
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" Width="240" HorizontalAlignment="Left" Margin="0,0,0,18" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Start Minimized to System Tray" IsChecked="{Binding StartMinimizedToTray}" Margin="0,0,0,12" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Launch on Windows Startup" IsChecked="{Binding LaunchOnWindowsStartup}" Margin="0,0,0,16" />
+                            <TextBlock Text="Appearance: OLED Graphite Dark Theme (Default)" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
 
-            <!-- VPN & Connection -->
             <TabItem Header="VPN &amp; Connection">
-                <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
-                    <StackPanel MaxWidth="680" HorizontalAlignment="Left">
-                        <CheckBox Content="Auto Select Lowest Ping on CONNECT (Default ON)" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,10" />
-                        <TextBlock Text="Server Selection Mode" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <ComboBox ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding SelectionMode}" Width="240" HorizontalAlignment="Left" Margin="0,0,0,12" />
-                        <CheckBox Content="Automatic Fallback to Next Best Server on Connection Failure" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,10" />
-                        <CheckBox Content="Auto Reconnect if VPN Tunnel Drops" IsChecked="{Binding AutoReconnect}" Margin="0,0,0,10" />
-                        <CheckBox Content="Windows Firewall Kill Switch (Requires Admin; Scoped Rules Only)" IsChecked="{Binding KillSwitchEnabled}" Margin="0,0,0,10" />
-                        <CheckBox Content="Auto Server Switch (Hysteresis-guarded on sustained degradation)" IsChecked="{Binding AutoServerSwitchEnabled}" Margin="0,0,0,12" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
+                        <StackPanel MaxWidth="680" HorizontalAlignment="Left">
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto Select Lowest Ping on CONNECT (Default ON)" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,14" />
+                            <TextBlock Text="Server Selection Mode" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
+                            <ComboBox ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding SelectionMode}" Width="240" HorizontalAlignment="Left" Margin="0,0,0,14" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Automatic Fallback to Next Best Server on Failure" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,12" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto Reconnect if VPN Tunnel Drops" IsChecked="{Binding AutoReconnect}" Margin="0,0,0,12" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Windows Firewall Kill Switch (Admin, Scoped Rules Only)" IsChecked="{Binding KillSwitchEnabled}" Margin="0,0,0,12" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto Server Switch (Hysteresis-guarded)" IsChecked="{Binding AutoServerSwitchEnabled}" Margin="0,0,0,16" />
 
-                        <UniformGrid Columns="3" Margin="0,0,0,12">
-                            <StackPanel Margin="0,0,10,0"><TextBlock Text="Max Ping (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding MaxAcceptablePingMs}" Margin="0,4,0,0" /></StackPanel>
-                            <StackPanel Margin="0,0,10,0"><TextBlock Text="Max Packet Loss (%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding MaxAcceptablePacketLossPercent}" Margin="0,4,0,0" /></StackPanel>
-                            <StackPanel><TextBlock Text="Scan Timeout (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding ScanTimeoutMs}" Margin="0,4,0,0" /></StackPanel>
-                        </UniformGrid>
+                            <UniformGrid Columns="3" Margin="0,0,0,16">
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Max Ping (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding MaxAcceptablePingMs}" Margin="0,5,0,0" /></StackPanel>
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Max Loss (%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding MaxAcceptablePacketLossPercent}" Margin="0,5,0,0" /></StackPanel>
+                                <StackPanel><TextBlock Text="Scan Timeout (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding ScanTimeoutMs}" Margin="0,5,0,0" /></StackPanel>
+                            </UniformGrid>
 
-                        <Button Content="Emergency Disable Kill Switch Rules" Style="{StaticResource DangerButtonStyle}" HorizontalAlignment="Left" Command="{Binding EmergencyDisableKillSwitchCommand}" />
-                    </StackPanel>
-                </Border>
+                            <Button Content="Emergency Disable Kill Switch Rules" Style="{StaticResource DangerButtonStyle}" HorizontalAlignment="Left" Command="{Binding EmergencyDisableKillSwitchCommand}" />
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
 
-            <!-- Protocol & DNS -->
             <TabItem Header="Protocol &amp; DNS">
-                <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
-                    <StackPanel MaxWidth="720" HorizontalAlignment="Left">
-                        <TextBlock Text="Detected External VPN Engines" Style="{StaticResource SectionHeadingStyle}" />
-                        <TextBlock Text="{Binding ProtocolReadinessText}" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,14" TextWrapping="Wrap" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
+                        <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                            <TextBlock Text="Detected External VPN Engines" Style="{StaticResource SectionHeadingStyle}" />
+                            <Border Background="#0C0E13" BorderBrush="#1F2430" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,16">
+                                <TextBlock Text="{Binding ProtocolReadinessText}" Style="{StaticResource MonoMetricStyle}" FontSize="12" Foreground="#34D399" TextWrapping="Wrap" />
+                            </Border>
 
-                        <TextBlock Text="Custom wireguard.exe Path (leave blank for auto-detection)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding CustomWireGuardPath}" Margin="0,0,0,10" />
+                            <TextBlock Text="Custom wireguard.exe Path (leave blank for auto-detection)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding CustomWireGuardPath}" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Custom openvpn.exe Path (leave blank for auto-detection)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding CustomOpenVpnPath}" Margin="0,0,0,16" />
+                            <TextBlock Text="Custom openvpn.exe Path (leave blank for auto-detection)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding CustomOpenVpnPath}" Margin="0,0,0,18" />
 
-                        <TextBlock Text="VPN Tunnel Custom DNS Override (Optional)" Style="{StaticResource SectionHeadingStyle}" />
-                        <UniformGrid Columns="2">
-                            <StackPanel Margin="0,0,10,0"><TextBlock Text="Primary DNS (e.g. 1.1.1.1)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding CustomDnsPrimary}" Margin="0,4,0,0" /></StackPanel>
-                            <StackPanel><TextBlock Text="Secondary DNS (e.g. 1.0.0.1)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding CustomDnsSecondary}" Margin="0,4,0,0" /></StackPanel>
-                        </UniformGrid>
-                    </StackPanel>
-                </Border>
+                            <TextBlock Text="VPN Tunnel Custom DNS Override (Optional)" Style="{StaticResource SectionHeadingStyle}" />
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Primary DNS (e.g. 1.1.1.1)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding CustomDnsPrimary}" Margin="0,5,0,0" /></StackPanel>
+                                <StackPanel><TextBlock Text="Secondary DNS (e.g. 1.0.0.1)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Text="{Binding CustomDnsSecondary}" Margin="0,5,0,0" /></StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
 
-            <!-- Split Tunneling -->
             <TabItem Header="Split Tunneling">
-                <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
-                    <StackPanel MaxWidth="740" HorizontalAlignment="Left">
-                        <TextBlock Text="WireGuard IP / Subnet Split Routing (Implemented)" Style="{StaticResource SectionHeadingStyle}" />
-                        <CheckBox Content="Enable Custom WireGuard AllowedIPs Split Routing" IsChecked="{Binding EnableWireGuardSubnetSplit}" Margin="0,0,0,10" />
-                        <CheckBox Content="Exclude Local LAN Subnets (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)" IsChecked="{Binding ExcludeLocalLanSubnets}" Margin="0,0,0,10" />
-                        <TextBlock Text="AllowedIPs CIDRs Routed Through VPN" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding IncludedCidrs}" Margin="0,0,0,18" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
+                        <StackPanel MaxWidth="740" HorizontalAlignment="Left">
+                            <TextBlock Text="WireGuard IP / Subnet Split Routing (Implemented)" Style="{StaticResource SectionHeadingStyle}" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Enable Custom WireGuard AllowedIPs Split Routing" IsChecked="{Binding EnableWireGuardSubnetSplit}" Margin="0,0,0,12" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Exclude Local LAN Subnets (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)" IsChecked="{Binding ExcludeLocalLanSubnets}" Margin="0,0,0,12" />
+                            <TextBlock Text="AllowedIPs CIDRs Routed Through VPN" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding IncludedCidrs}" Margin="0,0,0,18" />
 
-                        <Border Background="#261A1E" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="14">
-                            <StackPanel>
-                                <TextBlock Text="Per-Application Split Tunneling — Status: Unsupported (Honest Disclosure)" FontWeight="Bold" Foreground="#F59E0B" Margin="0,0,0,4" />
-                                <TextBlock Text="{Binding PerAppLimitationNote}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </Border>
+                            <Border Background="#1F1810" BorderBrush="#4D3918" BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Per-Application Split Tunneling — Unsupported (Honest Disclosure)" FontWeight="SemiBold" Foreground="#F59E0B" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding PerAppLimitationNote}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
 
-            <!-- Gaming, Notifications, Privacy & Advanced -->
             <TabItem Header="Gaming, Privacy &amp; Advanced">
-                <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
-                    <StackPanel MaxWidth="700" HorizontalAlignment="Left">
-                        <TextBlock Text="Gaming &amp; Notifications" Style="{StaticResource SectionHeadingStyle}" />
-                        <CheckBox Content="Enable Roblox Mode Process Monitor" IsChecked="{Binding RobloxModeEnabled}" Margin="0,0,0,8" />
-                        <CheckBox Content="Enable Desktop Alerts for Latency / Connection Anomalies" IsChecked="{Binding EnableDesktopNotifications}" Margin="0,0,0,16" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
+                        <StackPanel MaxWidth="700" HorizontalAlignment="Left">
+                            <TextBlock Text="Gaming &amp; Notifications" Style="{StaticResource SectionHeadingStyle}" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Enable Roblox Mode Process Monitor" IsChecked="{Binding RobloxModeEnabled}" Margin="0,0,0,12" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Enable Desktop Alerts for Latency / Connection Anomalies" IsChecked="{Binding EnableDesktopNotifications}" Margin="0,0,0,18" />
 
-                        <TextBlock Text="Privacy &amp; Security" Style="{StaticResource SectionHeadingStyle}" />
-                        <CheckBox Content="Opt-In Diagnostics Telemetry (Strictly OFF by default; no data sent without consent)" IsChecked="{Binding TelemetryEnabled}" Margin="0,0,0,10" />
-                        <TextBlock Text="All PrivateKeys, OpenVPN credentials, and Provider API tokens are protected via Windows Credential Manager / DPAPI and automatically redacted from all diagnostic logs." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                            <TextBlock Text="Privacy &amp; Security" Style="{StaticResource SectionHeadingStyle}" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Opt-In Diagnostics Telemetry (Strictly OFF by default)" IsChecked="{Binding TelemetryEnabled}" Margin="0,0,0,10" />
+                            <TextBlock Text="All PrivateKeys, OpenVPN credentials, and Provider API tokens are encrypted via Windows Credential Manager / DPAPI and redacted automatically from all logs." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,18" />
 
-                        <TextBlock Text="Advanced Maintenance" Style="{StaticResource SectionHeadingStyle}" />
-                        <WrapPanel>
-                            <Button Content="Open Diagnostic Logs Folder" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,10,0" />
-                            <Button Content="Restart as Administrator (UAC)" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
+                            <TextBlock Text="Maintenance" Style="{StaticResource SectionHeadingStyle}" />
+                            <WrapPanel>
+                                <Button Content="Open Diagnostic Logs Folder" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,10,0" />
+                                <Button Content="Restart as Administrator (UAC)" Style="{StaticResource TonalButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" Padding="14,7" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </Grid>
 </UserControl>
-

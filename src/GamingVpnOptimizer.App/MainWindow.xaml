@@ -5,10 +5,15 @@
         xmlns:views="clr-namespace:GamingVpnOptimizer.App.Views"
         Title="Gaming VPN Optimizer"
         Icon="Assets/app_icon.ico"
-        Width="1320" Height="840"
-        MinWidth="1060" MinHeight="680"
+        Width="1340" Height="850"
+        MinWidth="1020" MinHeight="660"
         WindowStartupLocation="CenterScreen"
+        WindowStyle="SingleBorderWindow"
         Background="{StaticResource BgDeepBrush}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
 
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
@@ -23,81 +28,147 @@
         <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView /></DataTemplate>
     </Window.Resources>
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="236" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+    <Border x:Name="RootWindowBorder" BorderBrush="#1F242E" BorderThickness="1" Background="{StaticResource BgDeepBrush}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="242" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-        <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
-            <DockPanel>
-                <!-- Brand Header -->
-                <StackPanel DockPanel.Dock="Top" Margin="18,20,16,18">
-                    <StackPanel Orientation="Horizontal">
-                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentGradientBrush}" Margin="0,0,10,0">
-                            <TextBlock Text="⚡" FontSize="19" FontWeight="Bold" Foreground="#04101D" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="GAMING VPN" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                            <TextBlock Text="OPTIMIZER SUITE" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" />
+            <!-- LEFT SIDEBAR -->
+            <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <!-- Brand Header (Draggable Window Chrome Area) -->
+                    <StackPanel DockPanel.Dock="Top" Margin="18,16,16,18">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#112620" BorderBrush="#1E4A3C" BorderThickness="1" Margin="0,0,11,0">
+                                <Path Data="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z"
+                                      Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="#34D399" StrokeThickness="1.8" StrokeLineJoin="Round" Fill="#10B981"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Gaming VPN" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Optimizer Suite" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
-                </StackPanel>
 
-                <!-- Bottom Elevation Status -->
-                <Border DockPanel.Dock="Bottom" Background="#0B101B" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="14,10">
-                    <StackPanel>
-                        <TextBlock Text="v1.0.1 · Windows x64" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="Administrator Mode" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource HealthExcellentBrush}"
-                                   Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock Text="Standard User Mode" FontSize="11.5" Foreground="{StaticResource HealthAverageBrush}"
-                                   Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
-                    </StackPanel>
-                </Border>
+                    <!-- Bottom Status Footer -->
+                    <Border DockPanel.Dock="Bottom" Background="#0A0C10" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="16,11">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="v1.1.0 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}">
+                                    <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Administrator" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                    <Ellipse Width="6" Height="6" Fill="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Standard User" FontSize="11.5" Foreground="#D97706" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                <!-- 10 Sidebar Navigation Items -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <RadioButton GroupName="Nav" IsChecked="True" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavDashboard}" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavServers}" Command="{Binding NavigateCommand}" CommandParameter="Servers" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavSmartConnect}" Command="{Binding NavigateCommand}" CommandParameter="SmartConnect" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavNetworkLab}" Command="{Binding NavigateCommand}" CommandParameter="NetworkLab" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavRobloxMode}" Command="{Binding NavigateCommand}" CommandParameter="RobloxMode" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavOptimizer}" Command="{Binding NavigateCommand}" CommandParameter="Optimizer" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavProfiles}" Command="{Binding NavigateCommand}" CommandParameter="Profiles" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavHistory}" Command="{Binding NavigateCommand}" CommandParameter="History" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavSettings}" Command="{Binding NavigateCommand}" CommandParameter="Settings" />
-                        <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}" Content="{DynamicResource NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="About" />
-                    </StackPanel>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
+                    <!-- Grouped Navigation with Vector Path Icons -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Text="VPN &amp; ROUTING" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,4,0,6" />
+                            <RadioButton GroupName="Nav" IsChecked="True" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"
+                                         Content="{DynamicResource NavDashboard}" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z M2 12H22 M12 2A15 15 0 0 1 16 12A15 15 0 0 1 12 22A15 15 0 0 1 8 12A15 15 0 0 1 12 2Z"
+                                         Content="{DynamicResource NavServers}" Command="{Binding NavigateCommand}" CommandParameter="Servers" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z"
+                                         Content="{DynamicResource NavSmartConnect}" Command="{Binding NavigateCommand}" CommandParameter="SmartConnect" />
 
-        <!-- Right Main Area -->
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="54" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+                            <TextBlock Text="DIAGNOSTICS &amp; GAMING" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M2 12H6L9 4L14 20L17 12H22"
+                                         Content="{DynamicResource NavNetworkLab}" Command="{Binding NavigateCommand}" CommandParameter="NetworkLab" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M6 11H10 M8 9V13 M15 12H15.01 M18 10H18.01 M4 8C4 6 6 5 8 5H16C18 5 20 6 20 8L21 15C21 17 19 19 17 19L14.5 16H9.5L7 19C5 19 3 17 3 15L4 8Z"
+                                         Content="{DynamicResource NavRobloxMode}" Command="{Binding NavigateCommand}" CommandParameter="RobloxMode" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M4 21V14 M4 10V3 M12 21V12 M12 8V3 M20 21V16 M20 12V3 M1 14H7 M9 8H15 M17 16H23"
+                                         Content="{DynamicResource NavOptimizer}" Command="{Binding NavigateCommand}" CommandParameter="Optimizer" />
 
-            <!-- Top Status Bar -->
-            <Border Grid.Row="0" Background="#0D1320" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="20,0">
-                <DockPanel VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse Width="10" Height="10" Fill="{Binding HeaderVpnState, Converter={StaticResource ConnectionStateToBrush}}" Margin="0,0,8,0" />
-                        <TextBlock Text="{Binding HeaderVpnLabel}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button Content="{Binding LanguageChipText, StringFormat='Lang: {0}'}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Command="{Binding ToggleLanguageCommand}" ToolTip="Switch English / Vietnamese" />
-                    </StackPanel>
+                            <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M12 2L2 7L12 12L22 7L12 2Z M2 17L12 22L22 17 M2 12L12 17L22 12"
+                                         Content="{DynamicResource NavProfiles}" Command="{Binding NavigateCommand}" CommandParameter="Profiles" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z M12 6V12L16 14"
+                                         Content="{DynamicResource NavHistory}" Command="{Binding NavigateCommand}" CommandParameter="History" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M12 15A3 3 0 1 0 12 9A3 3 0 1 0 12 15Z M19.4 15A1.65 1.65 0 0 0 19.7 16.8L19.8 16.9A2 2 0 1 1 17 19.7L16.9 19.6A1.65 1.65 0 0 0 15.1 19.3A1.65 1.65 0 0 0 14 20.8V21A2 2 0 1 1 10 21V20.9A1.65 1.65 0 0 0 8.9 19.4A1.65 1.65 0 0 0 7.1 19.7L7 19.8A2 2 0 1 1 4.2 17L4.3 16.9A1.65 1.65 0 0 0 4.6 15.1A1.65 1.65 0 0 0 3.1 14H3A2 2 0 1 1 3 10H3.1A1.65 1.65 0 0 0 4.6 8.9A1.65 1.65 0 0 0 4.3 7.1L4.2 7A2 2 0 1 1 7 4.2L7.1 4.3A1.65 1.65 0 0 0 8.9 4.6H9A1.65 1.65 0 0 0 10 3.1V3A2 2 0 1 1 14 3V3.1A1.65 1.65 0 0 0 15 4.6A1.65 1.65 0 0 0 16.8 4.3L16.9 4.2A2 2 0 1 1 19.7 7L19.6 7.1A1.65 1.65 0 0 0 19.3 8.9V9A1.65 1.65 0 0 0 20.8 10H21A2 2 0 1 1 21 14H20.9A1.65 1.65 0 0 0 19.4 15Z"
+                                         Content="{DynamicResource NavSettings}" Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z M12 16V12 M12 8H12.01"
+                                         Content="{DynamicResource NavAbout}" Command="{Binding NavigateCommand}" CommandParameter="About" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
 
-            <!-- Dynamic Active View -->
-            <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
-        </Grid>
-    </Grid>
-</Window>
+            <!-- RIGHT WORKSPACE AREA -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="46" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
+                <!-- Custom Dark Top Bar + Window Controls -->
+                <Border Grid.Row="0" Background="#0B0D11" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="20,0,8,0">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Live VPN Pill -->
+                        <Border Grid.Column="0" HorizontalAlignment="Left" Background="#12151C" BorderBrush="#1F242E" BorderThickness="1" CornerRadius="14" Padding="10,4">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="7" Height="7" Fill="{Binding HeaderVpnState, Converter={StaticResource ConnectionStateToBrush}}" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding HeaderVpnLabel}" FontSize="12" FontWeight="Medium" Foreground="#D1D5DB" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Language Toggle (Never Clips!) -->
+                        <Button Grid.Column="1"
+                                Content="{Binding LanguageChipText, StringFormat='Lang: {0}'}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="11,4" Margin="0,0,10,0" FontSize="12"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                Command="{Binding ToggleLanguageCommand}"
+                                ToolTip="Switch English / Vietnamese" />
+
+                        <!-- Custom Minimize / Maximize / Close -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource WindowCaptionButtonStyle}" Click="OnMinimizeClick" ToolTip="Minimize">
+                                <Path Data="M 0 0 H 10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" />
+                            </Button>
+                            <Button Style="{StaticResource WindowCaptionButtonStyle}" Click="OnMaximizeClick" ToolTip="Maximize / Restore">
+                                <Path Data="M 0 0 H 9 V 9 H 0 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" />
+                            </Button>
+                            <Button Style="{StaticResource WindowCloseButtonStyle}" Click="OnCloseClick" ToolTip="Close">
+                                <Path Data="M 0 0 L 9 9 M 9 0 L 0 9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Dynamic Active View -->
+                <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

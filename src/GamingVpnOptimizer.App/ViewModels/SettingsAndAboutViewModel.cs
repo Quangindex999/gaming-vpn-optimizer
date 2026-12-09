@@ -222,7 +222,7 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
 
-    public string AppVersion => "1.0.1 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "1.1.0 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(IVpnEngine vpnEngine, IWindowsOptimizerService optimizer)

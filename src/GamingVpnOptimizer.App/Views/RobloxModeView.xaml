@@ -2,39 +2,40 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24">
+        <StackPanel Margin="26,22,26,26">
             <TextBlock Text="{DynamicResource NavRobloxMode}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="Safe, anti-cheat-compliant Roblox Process Monitor, Experience Accessibility Checker, and Dynamic Region Accessibility Database (Zero DLL injection or memory modification)." Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="Safe, read-only Roblox Process Monitor, Experience Accessibility Checker, and Dynamic Region Accessibility Database (Zero DLL injection or memory modification)." Style="{StaticResource PageSubtitleStyle}" />
 
-            <!-- Live Roblox Monitor Cards -->
+            <!-- Live Roblox Monitor -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="Roblox Connection Monitor" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
-                        <TextBlock Text="{Binding AlertBanner}" Foreground="{StaticResource HealthPoorBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                    </DockPanel>
-                    <UniformGrid Columns="4" Margin="-6,0,-6,10">
-                        <Border Background="#0E1525" CornerRadius="8" Padding="12" Margin="6">
-                            <StackPanel><TextBlock Text="Roblox Process" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding ProcessStatusText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,4,0,0" /></StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Roblox Connection Monitor" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
+                        <TextBlock Grid.Column="1" Text="{Binding AlertBanner}" Foreground="#F87171" FontWeight="SemiBold" />
+                    </Grid>
+                    <UniformGrid Columns="4" Margin="-6,0,-6,12">
+                        <Border Background="#0D0F14" BorderBrush="#1E222B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6">
+                            <StackPanel><TextBlock Text="Roblox Process" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding ProcessStatusText}" FontSize="13.5" FontWeight="SemiBold" Foreground="#34D399" Margin="0,5,0,0" /></StackPanel>
                         </Border>
-                        <Border Background="#0E1525" CornerRadius="8" Padding="12" Margin="6">
-                            <StackPanel><TextBlock Text="VPN Status / Server" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding VpnStatusText}" FontSize="14" FontWeight="Bold" Margin="0,4,0,0" /><TextBlock Text="{Binding VpnServerText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /></StackPanel>
+                        <Border Background="#0D0F14" BorderBrush="#1E222B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6">
+                            <StackPanel><TextBlock Text="VPN Status / Server" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding VpnStatusText}" FontSize="13.5" FontWeight="SemiBold" Margin="0,5,0,0" /><TextBlock Text="{Binding VpnServerText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /></StackPanel>
                         </Border>
-                        <Border Background="#0E1525" CornerRadius="8" Padding="12" Margin="6">
-                            <StackPanel><TextBlock Text="VPN Endpoint Latency" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding VpnLatencyText}" FontSize="14" FontWeight="Bold" Margin="0,4,0,0" /><TextBlock Text="{Binding PacketLossText, StringFormat='Loss: {0}'}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /></StackPanel>
+                        <Border Background="#0D0F14" BorderBrush="#1E222B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6">
+                            <StackPanel><TextBlock Text="VPN Endpoint Latency" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding VpnLatencyText}" Style="{StaticResource MonoMetricStyle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,5,0,0" /><TextBlock Text="{Binding PacketLossText, StringFormat='Loss: {0}'}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /></StackPanel>
                         </Border>
-                        <Border Background="#0E1525" CornerRadius="8" Padding="12" Margin="6">
-                            <StackPanel><TextBlock Text="Public IP / Stability" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding PublicIpText}" FontSize="14" FontWeight="Bold" Margin="0,4,0,0" /><TextBlock Text="{Binding StabilityText}" FontSize="11.5" Foreground="{StaticResource HealthExcellentBrush}" /></StackPanel>
+                        <Border Background="#0D0F14" BorderBrush="#1E222B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6">
+                            <StackPanel><TextBlock Text="Public IP / Stability" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" /><TextBlock Text="{Binding PublicIpText}" Style="{StaticResource MonoMetricStyle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,5,0,0" /><TextBlock Text="{Binding StabilityText}" FontSize="11.5" Foreground="#34D399" /></StackPanel>
                         </Border>
                     </UniformGrid>
-                    <TextBlock Text="{Binding RobloxDirectLatencyText, StringFormat='Measured Roblox Server Latency (Distinct from VPN Ping): {0}'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding RobloxDirectLatencyText, StringFormat='Measured Roblox Server Latency (Distinct from VPN Ping): {0}'}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
 
                     <WrapPanel VerticalAlignment="Center">
-                        <CheckBox Content="Enable Roblox Mode" IsChecked="{Binding RobloxModeEnabled}" Margin="0,0,16,0" />
-                        <CheckBox Content="Auto-Connect VPN on Roblox Launch" IsChecked="{Binding AutoConnectOnLaunch}" Margin="0,0,16,0" />
-                        <CheckBox Content="Auto-Disconnect VPN after Roblox Closes" IsChecked="{Binding AutoDisconnectOnExit}" Margin="0,0,16,0" />
-                        <CheckBox Content="Read Local Logs (Read-Only) for Game Server IP" IsChecked="{Binding ReadLocalLogs}" Margin="0,0,16,0" />
-                        <Button Content="Save Roblox Mode Settings" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveRobloxPreferencesCommand}" Padding="12,6" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Enable Roblox Mode" IsChecked="{Binding RobloxModeEnabled}" Margin="0,0,18,8" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto-Connect VPN on Launch" IsChecked="{Binding AutoConnectOnLaunch}" Margin="0,0,18,8" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto-Disconnect on Exit" IsChecked="{Binding AutoDisconnectOnExit}" Margin="0,0,18,8" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Read Local Logs (Read-Only)" IsChecked="{Binding ReadLocalLogs}" Margin="0,0,18,8" />
+                        <Button Content="Save Preferences" Style="{StaticResource TonalButtonStyle}" Command="{Binding SaveRobloxPreferencesCommand}" Margin="0,0,0,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
@@ -43,18 +44,19 @@
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="Roblox Game Experience Accessibility Checker" Style="{StaticResource SectionHeadingStyle}" />
-                    <TextBlock Text="Enter a Roblox Experience URL or Place ID to verify platform reachability and public experience metadata over your current route." Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
-                    <DockPanel Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Right" Content="Check Experience" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckExperienceCommand}" Margin="10,0,0,0" />
-                        <TextBox Text="{Binding ExperienceInput}" ToolTip="e.g., 2753915549 or https://www.roblox.com/games/2753915549/Blox-Fruits" />
-                    </DockPanel>
+                    <TextBlock Text="Enter a Roblox Experience URL or Place ID to verify platform reachability and public experience metadata over your current route." Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding ExperienceInput}" ToolTip="e.g., 2753915549 or https://www.roblox.com/games/2753915549/Blox-Fruits" />
+                        <Button Grid.Column="1" Content="Check Experience" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckExperienceCommand}" Margin="10,0,0,0" />
+                    </Grid>
 
-                    <Border Background="#0E1525" CornerRadius="8" Padding="14" Visibility="{Binding ExperienceCheckResult, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                    <Border Background="#0D0F14" BorderBrush="#1F2430" BorderThickness="1" CornerRadius="8" Padding="14" Visibility="{Binding ExperienceCheckResult, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                         <StackPanel>
                             <WrapPanel Margin="0,0,0,6">
-                                <TextBlock Text="{Binding ExperienceCheckResult.Classification}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,16,0" />
+                                <TextBlock Text="{Binding ExperienceCheckResult.Classification}" FontSize="14.5" FontWeight="SemiBold" Foreground="#34D399" Margin="0,0,16,0" />
                                 <TextBlock Text="{Binding ExperienceCheckResult.ExperienceName, StringFormat='Experience: {0}'}" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" />
-                                <TextBlock Text="{Binding ExperienceCheckResult.PlatformLatencyMs, StringFormat='Platform HTTPS: {0:F0} ms'}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ExperienceCheckResult.PlatformLatencyMs, StringFormat='Platform HTTPS: {0:F0} ms'}" Style="{StaticResource MonoMetricStyle}" Foreground="{StaticResource TextSecondaryBrush}" />
                             </WrapPanel>
                             <TextBlock Text="{Binding ExperienceCheckResult.DiagnosticDetails}" TextWrapping="Wrap" Margin="0,0,0,8" />
                             <TextBlock Text="{Binding ExperienceCheckResult.Disclaimer}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" />
@@ -64,23 +66,25 @@
             </Border>
 
             <!-- Dynamic Region Accessibility Database -->
-            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+            <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,8">
-                        <TextBlock Text="Dynamic Region Accessibility Database (Hong Kong Independent)" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Dynamic Region Accessibility Database (Hong Kong Independent)" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
                             <Button Content="Import JSON" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Command="{Binding ImportRegionDbCommand}" Margin="0,0,6,0" />
                             <Button Content="Export JSON" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Command="{Binding ExportRegionDbCommand}" />
                         </StackPanel>
-                    </DockPanel>
-                    <TextBlock Text="{Binding RegionDbMessage}" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                    </Grid>
+                    <TextBlock Text="{Binding RegionDbMessage}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap" />
 
-                    <DockPanel Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Right" Content="Sync from JSON URL" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncRegionDbFromUrlCommand}" Margin="8,0,0,0" />
-                        <TextBox Text="{Binding SyncFeedUrl}" ToolTip="Optional external HTTPS JSON feed URL to update region records independently" />
-                    </DockPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding SyncFeedUrl}" ToolTip="Optional external HTTPS JSON feed URL" />
+                        <Button Grid.Column="1" Content="Sync from JSON URL" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncRegionDbFromUrlCommand}" Margin="8,0,0,0" />
+                    </Grid>
 
-                    <DataGrid ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}" Height="210" Margin="0,0,0,12">
+                    <DataGrid ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}" Height="220" Margin="0,0,0,14">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Code" Binding="{Binding CountryCode}" Width="65" />
                             <DataGridTextColumn Header="Country / Region" Binding="{Binding CountryName}" Width="145" />
@@ -88,30 +92,28 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="9" Height="9" Fill="{Binding AccessibilityStatus, Converter={StaticResource RegionStatusToBrush}}" Margin="0,0,6,0" />
+                                            <Ellipse Width="8" Height="8" Fill="{Binding AccessibilityStatus, Converter={StaticResource RegionStatusToBrush}}" Margin="0,0,6,0" />
                                             <TextBlock Text="{Binding AccessibilityStatus}" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Last Checked" Binding="{Binding LastCheckedUtc.LocalDateTime, StringFormat=g, TargetNullValue=Never}" Width="125" />
-                            <DataGridTextColumn Header="Verification Source" Binding="{Binding VerificationSource}" Width="165" />
+                            <DataGridTextColumn Header="Source" Binding="{Binding VerificationSource}" Width="165" />
                             <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*" />
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Inline Editor -->
                     <WrapPanel VerticalAlignment="Bottom">
-                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Code" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="65" Text="{Binding EditCountryCode}" /></StackPanel>
-                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Region Name" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="130" Text="{Binding EditCountryName}" /></StackPanel>
-                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Status" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><ComboBox Width="115" ItemsSource="{Binding RegionStatuses}" SelectedItem="{Binding EditStatus}" /></StackPanel>
-                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Verification Source" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="150" Text="{Binding EditSource}" /></StackPanel>
-                        <StackPanel Margin="0,0,8,0"><TextBlock Text="Notes" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="180" Text="{Binding EditNotes}" /></StackPanel>
-                        <Button Content="Update Region" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveRegionRecordCommand}" Padding="12,7" />
+                        <StackPanel Margin="0,0,8,6"><TextBlock Text="Code" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="65" Text="{Binding EditCountryCode}" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel Margin="0,0,8,6"><TextBlock Text="Region Name" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="135" Text="{Binding EditCountryName}" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel Margin="0,0,8,6"><TextBlock Text="Status" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><ComboBox Width="125" ItemsSource="{Binding RegionStatuses}" SelectedItem="{Binding EditStatus}" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel Margin="0,0,8,6"><TextBlock Text="Verification Source" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="155" Text="{Binding EditSource}" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel Margin="0,0,8,6"><TextBlock Text="Notes" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="180" Text="{Binding EditNotes}" Margin="0,4,0,0" /></StackPanel>
+                        <Button Content="Update Region" Style="{StaticResource TonalButtonStyle}" Command="{Binding SaveRegionRecordCommand}" Padding="14,7" Margin="0,0,0,6" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
-

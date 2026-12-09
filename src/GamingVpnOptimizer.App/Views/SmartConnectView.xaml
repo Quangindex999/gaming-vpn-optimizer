@@ -2,27 +2,27 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24">
+        <StackPanel Margin="26,22,26,26">
             <TextBlock Text="{DynamicResource NavSmartConnect}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="Auto Lowest Ping (Default ON) &amp; multi-factor Composite Smart Server Selection. Always runs fresh probes — never relies on stale ping or geographic assumptions." Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="Auto Lowest Ping (Default ON) and multi-factor Composite Smart Server Selection. Always runs fresh probes rather than relying on stale latency." Style="{StaticResource PageSubtitleStyle}" />
 
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="380" />
+                    <ColumnDefinition Width="360" />
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: Controls & Weights -->
+                <!-- Left: Rules & Composite Weights -->
                 <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
                         <TextBlock Text="Selection Rules" Style="{StaticResource SectionHeadingStyle}" />
-                        <CheckBox Content="Auto Select Lowest Ping (Default ON)" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,8" />
-                        <CheckBox Content="Automatic Fallback to 2nd/3rd Server on Failure" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,12" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto Select Lowest Ping (Default ON)" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,10" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Automatic Fallback on Failure" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,14" />
 
-                        <TextBlock Text="Routing Strategy" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="Routing Strategy" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
                         <ComboBox ItemsSource="{Binding Strategies}" SelectedItem="{Binding Strategy}" Margin="0,0,0,6" />
-                        <TextBlock Text="Note: VPN Endpoint Latency is always kept distinct from Roblox Game Latency." FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <TextBlock Text="VPN Endpoint Latency is always kept separate from Roblox Game Latency." FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
 
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -31,73 +31,74 @@
                                 <TextBox Text="{Binding MaxAcceptablePingMs}" Margin="0,4,0,0" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Max Packet Loss (%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="Max Loss (%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding MaxAcceptablePacketLossPercent}" Margin="0,4,0,0" />
                             </StackPanel>
                         </Grid>
 
-                        <Grid Margin="0,0,0,14">
+                        <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Probes / Server (3-10)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="Probes / Server" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding ProbesPerServer}" Margin="0,4,0,0" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Scan Timeout (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="Timeout (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding ScanTimeoutMs}" Margin="0,4,0,0" />
                             </StackPanel>
                         </Grid>
 
                         <TextBlock Text="Composite Score Weights" Style="{StaticResource SectionHeadingStyle}" />
-                        <TextBlock Text="{Binding LatencyWeight, StringFormat='Latency Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding LatencyWeight}" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding LatencyWeight, StringFormat='Latency: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding LatencyWeight}" Margin="0,2,0,8" />
 
-                        <TextBlock Text="{Binding JitterWeight, StringFormat='Jitter Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding JitterWeight}" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding JitterWeight, StringFormat='Jitter: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding JitterWeight}" Margin="0,2,0,8" />
 
-                        <TextBlock Text="{Binding PacketLossWeight, StringFormat='Packet Loss Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding PacketLossWeight}" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding PacketLossWeight, StringFormat='Packet Loss: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding PacketLossWeight}" Margin="0,2,0,8" />
 
-                        <TextBlock Text="{Binding DownloadWeight, StringFormat='Download Speed Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding DownloadWeight}" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding DownloadWeight, StringFormat='Download Speed: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding DownloadWeight}" Margin="0,2,0,8" />
 
-                        <TextBlock Text="{Binding UploadWeight, StringFormat='Upload Speed Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding UploadWeight}" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding UploadWeight, StringFormat='Upload Speed: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding UploadWeight}" Margin="0,2,0,8" />
 
-                        <TextBlock Text="{Binding ServerLoadWeight, StringFormat='Server Load Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding ServerLoadWeight}" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding ServerLoadWeight, StringFormat='Server Load: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding ServerLoadWeight}" Margin="0,2,0,8" />
 
-                        <TextBlock Text="{Binding ReliabilityWeight, StringFormat='Connection Reliability Weight: {0:F0}%'}" FontSize="12" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding ReliabilityWeight}" Margin="0,2,0,12" />
+                        <TextBlock Text="{Binding ReliabilityWeight, StringFormat='Reliability: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding ReliabilityWeight}" Margin="0,2,0,14" />
 
-                        <Button Content="Save Scoring Weights" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveWeightsCommand}" />
+                        <Button Content="Save Weights" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveWeightsCommand}" />
                     </StackPanel>
                 </Border>
 
-                <!-- Right: Find Best Server Results -->
+                <!-- Right: Live Ranking -->
                 <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <TextBlock Text="Find Best Server — Live Ranking" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Find Best Server — Live Ranking" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button Content="{DynamicResource BtnFindBestServer}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding FindBestServerCommand}" Margin="0,0,8,0" />
-                                <Button Content="Connect Best Now" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ConnectRecommendedCommand}" />
+                                <Button Content="Connect Best" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ConnectRecommendedCommand}" />
                             </StackPanel>
-                        </DockPanel>
+                        </Grid>
 
-                        <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Margin="0,0,0,8" />
-                        <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                        <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Margin="0,0,0,10" />
+                        <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
 
-                        <DataGrid ItemsSource="{Binding RankedServers}" Height="420">
+                        <DataGrid ItemsSource="{Binding RankedServers}" Height="460">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="150" />
-                                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="100" />
+                                <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="145" />
+                                <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="95" />
                                 <DataGridTextColumn Header="Median (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1}" Width="90" />
                                 <DataGridTextColumn Header="Avg (ms)" Binding="{Binding LastMetrics.AveragePingMs, StringFormat=F1}" Width="80" />
                                 <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1}" Width="80" />
                                 <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1}" Width="75" />
                                 <DataGridTextColumn Header="Probe" Binding="{Binding LastMetrics.ProbeMethod}" Width="85" />
-                                <DataGridTextColumn Header="Score" Binding="{Binding LastMetrics.CompositeScore, StringFormat=F1}" Width="70" />
+                                <DataGridTextColumn Header="Score" Binding="{Binding LastMetrics.CompositeScore, StringFormat=F1}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
@@ -106,4 +107,3 @@
         </StackPanel>
     </ScrollViewer>
 </UserControl>
-

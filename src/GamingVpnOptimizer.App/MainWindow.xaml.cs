@@ -14,6 +14,14 @@ public partial class MainWindow : Window
         _vm = vm;
         DataContext = _vm;
 
+        StateChanged += (_, _) =>
+        {
+            // Keep content inside screen bounds when maximized with WindowChrome
+            RootWindowBorder.Padding = WindowState == WindowState.Maximized
+                ? new Thickness(7)
+                : new Thickness(0);
+        };
+
         _vm.Servers.RequestImportServerDialog = () =>
         {
             var dlg = new ImportServerDialog { Owner = this };
@@ -28,5 +36,11 @@ public partial class MainWindow : Window
 
         Loaded += async (_, _) => await _vm.InitializeAsync();
     }
-}
 
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnMaximizeClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+}

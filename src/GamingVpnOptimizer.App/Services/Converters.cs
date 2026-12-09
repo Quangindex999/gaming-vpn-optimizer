@@ -10,7 +10,13 @@ public sealed class BoolToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        bool b = value is bool bv && bv;
+        bool b = value switch
+        {
+            bool bv => bv,
+            int iv => iv > 0,
+            null => false,
+            _ => true
+        };
         bool invert = string.Equals(parameter?.ToString(), "Invert", StringComparison.OrdinalIgnoreCase);
         if (invert) b = !b;
         return b ? Visibility.Visible : Visibility.Collapsed;
@@ -43,9 +49,9 @@ public sealed class HealthToBrushConverter : IValueConverter
 public sealed class ConnectionStateToBrushConverter : IValueConverter
 {
     private static readonly SolidColorBrush Connected = new(Color.FromRgb(16, 185, 129));
-    private static readonly SolidColorBrush Busy = new(Color.FromRgb(0, 212, 255));
+    private static readonly SolidColorBrush Busy = new(Color.FromRgb(56, 189, 248));
     private static readonly SolidColorBrush Failed = new(Color.FromRgb(239, 68, 68));
-    private static readonly SolidColorBrush Idle = new(Color.FromRgb(100, 116, 139));
+    private static readonly SolidColorBrush Idle = new(Color.FromRgb(107, 114, 128));
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
     {
