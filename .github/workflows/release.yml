@@ -37,6 +37,9 @@ jobs:
       - name: Compile Inno Setup Installer (.exe)
         shell: pwsh
         run: |
+          if (Test-Path dist) {
+            Remove-Item dist\GamingVpnOptimizer-Setup-*.exe -Force -ErrorAction SilentlyContinue
+          }
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             choco install innosetup -y --no-progress

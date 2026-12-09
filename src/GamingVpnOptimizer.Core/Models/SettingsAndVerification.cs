@@ -4,9 +4,11 @@ public sealed class AppSettings
 {
     // General & Appearance
     public AppLanguage Language { get; set; } = AppLanguage.English;
+    public bool MinimizeToTrayOnClose { get; set; } = true;
+    public bool MinimizeToTrayOnMinimize { get; set; } = false;
     public bool StartMinimizedToTray { get; set; } = false;
     public bool LaunchOnWindowsStartup { get; set; } = false;
-    public string AccentTheme { get; set; } = "Cyan"; // Cyan, ElectricBlue
+    public string AccentTheme { get; set; } = "Emerald";
 
     // Connection & Smart Connect (Auto Lowest Ping ON by default)
     public SmartConnectOptions SmartConnect { get; set; } = new();

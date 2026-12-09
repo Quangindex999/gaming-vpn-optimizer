@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading;
 using System.Windows;
 using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.App.ViewModels;
@@ -19,11 +20,33 @@ namespace GamingVpnOptimizer.App;
 
 public partial class App : Application
 {
+    private const string SingleInstanceMutexName = "Local\\GamingVpnOptimizer_SingleInstance_Mutex";
+    private const string WakeWindowEventName = "Local\\GamingVpnOptimizer_WakeWindow_Event";
+
     private ServiceProvider? _serviceProvider;
+    private Mutex? _singleInstanceMutex;
+    private EventWaitHandle? _wakeEvent;
+    private CancellationTokenSource? _wakeListenerCts;
+    private MainWindow? _mainWindow;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        // Single-instance check: if already running (e.g. minimized in tray), wake existing window and exit cleanly
+        _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out bool isFirstInstance);
+        if (!isFirstInstance)
+        {
+            try
+            {
+                using var existingEvent = EventWaitHandle.OpenExisting(WakeWindowEventName);
+                existingEvent.Set();
+            }
+            catch { }
+            Shutdown(0);
+            return;
+        }
+
         base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         var paths = new AppPaths();
         var redactor = new SensitiveDataRedactor();
@@ -46,30 +69,109 @@ public partial class App : Application
             exArgs.Handled = true;
         };
 
+        SessionEnding += (_, _) =>
+        {
+            // Never block Windows shutdown or sign-out
+            _mainWindow?.ForceExit();
+            Shutdown(0);
+        };
+
         var services = new ServiceCollection();
         ConfigureServices(services, paths, redactor);
         _serviceProvider = services.BuildServiceProvider();
 
-        // Initialize SQLite schema cleanly
         var serverRepo = _serviceProvider.GetRequiredService<IServerRepository>();
         await serverRepo.InitializeAsync();
 
-        // Start safe read-only Roblox process monitor
+        var settingsStore = _serviceProvider.GetRequiredService<ISettingsStore>();
+        var settings = await settingsStore.LoadAsync();
+
         var robloxMonitor = _serviceProvider.GetRequiredService<IRobloxMonitorService>();
         robloxMonitor.StartMonitoring();
 
-        var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-        mainWindow.Show();
+        var trayService = _serviceProvider.GetRequiredService<TrayIconService>();
+        trayService.Initialize();
 
-        Log.Information("Gaming VPN Optimizer started cleanly.");
+        var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
+        _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+        MainWindow = _mainWindow;
+
+        // Wire System Tray actions
+        trayService.OpenRequested += () => _mainWindow?.RestoreFromTray();
+        trayService.SettingsRequested += () =>
+        {
+            _mainWindow?.RestoreFromTray();
+            mainVm.NavigateCommand.Execute("Settings");
+        };
+        trayService.ConnectToggleRequested += () =>
+        {
+            if (mainVm.Dashboard.ToggleConnectCommand.CanExecute(null))
+                mainVm.Dashboard.ToggleConnectCommand.Execute(null);
+        };
+        trayService.QuitRequested += () =>
+        {
+            _mainWindow?.ForceExit();
+            Shutdown(0);
+        };
+
+        // If MinimizeToTrayOnClose is disabled and window closes normally, exit app
+        _mainWindow.Closed += (_, _) => Shutdown(0);
+
+        StartWakeListener();
+
+        bool startMinimized = settings.StartMinimizedToTray ||
+                              e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
+
+        await _mainWindow.RefreshTrayFlagsAsync();
+
+        if (startMinimized)
+        {
+            // Initialize ViewModels quietly in background while staying hidden in System Tray
+            await mainVm.InitializeAsync();
+        }
+        else
+        {
+            _mainWindow.Show();
+        }
+
+        Log.Information("Gaming VPN Optimizer started cleanly (StartMinimized={StartMinimized}).", startMinimized);
+    }
+
+    private void StartWakeListener()
+    {
+        try
+        {
+            _wakeEvent = new EventWaitHandle(false, EventResetMode.AutoReset, WakeWindowEventName);
+            _wakeListenerCts = new CancellationTokenSource();
+            var ct = _wakeListenerCts.Token;
+
+            _ = Task.Run(() =>
+            {
+                while (!ct.IsCancellationRequested)
+                {
+                    if (_wakeEvent.WaitOne(500))
+                    {
+                        Dispatcher.BeginInvoke(() => _mainWindow?.RestoreFromTray());
+                    }
+                }
+            }, ct);
+        }
+        catch { }
     }
 
     protected override async void OnExit(ExitEventArgs e)
     {
+        _wakeListenerCts?.Cancel();
+        _wakeListenerCts?.Dispose();
+        _wakeEvent?.Dispose();
+
         if (_serviceProvider is not null)
         {
             try
             {
+                var tray = _serviceProvider.GetService<TrayIconService>();
+                tray?.Dispose();
+
                 var roblox = _serviceProvider.GetService<IRobloxMonitorService>();
                 roblox?.StopMonitoring();
 
@@ -85,6 +187,8 @@ public partial class App : Application
 
             _serviceProvider.Dispose();
         }
+
+        _singleInstanceMutex?.Dispose();
         Log.CloseAndFlush();
         base.OnExit(e);
     }
@@ -123,6 +227,7 @@ public partial class App : Application
 
         // UI Services & ViewModels
         services.AddSingleton<LocalizationService>();
+        services.AddSingleton<TrayIconService>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<ServersViewModel>();
         services.AddSingleton<SmartConnectViewModel>();
@@ -158,4 +263,3 @@ public partial class App : Application
         }
     }
 }
-

@@ -27,11 +27,28 @@
             <TabItem Header="General &amp; Appearance">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
-                        <StackPanel MaxWidth="620" HorizontalAlignment="Left">
+                        <StackPanel MaxWidth="680" HorizontalAlignment="Left">
                             <TextBlock Text="Language / Ngôn Ngữ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,6" />
-                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" Width="240" HorizontalAlignment="Left" Margin="0,0,0,18" />
-                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Start Minimized to System Tray" IsChecked="{Binding StartMinimizedToTray}" Margin="0,0,0,12" />
-                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Launch on Windows Startup" IsChecked="{Binding LaunchOnWindowsStartup}" Margin="0,0,0,16" />
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" Width="240" HorizontalAlignment="Left" Margin="0,0,0,20" />
+
+                            <TextBlock Text="Windows &amp; System Tray Behavior" Style="{StaticResource SectionHeadingStyle}" />
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Minimize to System Tray on Close (Keep running in background)" IsChecked="{Binding MinimizeToTrayOnClose}" Margin="0,0,0,4" />
+                            <TextBlock Text="Clicking the X button minimizes Gaming VPN Optimizer to the system tray instead of quitting. Right-click the tray icon and choose Quit to exit completely."
+                                       FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,14" />
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Minimize to System Tray on Minimize" IsChecked="{Binding MinimizeToTrayOnMinimize}" Margin="0,0,0,4" />
+                            <TextBlock Text="Clicking the minimize button hides the app from the taskbar into the system tray."
+                                       FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,14" />
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Start Minimized to System Tray" IsChecked="{Binding StartMinimizedToTray}" Margin="0,0,0,4" />
+                            <TextBlock Text="Start silently in the system tray without popping up the main window."
+                                       FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,14" />
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Launch on Windows Startup" IsChecked="{Binding LaunchOnWindowsStartup}" Margin="0,0,0,4" />
+                            <TextBlock Text="Automatically start Gaming VPN Optimizer when you sign in to Windows (per-user HKCU Run)."
+                                       FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,18" />
+
                             <TextBlock Text="Appearance: OLED Graphite Dark Theme (Default)" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
                         </StackPanel>
                     </Border>

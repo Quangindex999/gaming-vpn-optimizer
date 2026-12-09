@@ -22,9 +22,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<ServerSelectionMode> SelectionModes { get; } = Enum.GetValues<ServerSelectionMode>();
 
     [ObservableProperty] private AppLanguage _language = AppLanguage.English;
+    [ObservableProperty] private bool _minimizeToTrayOnClose = true;
+    [ObservableProperty] private bool _minimizeToTrayOnMinimize;
     [ObservableProperty] private bool _startMinimizedToTray;
     [ObservableProperty] private bool _launchOnWindowsStartup;
-    [ObservableProperty] private string _accentTheme = "Cyan";
+    [ObservableProperty] private string _accentTheme = "Emerald";
+
+    public event Action<bool, bool, bool>? TrayBehaviorChanged;
 
     // Connection & VPN
     [ObservableProperty] private bool _autoSelectLowestPing = true;
@@ -77,9 +81,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var s = await _settingsStore.LoadAsync();
         Language = s.Language;
+        MinimizeToTrayOnClose = s.MinimizeToTrayOnClose;
+        MinimizeToTrayOnMinimize = s.MinimizeToTrayOnMinimize;
         StartMinimizedToTray = s.StartMinimizedToTray;
         LaunchOnWindowsStartup = s.LaunchOnWindowsStartup;
         AccentTheme = s.AccentTheme;
+        TrayBehaviorChanged?.Invoke(MinimizeToTrayOnClose, MinimizeToTrayOnMinimize, s.EnableDesktopNotifications);
 
         AutoSelectLowestPing = s.SmartConnect.AutoSelectLowestPing;
         SelectionMode = s.SmartConnect.SelectionMode;
@@ -132,6 +139,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var current = await _settingsStore.LoadAsync();
         current.Language = Language;
+        current.MinimizeToTrayOnClose = MinimizeToTrayOnClose;
+        current.MinimizeToTrayOnMinimize = MinimizeToTrayOnMinimize;
         current.StartMinimizedToTray = StartMinimizedToTray;
         current.LaunchOnWindowsStartup = LaunchOnWindowsStartup;
         current.AccentTheme = AccentTheme;
@@ -162,6 +171,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         current.TelemetryEnabled = TelemetryEnabled;
 
         await _settingsStore.SaveAsync(current);
+        WindowsStartupService.ApplyStartupSetting(LaunchOnWindowsStartup, StartMinimizedToTray);
+        TrayBehaviorChanged?.Invoke(MinimizeToTrayOnClose, MinimizeToTrayOnMinimize, EnableDesktopNotifications);
         _localization.ApplyLanguage(Language);
         await RefreshProtocolReadinessAsync();
         SaveStatusMessage = $"Settings saved successfully at {DateTime.Now:T}.";
@@ -222,7 +233,7 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
 
-    public string AppVersion => "1.1.0 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "1.2.0 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(IVpnEngine vpnEngine, IWindowsOptimizerService optimizer)
