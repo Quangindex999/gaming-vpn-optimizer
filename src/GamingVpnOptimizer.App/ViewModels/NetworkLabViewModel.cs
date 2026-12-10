@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 
@@ -12,6 +13,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     private readonly ISpeedTestService _speedTest;
     private readonly ISessionHistoryRepository _historyRepo;
     private readonly IVpnEngine _vpnEngine;
+    private readonly LocalizationService _localization;
 
     private CancellationTokenSource? _labCts;
 
@@ -61,12 +63,26 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         INetworkDiagnosticsService diagnostics,
         ISpeedTestService speedTest,
         ISessionHistoryRepository historyRepo,
-        IVpnEngine vpnEngine)
+        IVpnEngine vpnEngine,
+        LocalizationService localization)
     {
         _diagnostics = diagnostics;
         _speedTest = speedTest;
         _historyRepo = historyRepo;
         _vpnEngine = vpnEngine;
+        _localization = localization;
+
+        _localization.LanguageChanged += _lang =>
+        {
+            if (!IsPingRunning && PingSamples.Count == 0)
+                PingSummaryText = _localization.IsVietnamese
+                    ? "Sẵn sàng đo ping đa mẫu bằng ICMP / TCP."
+                    : "Ready to run multi-sample ICMP/TCP ping diagnostics.";
+            if (!IsStabilityRunning)
+                StabilitySummaryText = _localization.IsVietnamese
+                    ? "Chạy bài đo liên tục để kiểm tra jitter, packet loss và sự cố rớt kết nối."
+                    : "Run a sustained probe test to measure jitter, packet loss, and disconnections.";
+        };
     }
 
     public async Task LoadAsync()

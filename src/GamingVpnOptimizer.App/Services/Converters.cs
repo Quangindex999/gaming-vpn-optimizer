@@ -114,8 +114,9 @@ public sealed class SeriesToPointsConverter : IValueConverter
         if (list.Count < 2)
             return points;
 
-        double width = 520;
-        double height = 110;
+        bool mini = string.Equals(parameter?.ToString(), "Mini", StringComparison.OrdinalIgnoreCase);
+        double width = mini ? 180 : 620;
+        double height = mini ? 34 : 120;
         double max = Math.Max(10.0, list.Max() * 1.15);
         double stepX = width / (list.Count - 1);
 
@@ -127,6 +128,73 @@ public sealed class SeriesToPointsConverter : IValueConverter
         }
 
         return points;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class SeriesToAreaPointsConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var points = new PointCollection();
+        if (value is not IEnumerable<double> series)
+            return points;
+
+        var list = series.ToList();
+        if (list.Count < 2)
+            return points;
+
+        bool mini = string.Equals(parameter?.ToString(), "Mini", StringComparison.OrdinalIgnoreCase);
+        double width = mini ? 180 : 620;
+        double height = mini ? 34 : 120;
+        double max = Math.Max(10.0, list.Max() * 1.15);
+        double stepX = width / (list.Count - 1);
+
+        points.Add(new Point(0, height));
+        for (int i = 0; i < list.Count; i++)
+        {
+            double x = i * stepX;
+            double y = height - (Math.Clamp(list[i], 0, max) / max * (height - 10)) - 5;
+            points.Add(new Point(x, y));
+        }
+        points.Add(new Point(width, height));
+
+        return points;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class SeriesMaxLabelConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        string unit = parameter?.ToString() ?? "ms";
+        if (value is not IEnumerable<double> series)
+            return $"— {unit}";
+
+        var list = series.ToList();
+        if (list.Count == 0)
+            return $"— {unit}";
+
+        double peak = Math.Max(1.0, list.Max());
+        return $"Peak: {peak:F1} {unit}";
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class StringEqualsToBrushConverter : IValueConverter
+{
+    private static readonly SolidColorBrush Active = new(Color.FromRgb(16, 185, 129));
+    private static readonly SolidColorBrush Inactive = new(Color.FromRgb(75, 85, 99));
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        string actual = value?.ToString() ?? string.Empty;
+        string expected = parameter?.ToString() ?? string.Empty;
+        return string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase) ? Active : Inactive;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();

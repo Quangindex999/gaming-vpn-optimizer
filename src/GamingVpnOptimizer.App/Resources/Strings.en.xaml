@@ -55,6 +55,7 @@
 
     <!-- Servers -->
     <sys:String x:Key="SrvSubtitle">Manage real WireGuard and OpenVPN servers across Vietnam, Singapore, Hong Kong, Japan, South Korea, and global regions.</sys:String>
+    <sys:String x:Key="SrvSearchPlaceholder">Search by server, country, city, or IP...</sys:String>
     <sys:String x:Key="BtnImportServer">+ Import WG / OVPN</sys:String>
     <sys:String x:Key="BtnAddProvider">+ Provider API</sys:String>
     <sys:String x:Key="BtnSyncProviders">Sync Providers</sys:String>

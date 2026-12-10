@@ -55,6 +55,7 @@
 
     <!-- Máy Chủ VPN -->
     <sys:String x:Key="SrvSubtitle">Quản lý máy chủ WireGuard và OpenVPN thực tế tại Việt Nam, Singapore, Hồng Kông, Nhật Bản, Hàn Quốc và toàn cầu.</sys:String>
+    <sys:String x:Key="SrvSearchPlaceholder">Tìm theo tên máy chủ, quốc gia, IP...</sys:String>
     <sys:String x:Key="BtnImportServer">+ Nhập WG / OVPN</sys:String>
     <sys:String x:Key="BtnAddProvider">+ Thêm Provider API</sys:String>
     <sys:String x:Key="BtnSyncProviders">Đồng Bộ Provider</sys:String>

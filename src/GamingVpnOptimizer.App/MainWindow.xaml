@@ -54,25 +54,19 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Bottom Status Footer -->
-                    <Border DockPanel.Dock="Bottom" Background="#0A0C10" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="16,11">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="v1.3.0 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
-                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}">
-                                    <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{DynamicResource StatusAdmin}" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                                    <Ellipse Width="6" Height="6" Fill="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{DynamicResource StatusStandardUser}" FontSize="11.5" Foreground="#D97706" />
-                                </StackPanel>
+                    <!-- Bottom Status Footer (Extra breathing room so maximized taskbar never clips it) -->
+                    <Border DockPanel.Dock="Bottom" Background="#0A0C10" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="16,12,16,14" MinHeight="58">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="v1.4.0 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}">
+                                <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource StatusAdmin}" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />
                             </StackPanel>
-                        </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                <Ellipse Width="6" Height="6" Fill="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource StatusStandardUser}" FontSize="11.5" Foreground="#D97706" />
+                            </StackPanel>
+                        </StackPanel>
                     </Border>
 
                     <!-- Grouped Navigation with Vector Path Icons -->
@@ -142,14 +136,34 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Language Toggle (Never Clips!) -->
-                        <Button Grid.Column="1"
-                                Content="{Binding LanguageChipText, StringFormat='Lang: {0}'}"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Padding="11,4" Margin="0,0,10,0" FontSize="12"
-                                WindowChrome.IsHitTestVisibleInChrome="True"
-                                Command="{Binding ToggleLanguageCommand}"
-                                ToolTip="Switch English / Vietnamese" />
+                        <!-- Quick Actions: Update Check + Segmented EN | VI Pill -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="10,4" Margin="0,0,8,0" FontSize="11.5"
+                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Command="{Binding About.CheckForUpdatesCommand}"
+                                    ToolTip="{DynamicResource BtnCheckUpdates}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M21 12A9 9 0 1 1 18.36 5.64 M21 3V9H15"
+                                          Width="12" Height="12" Stretch="Uniform" Stroke="#34D399" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource BtnCheckUpdates}" FontSize="11.5" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="10,4" FontSize="11.5"
+                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Command="{Binding ToggleLanguageCommand}"
+                                    ToolTip="Switch English / Vietnamese">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z M2 12H22 M12 2A15 15 0 0 1 16 12A15 15 0 0 1 12 22"
+                                          Width="12" Height="12" Stretch="Uniform" Stroke="#9CA3AF" StrokeThickness="1.5"
+                                          Fill="Transparent" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding LanguageChipText}" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Foreground="#F3F4F6" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
 
                         <!-- Custom Minimize / Maximize / Close -->
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -166,8 +180,14 @@
                     </Grid>
                 </Border>
 
-                <!-- Dynamic Active View -->
-                <ContentControl Grid.Row="1" Content="{Binding CurrentViewModel}" />
+                <!-- Dynamic Active View with Smooth 180ms Slide+Fade Transition -->
+                <Grid Grid.Row="1" ClipToBounds="True">
+                    <ContentControl x:Name="PageContentHost" Content="{Binding CurrentViewModel}">
+                        <ContentControl.RenderTransform>
+                            <TranslateTransform x:Name="PageSlideTransform" Y="0" />
+                        </ContentControl.RenderTransform>
+                    </ContentControl>
+                </Grid>
             </Grid>
         </Grid>
     </Border>

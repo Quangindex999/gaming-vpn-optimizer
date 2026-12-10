@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Media.Animation;
 using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.App.ViewModels;
 using GamingVpnOptimizer.App.Views;
@@ -58,11 +59,31 @@ public partial class MainWindow : Window
             _notificationsEnabled = notif;
         };
 
+        _vm.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.CurrentViewModel))
+                PlayPageTransition();
+        };
+
         Loaded += async (_, _) =>
         {
             await RefreshTrayFlagsAsync();
             await _vm.InitializeAsync();
         };
+    }
+
+    private void PlayPageTransition()
+    {
+        var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        var slide = new DoubleAnimation(10.0, 0.0, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        PageContentHost.BeginAnimation(OpacityProperty, fade);
+        PageSlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slide);
     }
 
     public async Task RefreshTrayFlagsAsync()

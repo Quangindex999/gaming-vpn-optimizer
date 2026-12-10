@@ -15,6 +15,9 @@
             <svc:RegionStatusToBrushConverter x:Key="RegionStatusToBrush" />
             <svc:VerificationStatusToBrushConverter x:Key="VerificationStatusToBrush" />
             <svc:SeriesToPointsConverter x:Key="SeriesToPoints" />
+            <svc:SeriesToAreaPointsConverter x:Key="SeriesToAreaPoints" />
+            <svc:SeriesMaxLabelConverter x:Key="SeriesMaxLabel" />
+            <svc:StringEqualsToBrushConverter x:Key="StringEqualsToBrush" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

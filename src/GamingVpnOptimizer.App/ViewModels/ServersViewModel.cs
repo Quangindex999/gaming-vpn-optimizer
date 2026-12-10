@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 using GamingVpnOptimizer.Core.Services;
@@ -17,6 +18,7 @@ public sealed partial class ServersViewModel : ObservableObject
     private readonly ISmartServerSelector _selector;
     private readonly IVpnEngine _vpnEngine;
     private readonly IVpnProviderAdapter _providerAdapter;
+    private readonly LocalizationService _localization;
 
     private List<VpnServer> _allServers = new();
 
@@ -52,7 +54,8 @@ public sealed partial class ServersViewModel : ObservableObject
         ISettingsStore settingsStore,
         ISmartServerSelector selector,
         IVpnEngine vpnEngine,
-        IVpnProviderAdapter providerAdapter)
+        IVpnProviderAdapter providerAdapter,
+        LocalizationService localization)
     {
         _serverRepo = serverRepo;
         _historyRepo = historyRepo;
@@ -61,6 +64,14 @@ public sealed partial class ServersViewModel : ObservableObject
         _selector = selector;
         _vpnEngine = vpnEngine;
         _providerAdapter = providerAdapter;
+        _localization = localization;
+
+        _localization.LanguageChanged += _lang =>
+        {
+            StatusBanner = _localization.IsVietnamese
+                ? "Nhập file cấu hình WireGuard (.conf) hoặc OpenVPN (.ovpn) thật, hoặc đồng bộ từ Provider API chính thức."
+                : "Import real WireGuard (.conf) or OpenVPN (.ovpn) server profiles, or sync from an official Provider API.";
+        };
     }
 
     public async Task LoadAsync()

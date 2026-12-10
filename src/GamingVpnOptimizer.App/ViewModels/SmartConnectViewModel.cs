@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 
@@ -10,6 +11,7 @@ public sealed partial class SmartConnectViewModel : ObservableObject
 {
     private readonly IVpnEngine _vpnEngine;
     private readonly ISettingsStore _settingsStore;
+    private readonly LocalizationService _localization;
 
     public ObservableCollection<VpnServer> RankedServers { get; } = new();
 
@@ -37,10 +39,21 @@ public sealed partial class SmartConnectViewModel : ObservableObject
 
     public IReadOnlyList<SmartConnectStrategy> Strategies { get; } = Enum.GetValues<SmartConnectStrategy>();
 
-    public SmartConnectViewModel(IVpnEngine vpnEngine, ISettingsStore settingsStore)
+    public SmartConnectViewModel(IVpnEngine vpnEngine, ISettingsStore settingsStore, LocalizationService localization)
     {
         _vpnEngine = vpnEngine;
         _settingsStore = settingsStore;
+        _localization = localization;
+
+        _localization.LanguageChanged += _lang =>
+        {
+            if (!IsScanning && RankedServers.Count == 0)
+            {
+                StatusText = _localization.IsVietnamese
+                    ? "Nhấn 'TÌM MÁY CHỦ TỐT NHẤT' để đo song song nhiều lần trên toàn bộ máy chủ VPN đang bật."
+                    : "Click 'Find Best Server' to run live parallel multi-probe measurements across all enabled VPN servers.";
+            }
+        };
     }
 
     public async Task LoadAsync()

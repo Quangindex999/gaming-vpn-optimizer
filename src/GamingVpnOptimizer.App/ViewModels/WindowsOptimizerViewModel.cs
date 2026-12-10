@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 
@@ -10,6 +11,7 @@ namespace GamingVpnOptimizer.App.ViewModels;
 public sealed partial class WindowsOptimizerViewModel : ObservableObject
 {
     private readonly IWindowsOptimizerService _optimizer;
+    private readonly LocalizationService _localization;
 
     public ObservableCollection<OptimizationItem> OptimizationItems { get; } = new();
     public ObservableCollection<OptimizationExecutionResult> LastExecutionReport { get; } = new();
@@ -27,12 +29,20 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
     [ObservableProperty] private string _statusBanner = "Safe, reversible Windows optimizations. Windows Defender, Firewall, Update, and VBS are never disabled.";
     [ObservableProperty] private string _tcpDiagnosticsText = "Click 'Inspect TCP/IP & Adapters' to capture read-only diagnostics.";
 
-    public WindowsOptimizerViewModel(IWindowsOptimizerService optimizer)
+    public WindowsOptimizerViewModel(IWindowsOptimizerService optimizer, LocalizationService localization)
     {
         _optimizer = optimizer;
+        _localization = localization;
         foreach (var preset in _optimizer.GetTrustedDnsPresets())
             DnsPresets.Add(preset);
         SelectedDnsPreset = DnsPresets.FirstOrDefault();
+
+        _localization.LanguageChanged += _lang =>
+        {
+            StatusBanner = _localization.IsVietnamese
+                ? "Các tối ưu Windows an toàn và có thể hoàn tác. Windows Defender, Tường lửa, Windows Update và VBS không bao giờ bị tắt."
+                : "Safe, reversible Windows optimizations. Windows Defender, Firewall, Update, and VBS are never disabled.";
+        };
     }
 
     public async Task LoadAsync()

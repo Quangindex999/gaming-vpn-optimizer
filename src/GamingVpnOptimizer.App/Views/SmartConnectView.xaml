@@ -91,13 +91,13 @@
 
                         <DataGrid ItemsSource="{Binding RankedServers}" Height="460">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="145" />
+                                <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="140" />
                                 <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="95" />
-                                <DataGridTextColumn Header="Median (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1}" Width="90" />
-                                <DataGridTextColumn Header="Avg (ms)" Binding="{Binding LastMetrics.AveragePingMs, StringFormat=F1}" Width="80" />
-                                <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1}" Width="80" />
-                                <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1}" Width="75" />
-                                <DataGridTextColumn Header="Probe" Binding="{Binding LastMetrics.ProbeMethod}" Width="85" />
+                                <DataGridTextColumn Header="Median (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1}" Width="100" />
+                                <DataGridTextColumn Header="Avg (ms)" Binding="{Binding LastMetrics.AveragePingMs, StringFormat=F1}" Width="88" />
+                                <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1}" Width="92" />
+                                <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1}" Width="82" />
+                                <DataGridTextColumn Header="Probe" Binding="{Binding LastMetrics.ProbeMethod}" Width="90" />
                                 <DataGridTextColumn Header="Score" Binding="{Binding LastMetrics.CompositeScore, StringFormat=F1}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>

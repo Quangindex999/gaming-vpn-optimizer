@@ -32,11 +32,28 @@
 
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource LabPingGraph}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
-                                <Canvas Height="120" Background="#0B0D11">
-                                    <Polyline Stroke="#10B981" StrokeThickness="2"
-                                              Points="{Binding PingChartSeries, Converter={StaticResource SeriesToPoints}}" />
-                                </Canvas>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource LabPingGraph}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding PingChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=ms}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#34D399" />
+                                </Grid>
+                                <Border Background="#0A0C11" BorderBrush="#1B202A" BorderThickness="1" CornerRadius="8" Padding="6">
+                                    <Canvas Height="124" ClipToBounds="True">
+                                        <Line X1="0" Y1="31" X2="900" Y2="31" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                        <Line X1="0" Y1="62" X2="900" Y2="62" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                        <Line X1="0" Y1="93" X2="900" Y2="93" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                        <Polygon Points="{Binding PingChartSeries, Converter={StaticResource SeriesToAreaPoints}}">
+                                            <Polygon.Fill>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#4410B981" Offset="0" />
+                                                    <GradientStop Color="#0010B981" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Polygon.Fill>
+                                        </Polygon>
+                                        <Polyline Stroke="#10B981" StrokeThickness="2"
+                                                  Points="{Binding PingChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                                    </Canvas>
+                                </Border>
                             </StackPanel>
                         </Border>
 
@@ -90,11 +107,28 @@
 
                     <Border Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource LabSpeedCurve}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
-                            <Canvas Height="125" Background="#0B0D11">
-                                <Polyline Stroke="#10B981" StrokeThickness="2.5"
-                                          Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToPoints}}" />
-                            </Canvas>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{DynamicResource LabSpeedCurve}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SpeedChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=Mbps}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#34D399" />
+                            </Grid>
+                            <Border Background="#0A0C11" BorderBrush="#1B202A" BorderThickness="1" CornerRadius="8" Padding="6">
+                                <Canvas Height="124" ClipToBounds="True">
+                                    <Line X1="0" Y1="31" X2="900" Y2="31" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Line X1="0" Y1="62" X2="900" Y2="62" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Line X1="0" Y1="93" X2="900" Y2="93" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Polygon Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToAreaPoints}}">
+                                        <Polygon.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#4410B981" Offset="0" />
+                                                <GradientStop Color="#0010B981" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Polygon.Fill>
+                                    </Polygon>
+                                    <Polyline Stroke="#10B981" StrokeThickness="2.2"
+                                              Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                                </Canvas>
+                            </Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -174,10 +208,30 @@
                         <TextBlock Text="{Binding StabilitySummaryText}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
 
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
-                            <Canvas Height="115" Background="#0B0D11">
-                                <Polyline Stroke="#38BDF8" StrokeThickness="2"
-                                          Points="{Binding StabilityChartSeries, Converter={StaticResource SeriesToPoints}}" />
-                            </Canvas>
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource LabPingGraph}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding StabilityChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=ms}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#38BDF8" />
+                                </Grid>
+                                <Border Background="#0A0C11" BorderBrush="#1B202A" BorderThickness="1" CornerRadius="8" Padding="6">
+                                    <Canvas Height="124" ClipToBounds="True">
+                                        <Line X1="0" Y1="31" X2="900" Y2="31" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                        <Line X1="0" Y1="62" X2="900" Y2="62" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                        <Line X1="0" Y1="93" X2="900" Y2="93" Stroke="#171B24" StrokeThickness="1" StrokeDashArray="3,4" />
+                                        <Polygon Points="{Binding StabilityChartSeries, Converter={StaticResource SeriesToAreaPoints}}">
+                                            <Polygon.Fill>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#4038BDF8" Offset="0" />
+                                                    <GradientStop Color="#0038BDF8" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Polygon.Fill>
+                                        </Polygon>
+                                        <Polyline Stroke="#38BDF8" StrokeThickness="2"
+                                                  Points="{Binding StabilityChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                                    </Canvas>
+                                </Border>
+                            </StackPanel>
                         </Border>
 
                         <TextBlock Text="{DynamicResource LabStabilityHistory}" Style="{StaticResource SectionHeadingStyle}" />

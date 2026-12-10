@@ -31,7 +31,7 @@
         <!-- Search, Filter, Sort & View Mode Toolbar -->
         <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
             <WrapPanel VerticalAlignment="Center">
-                <TextBox Width="210" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search by country, city, name, or endpoint" Margin="0,0,10,0" />
+                <TextBox Width="240" Style="{StaticResource SearchTextBoxStyle}" Tag="{DynamicResource SrvSearchPlaceholder}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0" />
                 <ComboBox Width="225" ItemsSource="{Binding RegionFilterOptions}" SelectedItem="{Binding SelectedRegionFilter}" Margin="0,0,10,0" />
                 <ComboBox Width="170" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Margin="0,0,12,0" />
                 <CheckBox Content="{DynamicResource ChkFavoritesOnly}" IsChecked="{Binding FavoritesOnly}" Margin="0,0,14,0" />

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,6 +25,8 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty] private string _currentLocation = "Not Connected";
     [ObservableProperty] private string _currentServerName = "—";
     [ObservableProperty] private string _currentIp = "Detecting...";
+    [ObservableProperty] private string _currentGeoTag = "Direct ISP";
+    [ObservableProperty] private string _copyIpLabel = "Copy";
     [ObservableProperty] private string _currentProtocol = "—";
     [ObservableProperty] private string _currentPingText = "—";
     [ObservableProperty] private string _preConnectPingText = "—";
@@ -31,6 +34,12 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty] private string _speedText = "0.0 / 0.0 Mbps";
     [ObservableProperty] private string _durationText = "00:00:00";
     [ObservableProperty] private string _stabilityText = "Idle";
+    [ObservableProperty] private string _activeCountryCode = "VN";
+    [ObservableProperty] private string _selectionModeBadge = "AUTO LOWEST PING";
+
+    // Live mini-sparkline series (real measured points only)
+    public ObservableCollection<double> LatencySparkline { get; } = new();
+    public ObservableCollection<double> SpeedSparkline { get; } = new();
 
     // Scanning overlay fields
     [ObservableProperty] private bool _isScanningOrBusy;
@@ -65,6 +74,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         _localization.LanguageChanged += _lang =>
         {
             UpdateButtonLabel();
+            CopyIpLabel = _localization.IsVietnamese ? "Chép" : "Copy";
             _ = RefreshEngineReadinessAsync();
             if (!IsConnected && !IsScanningOrBusy)
             {
@@ -91,17 +101,23 @@ public sealed partial class DashboardViewModel : ObservableObject
     public async Task InitializeAsync()
     {
         await RefreshEngineReadinessAsync();
+        var s = await _settingsStore.LoadAsync();
+        SelectionModeBadge = s.SmartConnect.AutoSelectLowestPing ? "AUTO LOWEST PING" : s.SmartConnect.SelectionMode.ToString().ToUpperInvariant();
+        CopyIpLabel = _localization.IsVietnamese ? "Chép" : "Copy";
+
         try
         {
             var (ipv4, _, geo) = await _diagnostics.GetPublicIpInfoAsync();
             if (!IsConnected && !string.IsNullOrWhiteSpace(ipv4))
             {
-                CurrentIp = geo is not null ? $"{ipv4} ({geo})" : ipv4;
+                CurrentIp = ipv4;
+                CurrentGeoTag = !string.IsNullOrWhiteSpace(geo) ? geo : (_localization.IsVietnamese ? "Mạng trực tiếp" : "Direct ISP");
             }
         }
         catch
         {
-            CurrentIp = "Offline / Unreachable";
+            CurrentIp = "Offline";
+            CurrentGeoTag = "Unreachable";
         }
     }
 
@@ -130,6 +146,22 @@ public sealed partial class DashboardViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task CopyIpAsync()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentIp) || CurrentIp.StartsWith("Detecting") || CurrentIp == "Offline")
+            return;
+
+        try
+        {
+            Clipboard.SetText(CurrentIp);
+            CopyIpLabel = _localization.IsVietnamese ? "Đã chép!" : "Copied!";
+            await Task.Delay(1500);
+            CopyIpLabel = _localization.IsVietnamese ? "Chép" : "Copy";
+        }
+        catch { }
+    }
+
+    [RelayCommand]
     private async Task ToggleConnectAsync()
     {
         if (IsScanningOrBusy)
@@ -146,22 +178,24 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         _connectCts = new CancellationTokenSource();
         IsScanningOrBusy = true;
-        ConnectButtonText = "CANCEL";
+        UpdateButtonLabel();
         ScanProgressPercent = 5;
-        ScanPhase = "Scanning Servers...";
-        ScanTestedSummary = "0 servers tested";
-        ScanBestCandidate = "Measuring...";
+        ScanPhase = _localization.IsVietnamese ? "Đang quét máy chủ..." : "Scanning Servers...";
+        ScanTestedSummary = "0";
+        ScanBestCandidate = "—";
 
         try
         {
             var settings = await _settingsStore.LoadAsync(_connectCts.Token);
+            SelectionModeBadge = settings.SmartConnect.AutoSelectLowestPing ? "AUTO LOWEST PING" : settings.SmartConnect.SelectionMode.ToString().ToUpperInvariant();
+
             var progress = new Progress<SmartConnectProgress>(p =>
             {
                 ScanPhase = p.Phase;
-                ScanTestedSummary = $"{p.TestedServers} / {p.TotalServers} servers tested";
+                ScanTestedSummary = $"{p.TestedServers} / {p.TotalServers}";
                 ScanBestCandidate = p.CurrentBestServerName is not null && p.CurrentBestPingMs.HasValue
                     ? $"{p.CurrentBestServerName} ({p.CurrentBestPingMs:F1} ms)"
-                    : "Evaluating...";
+                    : "—";
                 ScanProgressPercent = p.ProgressPercent;
                 StatusDetail = p.DetailMessage ?? p.Phase;
             });
@@ -170,13 +204,13 @@ public sealed partial class DashboardViewModel : ObservableObject
             StatusDetail = result.Message;
             if (!result.Success)
             {
-                StatusHeadline = "Connection Failed";
+                StatusHeadline = _localization.IsVietnamese ? "Kết nối thất bại" : "Connection Failed";
             }
         }
         catch (OperationCanceledException)
         {
-            StatusHeadline = "Cancelled";
-            StatusDetail = "Connection attempt cancelled by user.";
+            StatusHeadline = _localization.IsVietnamese ? "Đã hủy" : "Cancelled";
+            StatusDetail = _localization.IsVietnamese ? "Người dùng đã hủy quá trình kết nối." : "Connection attempt cancelled by user.";
         }
         finally
         {
@@ -202,10 +236,15 @@ public sealed partial class DashboardViewModel : ObservableObject
             StatusHeadline = s.State.ToString();
             StatusDetail = s.StatusMessage;
             CurrentServerName = s.ActiveServer?.Name ?? "—";
-            CurrentLocation = s.ActiveServer is not null ? $"{s.ActiveServer.Country} · {s.ActiveServer.City}" : "Not Connected";
+            CurrentLocation = s.ActiveServer is not null
+                ? $"{s.ActiveServer.Country} · {s.ActiveServer.City}"
+                : (_localization.IsVietnamese ? "Chưa kết nối" : "Not Connected");
+            ActiveCountryCode = s.ActiveServer?.CountryCode ?? "VN";
             CurrentProtocol = s.ActiveServer?.Protocol.ToString() ?? "—";
+
             if (!string.IsNullOrWhiteSpace(s.PublicIp))
                 CurrentIp = s.PublicIp;
+
             PreConnectPingText = s.PreConnectPingMs.HasValue ? $"{s.PreConnectPingMs:F1} ms" : "—";
             CurrentPingText = s.CurrentLatencyMs.HasValue ? $"{s.CurrentLatencyMs:F1} ms" : "—";
             JitterLossText = s.CurrentJitterMs.HasValue || s.CurrentPacketLossPercent.HasValue
@@ -213,10 +252,32 @@ public sealed partial class DashboardViewModel : ObservableObject
                 : "—";
             SpeedText = $"{s.CurrentDownloadMbps ?? 0:F2} ↓ / {s.CurrentUploadMbps ?? 0:F2} ↑ Mbps";
             StabilityText = s.State == ConnectionState.Connected
-                ? ((s.CurrentPacketLossPercent ?? 0) <= 1.0 ? "Stable" : "Degraded")
-                : "Idle";
+                ? ((s.CurrentPacketLossPercent ?? 0) <= 1.0 ? (_localization.IsVietnamese ? "Ổn định" : "Stable") : (_localization.IsVietnamese ? "Suy giảm" : "Degraded"))
+                : (_localization.IsVietnamese ? "Chờ" : "Idle");
+
+            if (s.CurrentLatencyMs.HasValue)
+            {
+                LatencySparkline.Add(s.CurrentLatencyMs.Value);
+                if (LatencySparkline.Count > 24) LatencySparkline.RemoveAt(0);
+                OnPropertyChanged(nameof(LatencySparkline));
+            }
+
+            if (s.CurrentDownloadMbps.HasValue || s.CurrentUploadMbps.HasValue)
+            {
+                SpeedSparkline.Add((s.CurrentDownloadMbps ?? 0) + (s.CurrentUploadMbps ?? 0));
+                if (SpeedSparkline.Count > 24) SpeedSparkline.RemoveAt(0);
+                OnPropertyChanged(nameof(SpeedSparkline));
+            }
+
             if (s.State == ConnectionState.Disconnected)
+            {
                 DurationText = "00:00:00";
+                ActiveCountryCode = "VN";
+                LatencySparkline.Clear();
+                SpeedSparkline.Clear();
+                OnPropertyChanged(nameof(LatencySparkline));
+                OnPropertyChanged(nameof(SpeedSparkline));
+            }
 
             UpdateButtonLabel();
         });
@@ -231,4 +292,3 @@ public sealed partial class DashboardViewModel : ObservableObject
                 : _localization.Get("BtnConnect", "CONNECT");
     }
 }
-
