@@ -8,6 +8,8 @@ public sealed class AppSettings
     public bool MinimizeToTrayOnMinimize { get; set; } = false;
     public bool StartMinimizedToTray { get; set; } = false;
     public bool LaunchOnWindowsStartup { get; set; } = false;
+    public bool AutoCheckUpdatesOnStartup { get; set; } = true;
+    public string UpdateRepositorySlug { get; set; } = "Quangindex999/gaming-vpn-optimizer";
     public string AccentTheme { get; set; } = "Emerald";
 
     // Connection & Smart Connect (Auto Lowest Ping ON by default)

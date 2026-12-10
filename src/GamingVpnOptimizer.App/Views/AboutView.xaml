@@ -8,9 +8,14 @@
 
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource AboutAppInfo}" Style="{StaticResource SectionHeadingStyle}" />
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource AboutAppInfo}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" />
+                    </Grid>
                     <TextBlock Text="{Binding AppVersion, StringFormat='Version: {0}'}" Margin="0,0,0,4" />
-                    <TextBlock Text="{Binding RuntimeInfo, StringFormat='Runtime: {0}'}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding RuntimeInfo, StringFormat='Runtime: {0}'}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding UpdateStatusText}" Foreground="#34D399" FontSize="12.5" Margin="0,0,0,8" />
                     <TextBlock Text="{DynamicResource AboutCommitment}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>

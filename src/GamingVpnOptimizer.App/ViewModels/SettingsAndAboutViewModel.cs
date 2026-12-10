@@ -16,6 +16,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly LocalizationService _localization;
     private readonly IVpnEngine _vpnEngine;
     private readonly IKillSwitchService _killSwitch;
+    private readonly IAppUpdateService _updateService;
     private readonly AppPaths _paths;
 
     public IReadOnlyList<AppLanguage> Languages { get; } = Enum.GetValues<AppLanguage>();
@@ -26,9 +27,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _minimizeToTrayOnMinimize;
     [ObservableProperty] private bool _startMinimizedToTray;
     [ObservableProperty] private bool _launchOnWindowsStartup;
+    [ObservableProperty] private bool _autoCheckUpdatesOnStartup = true;
+    [ObservableProperty] private bool _isCheckingUpdates;
     [ObservableProperty] private string _accentTheme = "Emerald";
 
     public event Action<bool, bool, bool>? TrayBehaviorChanged;
+    public Action<AppUpdateInfo>? UpdateAvailablePrompt { get; set; }
 
     // Connection & VPN
     [ObservableProperty] private bool _autoSelectLowestPing = true;
@@ -74,12 +78,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         LocalizationService localization,
         IVpnEngine vpnEngine,
         IKillSwitchService killSwitch,
+        IAppUpdateService updateService,
         AppPaths paths)
     {
         _settingsStore = settingsStore;
         _localization = localization;
         _vpnEngine = vpnEngine;
         _killSwitch = killSwitch;
+        _updateService = updateService;
         _paths = paths;
         _localization.LanguageChanged += _lang => { _ = RefreshProtocolReadinessAsync(); };
     }
@@ -92,6 +98,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         MinimizeToTrayOnMinimize = s.MinimizeToTrayOnMinimize;
         StartMinimizedToTray = s.StartMinimizedToTray;
         LaunchOnWindowsStartup = s.LaunchOnWindowsStartup;
+        AutoCheckUpdatesOnStartup = s.AutoCheckUpdatesOnStartup;
         AccentTheme = s.AccentTheme;
         TrayBehaviorChanged?.Invoke(MinimizeToTrayOnClose, MinimizeToTrayOnMinimize, s.EnableDesktopNotifications);
 
@@ -177,6 +184,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         current.MinimizeToTrayOnMinimize = MinimizeToTrayOnMinimize;
         current.StartMinimizedToTray = StartMinimizedToTray;
         current.LaunchOnWindowsStartup = LaunchOnWindowsStartup;
+        current.AutoCheckUpdatesOnStartup = AutoCheckUpdatesOnStartup;
         current.AccentTheme = AccentTheme;
 
         current.SmartConnect.AutoSelectLowestPing = AutoSelectLowestPing;
@@ -244,6 +252,41 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task CheckForUpdatesAsync()
+    {
+        if (IsCheckingUpdates) return;
+        IsCheckingUpdates = true;
+        bool vi = _localization.IsVietnamese;
+        SaveStatusMessage = vi ? "Đang kiểm tra bản cập nhật mới trên GitHub..." : "Checking GitHub Releases for updates...";
+
+        try
+        {
+            var info = await _updateService.CheckForUpdatesAsync();
+            if (!string.IsNullOrWhiteSpace(info.ErrorMessage))
+            {
+                SaveStatusMessage = vi ? $"Không thể kiểm tra cập nhật: {info.ErrorMessage}" : $"Update check failed: {info.ErrorMessage}";
+                return;
+            }
+
+            if (info.IsUpdateAvailable)
+            {
+                SaveStatusMessage = vi ? $"Đã có phiên bản mới v{info.LatestVersion}!" : $"New version v{info.LatestVersion} available!";
+                UpdateAvailablePrompt?.Invoke(info);
+            }
+            else
+            {
+                SaveStatusMessage = vi
+                    ? $"Bạn đang dùng phiên bản mới nhất (v{info.CurrentVersion})."
+                    : $"You are already on the latest version (v{info.CurrentVersion}).";
+            }
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    [RelayCommand]
     private void RestartAsAdministrator()
     {
         try
@@ -264,16 +307,58 @@ public sealed partial class AboutViewModel : ObservableObject
 {
     private readonly IVpnEngine _vpnEngine;
     private readonly IWindowsOptimizerService _optimizer;
+    private readonly IAppUpdateService _updateService;
+    private readonly LocalizationService _localization;
 
     public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
+    public Action<AppUpdateInfo>? UpdateAvailablePrompt { get; set; }
 
-    public string AppVersion => "1.2.1 (Release x64 · .NET 10 WPF)";
+    [ObservableProperty] private string _updateStatusText = string.Empty;
+    [ObservableProperty] private bool _isCheckingUpdates;
+
+    public string AppVersion => "1.3.0 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
-    public AboutViewModel(IVpnEngine vpnEngine, IWindowsOptimizerService optimizer)
+    public AboutViewModel(
+        IVpnEngine vpnEngine,
+        IWindowsOptimizerService optimizer,
+        IAppUpdateService updateService,
+        LocalizationService localization)
     {
         _vpnEngine = vpnEngine;
         _optimizer = optimizer;
+        _updateService = updateService;
+        _localization = localization;
+    }
+
+    [RelayCommand]
+    private async Task CheckForUpdatesAsync()
+    {
+        if (IsCheckingUpdates) return;
+        IsCheckingUpdates = true;
+        bool vi = _localization.IsVietnamese;
+        UpdateStatusText = vi ? "Đang kiểm tra cập nhật..." : "Checking for updates...";
+        try
+        {
+            var info = await _updateService.CheckForUpdatesAsync();
+            if (!string.IsNullOrWhiteSpace(info.ErrorMessage))
+            {
+                UpdateStatusText = vi ? $"Lỗi kiểm tra cập nhật: {info.ErrorMessage}" : $"Update check failed: {info.ErrorMessage}";
+            }
+            else if (info.IsUpdateAvailable)
+            {
+                UpdateStatusText = vi ? $"Có bản mới v{info.LatestVersion}!" : $"Version v{info.LatestVersion} is available!";
+                UpdateAvailablePrompt?.Invoke(info);
+            }
+            else
+            {
+                UpdateStatusText = vi ? $"Bạn đang dùng bản mới nhất (v{info.CurrentVersion})." : $"Up to date (v{info.CurrentVersion}).";
+            }
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
     }
 
     public async Task RefreshMatrixAsync()

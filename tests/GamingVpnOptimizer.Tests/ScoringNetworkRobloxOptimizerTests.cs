@@ -104,5 +104,40 @@ public sealed class ScoringNetworkRobloxOptimizerTests
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
         }
     }
+
+    [Fact]
+    public void ReleaseVersionHelper_DetectsNewerGitHubReleaseAndParsesInstallerAsset()
+    {
+        Assert.True(ReleaseVersionHelper.IsNewerVersion("1.2.1", "v1.3.0"));
+        Assert.False(ReleaseVersionHelper.IsNewerVersion("1.3.0", "v1.3.0"));
+        Assert.False(ReleaseVersionHelper.IsNewerVersion("1.3.0", "v1.2.9"));
+
+        string sampleJson = """
+            {
+              "tag_name": "v1.3.0",
+              "name": "Gaming VPN Optimizer v1.3.0",
+              "body": "- Added built-in Auto-Updater with release notes\n- Silent upgrade with auto relaunch",
+              "html_url": "https://github.com/Quangindex999/gaming-vpn-optimizer/releases/tag/v1.3.0",
+              "published_at": "2026-12-10T15:00:00Z",
+              "assets": [
+                {
+                  "name": "GamingVpnOptimizer-Setup-1.3.0-x64.exe",
+                  "size": 53815065,
+                  "browser_download_url": "https://github.com/Quangindex999/gaming-vpn-optimizer/releases/download/v1.3.0/GamingVpnOptimizer-Setup-1.3.0-x64.exe"
+                }
+              ]
+            }
+            """;
+
+        var info = ReleaseVersionHelper.ParseGitHubReleaseJson(sampleJson, "1.2.1");
+        Assert.True(info.IsUpdateAvailable);
+        Assert.Equal("1.3.0", info.LatestVersion);
+        Assert.Contains("Auto-Updater", info.ReleaseNotes);
+        Assert.Equal("GamingVpnOptimizer-Setup-1.3.0-x64.exe", info.InstallerFileName);
+        Assert.True(info.InstallerSizeMb > 50);
+
+        var sameVer = ReleaseVersionHelper.ParseGitHubReleaseJson(sampleJson, "1.3.0");
+        Assert.False(sameVer.IsUpdateAvailable);
+    }
 }
 

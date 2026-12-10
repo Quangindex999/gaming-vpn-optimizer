@@ -3,6 +3,7 @@ using System.Threading;
 using System.Windows;
 using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.App.ViewModels;
+using GamingVpnOptimizer.App.Views;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 using GamingVpnOptimizer.Data;
@@ -114,6 +115,26 @@ public partial class App : Application
             Shutdown(0);
         };
 
+        // Wire manual Check-for-Updates callback from Settings & About
+        Action<AppUpdateInfo> openUpdateDialog = info =>
+        {
+            var updateSvc = _serviceProvider.GetRequiredService<IAppUpdateService>();
+            var loc = _serviceProvider.GetRequiredService<LocalizationService>();
+            _mainWindow?.RestoreFromTray();
+            var dlg = new UpdateDialog(info, updateSvc, loc, () =>
+            {
+                _mainWindow?.ForceExit();
+                Shutdown(0);
+            })
+            {
+                Owner = _mainWindow
+            };
+            dlg.ShowDialog();
+        };
+
+        mainVm.Settings.UpdateAvailablePrompt = openUpdateDialog;
+        mainVm.About.UpdateAvailablePrompt = openUpdateDialog;
+
         // If MinimizeToTrayOnClose is disabled and window closes normally, exit app
         _mainWindow.Closed += (_, _) => Shutdown(0);
 
@@ -132,6 +153,25 @@ public partial class App : Application
         else
         {
             _mainWindow.Show();
+        }
+
+        // Background auto-update check shortly after startup (never blocks UI)
+        if (settings.AutoCheckUpdatesOnStartup)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(3));
+                    var updateSvc = _serviceProvider.GetRequiredService<IAppUpdateService>();
+                    var info = await updateSvc.CheckForUpdatesAsync();
+                    if (info.IsUpdateAvailable)
+                    {
+                        Dispatcher.BeginInvoke(() => openUpdateDialog(info));
+                    }
+                }
+                catch { }
+            });
         }
 
         Log.Information("Gaming VPN Optimizer started cleanly (StartMinimized={StartMinimized}).", startMinimized);
@@ -228,6 +268,7 @@ public partial class App : Application
         // UI Services & ViewModels
         services.AddSingleton<LocalizationService>();
         services.AddSingleton<TrayIconService>();
+        services.AddSingleton<IAppUpdateService, GitHubAppUpdateService>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<ServersViewModel>();
         services.AddSingleton<SmartConnectViewModel>();

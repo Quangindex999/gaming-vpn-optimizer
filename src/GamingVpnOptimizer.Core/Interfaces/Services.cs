@@ -220,3 +220,14 @@ public interface IWindowsOptimizerService
     Task<OptimizationExecutionResult> ExecuteNetworkResetAsync(CancellationToken ct = default);
 }
 
+public interface IAppUpdateService
+{
+    string CurrentVersion { get; }
+    Task<AppUpdateInfo> CheckForUpdatesAsync(CancellationToken ct = default);
+    Task<(bool Success, string? LocalInstallerPath, string Message)> DownloadInstallerAsync(
+        AppUpdateInfo updateInfo,
+        IProgress<UpdateDownloadProgress>? progress = null,
+        CancellationToken ct = default);
+    bool LaunchSilentInstallerAndRelaunch(string installerPath, string? targetInstallDir = null);
+}
+

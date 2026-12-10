@@ -233,4 +233,14 @@
     <sys:String x:Key="EngineOptionalBadge">NOT INSTALLED (OPTIONAL)</sys:String>
     <sys:String x:Key="EngineMissingBadge">NOT INSTALLED</sys:String>
 
+    <!-- Auto Updater -->
+    <sys:String x:Key="UpdWindowTitle">Software Update Available</sys:String>
+    <sys:String x:Key="UpdNewBadge">UPDATE AVAILABLE</sys:String>
+    <sys:String x:Key="UpdChangelogLabel">What's New in This Release</sys:String>
+    <sys:String x:Key="UpdBtnUpdateNow">Update Now</sys:String>
+    <sys:String x:Key="UpdBtnLater">Later</sys:String>
+    <sys:String x:Key="BtnCheckUpdates">Check for Updates</sys:String>
+    <sys:String x:Key="SetAutoCheckUpdates">Automatically check for updates on startup</sys:String>
+    <sys:String x:Key="SetAutoCheckUpdatesDesc">Checks GitHub Releases quietly when the app opens and shows release notes before updating.</sys:String>
+
 </ResourceDictionary>

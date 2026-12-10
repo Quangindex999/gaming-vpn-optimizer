@@ -44,7 +44,10 @@
                             <TextBlock Text="{DynamicResource SetStartMinTrayDesc}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,14" />
 
                             <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetLaunchStartup}" IsChecked="{Binding LaunchOnWindowsStartup}" Margin="0,0,0,4" />
-                            <TextBlock Text="{DynamicResource SetLaunchStartupDesc}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,18" />
+                            <TextBlock Text="{DynamicResource SetLaunchStartupDesc}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,14" />
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetAutoCheckUpdates}" IsChecked="{Binding AutoCheckUpdatesOnStartup}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SetAutoCheckUpdatesDesc}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,18" />
 
                             <TextBlock Text="{DynamicResource SetThemeNote}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
                         </StackPanel>
@@ -182,6 +185,7 @@
 
                             <TextBlock Text="{DynamicResource SetMaintenanceTitle}" Style="{StaticResource SectionHeadingStyle}" />
                             <WrapPanel>
+                                <Button Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,10,0" />
                                 <Button Content="{DynamicResource BtnOpenLogs}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,10,0" />
                                 <Button Content="{DynamicResource BtnRestartAdmin}" Style="{StaticResource TonalButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" Padding="14,7" />
                             </WrapPanel>

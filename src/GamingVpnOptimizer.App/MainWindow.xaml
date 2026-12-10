@@ -62,7 +62,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="v1.2.1 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="v1.3.0 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}">
                                     <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <TextBlock Text="{DynamicResource StatusAdmin}" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />

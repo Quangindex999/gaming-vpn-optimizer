@@ -233,4 +233,14 @@
     <sys:String x:Key="EngineOptionalBadge">CHƯA CÀI (TÙY CHỌN)</sys:String>
     <sys:String x:Key="EngineMissingBadge">CHƯA CÀI ĐẶT</sys:String>
 
+    <!-- Tự Động Cập Nhật -->
+    <sys:String x:Key="UpdWindowTitle">Có Phiên Bản Cập Nhật Mới</sys:String>
+    <sys:String x:Key="UpdNewBadge">BẢN CẬP NHẬT MỚI</sys:String>
+    <sys:String x:Key="UpdChangelogLabel">Những Chỉnh Sửa Trong Phiên Bản Mới</sys:String>
+    <sys:String x:Key="UpdBtnUpdateNow">Cập Nhật Ngay</sys:String>
+    <sys:String x:Key="UpdBtnLater">Để Sau</sys:String>
+    <sys:String x:Key="BtnCheckUpdates">Kiểm Tra Cập Nhật</sys:String>
+    <sys:String x:Key="SetAutoCheckUpdates">Tự động kiểm tra cập nhật khi mở ứng dụng</sys:String>
+    <sys:String x:Key="SetAutoCheckUpdatesDesc">Tự động kiểm tra bản mới trên GitHub Releases khi mở app và hiển thị danh sách thay đổi trước khi cập nhật.</sys:String>
+
 </ResourceDictionary>
