@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 
@@ -13,6 +14,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly ISettingsStore _settingsStore;
     private readonly IWindowsOptimizerService _optimizer;
     private readonly INetworkDiagnosticsService _diagnostics;
+    private readonly LocalizationService _localization;
     private readonly DispatcherTimer _durationTimer;
     private CancellationTokenSource? _connectCts;
 
@@ -50,14 +52,30 @@ public sealed partial class DashboardViewModel : ObservableObject
         IVpnEngine vpnEngine,
         ISettingsStore settingsStore,
         IWindowsOptimizerService optimizer,
-        INetworkDiagnosticsService diagnostics)
+        INetworkDiagnosticsService diagnostics,
+        LocalizationService localization)
     {
         _vpnEngine = vpnEngine;
         _settingsStore = settingsStore;
         _optimizer = optimizer;
         _diagnostics = diagnostics;
+        _localization = localization;
 
         _vpnEngine.StatusChanged += OnVpnStatusChanged;
+        _localization.LanguageChanged += _lang =>
+        {
+            UpdateButtonLabel();
+            _ = RefreshEngineReadinessAsync();
+            if (!IsConnected && !IsScanningOrBusy)
+            {
+                StatusHeadline = _localization.IsVietnamese ? "Chưa kết nối" : "Disconnected";
+                StatusDetail = _localization.IsVietnamese
+                    ? "Chế độ Tự động chọn Ping thấp nhất đang BẬT. Nhấn KẾT NỐI để quét các máy chủ đã thêm và chọn tuyến nhanh nhất."
+                    : "Auto Lowest Ping is ON. Press CONNECT to scan configured servers and connect to the lowest-latency route.";
+                CurrentLocation = _localization.IsVietnamese ? "Chưa kết nối" : "Not Connected";
+                StabilityText = _localization.IsVietnamese ? "Chờ" : "Idle";
+            }
+        };
 
         _durationTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _durationTimer.Tick += (_, _) =>
@@ -91,19 +109,22 @@ public sealed partial class DashboardViewModel : ObservableObject
     {
         var (wg, wgPath, ovpn, ovpnPath) = await _vpnEngine.GetEngineReadinessAsync();
         bool admin = _optimizer.IsElevatedAdministrator();
+        bool vi = _localization.IsVietnamese;
 
         if (wg || ovpn)
         {
             var parts = new List<string>();
-            if (wg) parts.Add($"WireGuard OK ({wgPath})");
-            if (ovpn) parts.Add($"OpenVPN OK ({ovpnPath})");
-            if (!admin) parts.Add("Standard User mode (Run as Admin to start tunnels)");
-            EngineReadinessSummary = string.Join(" · ", parts);
+            if (wg) parts.Add(vi ? $"WireGuard: Đã phát hiện ({wgPath})" : $"WireGuard Detected ({wgPath})");
+            if (ovpn) parts.Add(vi ? $"OpenVPN: Đã phát hiện ({ovpnPath})" : $"OpenVPN Detected ({ovpnPath})");
+            if (!admin) parts.Add(vi ? "Đang chạy quyền thường (cần Admin khi bật tunnel VPN)" : "Standard User mode (Run as Admin to start VPN tunnels)");
+            EngineReadinessSummary = string.Join("  ·  ", parts);
             HasEngineWarning = !admin;
         }
         else
         {
-            EngineReadinessSummary = "No external VPN engine (WireGuard or OpenVPN) detected yet. Network Diagnostics, Smart Scanning, Roblox Checker & Windows Optimizer work immediately; install WireGuard/OpenVPN to open VPN tunnels.";
+            EngineReadinessSummary = vi
+                ? "Chưa phát hiện WireGuard hoặc OpenVPN. Phòng đo mạng, Quét máy chủ, Chế độ Roblox và Tối ưu Windows vẫn dùng được ngay; cài WireGuard hoặc OpenVPN để mở tunnel VPN."
+                : "No external VPN engine (WireGuard or OpenVPN) detected yet. Network Diagnostics, Smart Scanning, Roblox Checker & Windows Optimizer work immediately; install WireGuard/OpenVPN to open VPN tunnels.";
             HasEngineWarning = true;
         }
     }
@@ -204,8 +225,10 @@ public sealed partial class DashboardViewModel : ObservableObject
     private void UpdateButtonLabel()
     {
         ConnectButtonText = IsScanningOrBusy
-            ? "CANCEL"
-            : IsConnected ? "DISCONNECT" : "CONNECT";
+            ? _localization.Get("BtnCancel", "CANCEL")
+            : IsConnected
+                ? _localization.Get("BtnDisconnect", "DISCONNECT")
+                : _localization.Get("BtnConnect", "CONNECT");
     }
 }
 

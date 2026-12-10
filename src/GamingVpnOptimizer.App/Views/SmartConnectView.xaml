@@ -4,7 +4,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="26,22,26,26">
             <TextBlock Text="{DynamicResource NavSmartConnect}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="Auto Lowest Ping (Default ON) and multi-factor Composite Smart Server Selection. Always runs fresh probes rather than relying on stale latency." Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="{DynamicResource SmartSubtitle}" Style="{StaticResource PageSubtitleStyle}" />
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -16,22 +16,22 @@
                 <!-- Left: Rules & Composite Weights -->
                 <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
-                        <TextBlock Text="Selection Rules" Style="{StaticResource SectionHeadingStyle}" />
-                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Auto Select Lowest Ping (Default ON)" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,10" />
-                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="Automatic Fallback on Failure" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,14" />
+                        <TextBlock Text="{DynamicResource SmartRulesTitle}" Style="{StaticResource SectionHeadingStyle}" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SmartAutoLowest}" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,10" />
+                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SmartAutoFallback}" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,14" />
 
-                        <TextBlock Text="Routing Strategy" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
+                        <TextBlock Text="{DynamicResource SmartRoutingStrategy}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,5" />
                         <ComboBox ItemsSource="{Binding Strategies}" SelectedItem="{Binding Strategy}" Margin="0,0,0,6" />
-                        <TextBlock Text="VPN Endpoint Latency is always kept separate from Roblox Game Latency." FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                        <TextBlock Text="{DynamicResource SmartStrategyNote}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
 
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Max Ping (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource SmartMaxPing}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding MaxAcceptablePingMs}" Margin="0,4,0,0" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Max Loss (%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource SmartMaxLoss}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding MaxAcceptablePacketLossPercent}" Margin="0,4,0,0" />
                             </StackPanel>
                         </Grid>
@@ -39,16 +39,16 @@
                         <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Probes / Server" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource SmartProbes}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding ProbesPerServer}" Margin="0,4,0,0" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Timeout (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource SmartTimeout}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                                 <TextBox Text="{Binding ScanTimeoutMs}" Margin="0,4,0,0" />
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Composite Score Weights" Style="{StaticResource SectionHeadingStyle}" />
+                        <TextBlock Text="{DynamicResource SmartWeightsTitle}" Style="{StaticResource SectionHeadingStyle}" />
                         <TextBlock Text="{Binding LatencyWeight, StringFormat='Latency: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                         <Slider Minimum="0" Maximum="100" Value="{Binding LatencyWeight}" Margin="0,2,0,8" />
 
@@ -70,7 +70,7 @@
                         <TextBlock Text="{Binding ReliabilityWeight, StringFormat='Reliability: {0:F0}%'}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                         <Slider Minimum="0" Maximum="100" Value="{Binding ReliabilityWeight}" Margin="0,2,0,14" />
 
-                        <Button Content="Save Weights" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveWeightsCommand}" />
+                        <Button Content="{DynamicResource BtnSaveWeights}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveWeightsCommand}" />
                     </StackPanel>
                 </Border>
 
@@ -79,10 +79,10 @@
                     <StackPanel>
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Find Best Server — Live Ranking" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource SmartRankingTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button Content="{DynamicResource BtnFindBestServer}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding FindBestServerCommand}" Margin="0,0,8,0" />
-                                <Button Content="Connect Best" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ConnectRecommendedCommand}" />
+                                <Button Content="{DynamicResource BtnConnectBest}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ConnectRecommendedCommand}" />
                             </StackPanel>
                         </Grid>
 

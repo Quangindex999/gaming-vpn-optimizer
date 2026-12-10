@@ -46,6 +46,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _customWireGuardPath = string.Empty;
     [ObservableProperty] private string _customOpenVpnPath = string.Empty;
     [ObservableProperty] private string _protocolReadinessText = string.Empty;
+    [ObservableProperty] private bool _isWireGuardDetected;
+    [ObservableProperty] private string _wireGuardBadgeText = string.Empty;
+    [ObservableProperty] private string _wireGuardDetailText = string.Empty;
+    [ObservableProperty] private bool _isOpenVpnDetected;
+    [ObservableProperty] private string _openVpnBadgeText = string.Empty;
+    [ObservableProperty] private string _openVpnDetailText = string.Empty;
 
     // DNS
     [ObservableProperty] private string _customDnsPrimary = string.Empty;
@@ -75,6 +81,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _vpnEngine = vpnEngine;
         _killSwitch = killSwitch;
         _paths = paths;
+        _localization.LanguageChanged += _lang => { _ = RefreshProtocolReadinessAsync(); };
     }
 
     public async Task LoadAsync()
@@ -116,12 +123,39 @@ public sealed partial class SettingsViewModel : ObservableObject
         await RefreshProtocolReadinessAsync();
     }
 
+    [RelayCommand]
     public async Task RefreshProtocolReadinessAsync()
     {
         var (wg, wgPath, ovpn, ovpnPath) = await _vpnEngine.GetEngineReadinessAsync();
-        ProtocolReadinessText =
-            $"WireGuard Engine: {(wg ? $"Detected ({wgPath})" : "Not Installed (Requires WireGuard for Windows)")}\n" +
-            $"OpenVPN Engine: {(ovpn ? $"Detected ({ovpnPath})" : "Not Installed (Requires OpenVPN Community Client)")}";
+        bool vi = _localization.IsVietnamese;
+
+        IsWireGuardDetected = wg;
+        WireGuardBadgeText = wg
+            ? _localization.Get("EngineDetectedBadge", "DETECTED")
+            : (ovpn ? _localization.Get("EngineOptionalBadge", "NOT INSTALLED (OPTIONAL)") : _localization.Get("EngineMissingBadge", "NOT INSTALLED"));
+        WireGuardDetailText = wg
+            ? (vi ? $"Đã sẵn sàng tại: {wgPath}" : $"Ready at: {wgPath}")
+            : (vi ? "Chưa tìm thấy wireguard.exe. Tải từ wireguard.com/install/ hoặc nhập đường dẫn bên dưới." : "wireguard.exe not found. Install from wireguard.com/install/ or set custom path below.");
+
+        IsOpenVpnDetected = ovpn;
+        OpenVpnBadgeText = ovpn
+            ? _localization.Get("EngineDetectedBadge", "DETECTED")
+            : (wg ? _localization.Get("EngineOptionalBadge", "NOT INSTALLED (OPTIONAL)") : _localization.Get("EngineMissingBadge", "NOT INSTALLED"));
+        OpenVpnDetailText = ovpn
+            ? (vi ? $"Đã sẵn sàng tại: {ovpnPath}" : $"Ready at: {ovpnPath}")
+            : (wg
+                ? (vi ? "Không bắt buộc (bạn đã có WireGuard). Chỉ cần cài nếu muốn dùng file .ovpn." : "Optional (WireGuard is already ready). Only needed if you import .ovpn profiles.")
+                : (vi ? "Chưa tìm thấy openvpn.exe. Tải OpenVPN Community Client hoặc nhập đường dẫn bên dưới." : "openvpn.exe not found. Install OpenVPN Community Client or set custom path below."));
+
+        ProtocolReadinessText = $"WireGuard: {WireGuardBadgeText} | OpenVPN: {OpenVpnBadgeText}";
+    }
+
+    partial void OnLanguageChanged(AppLanguage value)
+    {
+        if (_localization.CurrentLanguage != value)
+        {
+            _localization.ApplyLanguage(value);
+        }
     }
 
     partial void OnKillSwitchEnabledChanged(bool value)
@@ -233,7 +267,7 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
 
-    public string AppVersion => "1.2.0 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "1.2.1 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(IVpnEngine vpnEngine, IWindowsOptimizerService optimizer)

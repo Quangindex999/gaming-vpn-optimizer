@@ -1,7 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Ứng dụng & Điều hướng -->
     <sys:String x:Key="AppTitle">Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="AppSubtitle">Bộ Tối Ưu VPN Gaming</sys:String>
+    <sys:String x:Key="NavGroupVpn">VPN &amp; ĐỊNH TUYẾN</sys:String>
+    <sys:String x:Key="NavGroupGaming">CHẨN ĐOÁN &amp; GAMING</sys:String>
+    <sys:String x:Key="NavGroupWorkspace">KHÔNG GIAN LÀM VIỆC</sys:String>
+
     <sys:String x:Key="NavDashboard">Bảng Điều Khiển</sys:String>
     <sys:String x:Key="NavServers">Máy Chủ VPN</sys:String>
     <sys:String x:Key="NavSmartConnect">Kết Nối Thông Minh</sys:String>
@@ -13,13 +20,30 @@
     <sys:String x:Key="NavSettings">Cài Đặt</sys:String>
     <sys:String x:Key="NavAbout">Thông Tin</sys:String>
 
+    <sys:String x:Key="StatusAdmin">Quản Trị Viên (Admin)</sys:String>
+    <sys:String x:Key="StatusStandardUser">Người Dùng Thường</sys:String>
+    <sys:String x:Key="HeaderVpnDisconnected">VPN Chưa Kết Nối</sys:String>
+    <sys:String x:Key="HeaderVpnConnected">VPN Đã Kết Nối</sys:String>
+
+    <!-- Hành động chính -->
     <sys:String x:Key="BtnConnect">KẾT NỐI</sys:String>
     <sys:String x:Key="BtnDisconnect">NGẮT KẾT NỐI</sys:String>
+    <sys:String x:Key="BtnCancel">HỦY</sys:String>
     <sys:String x:Key="BtnFindBestServer">TÌM MÁY CHỦ TỐT NHẤT</sys:String>
     <sys:String x:Key="BtnQuickOptimize">TỐI ƯU NHANH</sys:String>
     <sys:String x:Key="BtnOneClickOptimize">TỐI ƯU MỘT CHẠM</sys:String>
     <sys:String x:Key="BtnRestoreDefaults">KHÔI PHỤC MẶC ĐỊNH</sys:String>
+    <sys:String x:Key="BtnRefresh">Làm mới</sys:String>
+    <sys:String x:Key="BtnStop">Dừng</sys:String>
+    <sys:String x:Key="BtnApply">Áp dụng</sys:String>
+    <sys:String x:Key="BtnRestore">Khôi phục</sys:String>
+    <sys:String x:Key="BtnDelete">Xóa</sys:String>
+    <sys:String x:Key="BtnSave">Lưu</sys:String>
+    <sys:String x:Key="BtnClear">Xóa sạch</sys:String>
 
+    <!-- Bảng Điều Khiển -->
+    <sys:String x:Key="DashSubtitle">Theo dõi VPN thời gian thực, tự động chọn máy chủ ping thấp nhất và chẩn đoán mạng chơi game.</sys:String>
+    <sys:String x:Key="DashEngineTag">BỘ MÁY VPN</sys:String>
     <sys:String x:Key="LblStatus">Trạng Thái Kết Nối</sys:String>
     <sys:String x:Key="LblLocation">Vị Trí VPN Hiện Tại</sys:String>
     <sys:String x:Key="LblPublicIp">Địa Chỉ IP Công Khai</sys:String>
@@ -28,5 +52,185 @@
     <sys:String x:Key="LblSpeed">Tải Xuống / Tải Lên</sys:String>
     <sys:String x:Key="LblDuration">Thời Gian Kết Nối</sys:String>
     <sys:String x:Key="LblStability">Độ Ổn Định Mạng</sys:String>
-</ResourceDictionary>
 
+    <!-- Máy Chủ VPN -->
+    <sys:String x:Key="SrvSubtitle">Quản lý máy chủ WireGuard và OpenVPN thực tế tại Việt Nam, Singapore, Hồng Kông, Nhật Bản, Hàn Quốc và toàn cầu.</sys:String>
+    <sys:String x:Key="BtnImportServer">+ Nhập WG / OVPN</sys:String>
+    <sys:String x:Key="BtnAddProvider">+ Thêm Provider API</sys:String>
+    <sys:String x:Key="BtnSyncProviders">Đồng Bộ Provider</sys:String>
+    <sys:String x:Key="BtnTestAllLive">Đo Tất Cả</sys:String>
+    <sys:String x:Key="ChkFavoritesOnly">Chỉ Hiện Yêu Thích</sys:String>
+    <sys:String x:Key="BtnToggleViewMode">Danh Sách / Thẻ Lưới</sys:String>
+    <sys:String x:Key="SrvEmptyTitle">Chưa có máy chủ VPN nào được thêm</sys:String>
+    <sys:String x:Key="SrvEmptyDesc">Hãy nhập file cấu hình WireGuard (.conf) hoặc OpenVPN (.ovpn) từ nhà cung cấp VPN của bạn, hoặc đồng bộ qua Provider API. Ứng dụng không đi kèm máy chủ giả hay máy chủ miễn phí không rõ nguồn gốc.</sys:String>
+    <sys:String x:Key="BtnImportProfileCta">+ Nhập Cấu Hình WG / OVPN</sys:String>
+    <sys:String x:Key="BtnConnectSelected">Kết Nối Máy Chủ Chọn</sys:String>
+    <sys:String x:Key="BtnTestSelected">Đo Máy Chủ Chọn</sys:String>
+    <sys:String x:Key="BtnFavorite">Yêu Thích</sys:String>
+    <sys:String x:Key="BtnSetManual">Đặt Chọn Thủ Công</sys:String>
+    <sys:String x:Key="BtnCompare">+ So Sánh</sys:String>
+    <sys:String x:Key="SrvCompareTitle">So Sánh Máy Chủ (Tối Đa 4 Máy Chủ)</sys:String>
+
+    <!-- Kết Nối Thông Minh -->
+    <sys:String x:Key="SmartSubtitle">Tự động chọn Ping thấp nhất (mặc định BẬT) và chấm điểm đa tiêu chí. Luôn đo mới trực tiếp, không dùng ping cũ.</sys:String>
+    <sys:String x:Key="SmartRulesTitle">Quy Tắc Chọn Máy Chủ</sys:String>
+    <sys:String x:Key="SmartAutoLowest">Tự động chọn Ping thấp nhất (Mặc định BẬT)</sys:String>
+    <sys:String x:Key="SmartAutoFallback">Tự động chuyển sang máy chủ dự phòng khi lỗi</sys:String>
+    <sys:String x:Key="SmartRoutingStrategy">Chiến Lược Định Tuyến</sys:String>
+    <sys:String x:Key="SmartStrategyNote">Độ trễ tới máy chủ VPN luôn được tách biệt rõ với độ trễ tới game server Roblox.</sys:String>
+    <sys:String x:Key="SmartMaxPing">Ping tối đa (ms)</sys:String>
+    <sys:String x:Key="SmartMaxLoss">Mất gói tối đa (%)</sys:String>
+    <sys:String x:Key="SmartProbes">Số lần đo / máy chủ</sys:String>
+    <sys:String x:Key="SmartTimeout">Thời gian chờ (ms)</sys:String>
+    <sys:String x:Key="SmartWeightsTitle">Trọng Số Chấm Điểm Tổng Hợp</sys:String>
+    <sys:String x:Key="BtnSaveWeights">Lưu Trọng Số</sys:String>
+    <sys:String x:Key="SmartRankingTitle">Tìm Máy Chủ Tốt Nhất — Xếp Hạng Trực Tiếp</sys:String>
+    <sys:String x:Key="BtnConnectBest">Kết Nối Tốt Nhất</sys:String>
+
+    <!-- Phòng Đo Mạng -->
+    <sys:String x:Key="LabSubtitle">Đo Ping thời gian thực, đo tốc độ Cloudflare Speed Test, Traceroute, phân giải DNS, đo độ ổn định và kiểm tra rò rỉ IPv4/IPv6/DNS.</sys:String>
+    <sys:String x:Key="TabPingTest">Đo Ping</sys:String>
+    <sys:String x:Key="TabSpeedTest">Đo Tốc Độ</sys:String>
+    <sys:String x:Key="TabRouteDns">Tuyến Đường &amp; DNS</sys:String>
+    <sys:String x:Key="TabStabilityTest">Đo Độ Ổn Định</sys:String>
+    <sys:String x:Key="TabLeakTest">Kiểm Tra Rò Rỉ DNS</sys:String>
+    <sys:String x:Key="LabTargetHost">Máy chủ / IP đích</sys:String>
+    <sys:String x:Key="LabTcpPort">Cổng TCP dự phòng</sys:String>
+    <sys:String x:Key="LabCount">Số lần đo</sys:String>
+    <sys:String x:Key="LabInterval">Chu kỳ (ms)</sys:String>
+    <sys:String x:Key="BtnStartPing">Bắt Đầu Đo Ping</sys:String>
+    <sys:String x:Key="LabPingGraph">Biểu Đồ Độ Trễ Thời Gian Thực (ms)</sys:String>
+    <sys:String x:Key="LabSpeedTitle">Kiểm Tra Băng Thông Qua Máy Chủ Tin Cậy</sys:String>
+    <sys:String x:Key="BtnRunSpeedTest">Chạy Đo Tốc Độ Thực Tế</sys:String>
+    <sys:String x:Key="LabDownload">Tải Xuống</sys:String>
+    <sys:String x:Key="LabUpload">Tải Lên</sys:String>
+    <sys:String x:Key="LabUnloadedLatency">Độ Trễ Không Tải</sys:String>
+    <sys:String x:Key="LabLoadedLatency">Độ Trễ Khi Có Tải</sys:String>
+    <sys:String x:Key="LabSpeedCurve">Biểu Đồ Tốc Độ Thời Gian Thực (Mbps)</sys:String>
+    <sys:String x:Key="LabTracerouteTitle">Traceroute &amp; Chẩn Đoán Tuyến Đường</sys:String>
+    <sys:String x:Key="BtnRunTraceroute">Chạy Traceroute</sys:String>
+    <sys:String x:Key="LabDnsTitle">Kiểm Tra Tốc Độ Phân Giải DNS</sys:String>
+    <sys:String x:Key="BtnTestDns">Kiểm Tra DNS</sys:String>
+    <sys:String x:Key="LabAdaptersTitle">Card Mạng Cục Bộ &amp; Gateway</sys:String>
+    <sys:String x:Key="LabDurationSec">Thời lượng (giây)</sys:String>
+    <sys:String x:Key="BtnStartStability">Bắt Đầu Đo Ổn Định</sys:String>
+    <sys:String x:Key="LabStabilityHistory">Lịch Sử Đo Độ Ổn Định (So Sánh Máy Chủ)</sys:String>
+    <sys:String x:Key="LabLeakTitle">Kiểm Tra Public IP, IPv6 &amp; Rò Rỉ DNS</sys:String>
+    <sys:String x:Key="LabLeakDesc">Kiểm tra IPv4/IPv6 công khai, DNS hệ thống đang dùng và xác minh lưu lượng có đi qua VPN hay không.</sys:String>
+    <sys:String x:Key="BtnRunLeakTest">Chạy Kiểm Tra Rò Rỉ</sys:String>
+    <sys:String x:Key="LabSummaryWarnings">Kết Quả &amp; Cảnh Báo:</sys:String>
+
+    <!-- Chế Độ Roblox -->
+    <sys:String x:Key="RbxSubtitle">Theo dõi tiến trình Roblox an toàn (chỉ đọc), kiểm tra truy cập Experience và cơ sở dữ liệu khu vực động (Không DLL injection hay sửa bộ nhớ).</sys:String>
+    <sys:String x:Key="RbxMonitorTitle">Giám Sát Kết Nối Roblox</sys:String>
+    <sys:String x:Key="RbxProcess">Tiến Trình Roblox</sys:String>
+    <sys:String x:Key="RbxVpnStatus">Trạng Thái VPN / Máy Chủ</sys:String>
+    <sys:String x:Key="RbxVpnLatency">Độ Trễ Máy Chủ VPN</sys:String>
+    <sys:String x:Key="RbxPublicIp">IP Công Khai / Độ Ổn Định</sys:String>
+    <sys:String x:Key="RbxEnableMode">Bật Chế Độ Roblox</sys:String>
+    <sys:String x:Key="RbxAutoConnect">Tự kết nối VPN khi mở Roblox</sys:String>
+    <sys:String x:Key="RbxAutoDisconnect">Tự ngắt VPN khi thoát Roblox</sys:String>
+    <sys:String x:Key="RbxReadLogs">Đọc log cục bộ (chỉ đọc) lấy IP game</sys:String>
+    <sys:String x:Key="BtnSavePrefs">Lưu Tùy Chọn</sys:String>
+    <sys:String x:Key="RbxCheckerTitle">Kiểm Tra Truy Cập Roblox Experience</sys:String>
+    <sys:String x:Key="RbxCheckerDesc">Nhập đường dẫn game Roblox hoặc Place ID để kiểm tra khả năng kết nối tới nền tảng Roblox và dữ liệu công khai của game.</sys:String>
+    <sys:String x:Key="BtnCheckExperience">Kiểm Tra Game</sys:String>
+    <sys:String x:Key="RbxRegionDbTitle">Cơ Sở Dữ Liệu Khu Vực Động (Hồng Kông Độc Lập)</sys:String>
+    <sys:String x:Key="BtnImportJson">Nhập JSON</sys:String>
+    <sys:String x:Key="BtnExportJson">Xuất JSON</sys:String>
+    <sys:String x:Key="BtnSyncJsonUrl">Đồng Bộ Từ URL JSON</sys:String>
+    <sys:String x:Key="BtnUpdateRegion">Cập Nhật Khu Vực</sys:String>
+
+    <!-- Tối Ưu Windows -->
+    <sys:String x:Key="OptSubtitle">Các tối ưu Windows 10/11 an toàn, có kiểm chứng và có thể hoàn tác với bản sao lưu SQLite tự động.</sys:String>
+    <sys:String x:Key="OptChecklistTitle">Tối Ưu Hóa Gaming &amp; Hệ Thống</sys:String>
+    <sys:String x:Key="OptNetTitle">Tối Ưu Mạng &amp; Chọn DNS Tin Cậy</sys:String>
+    <sys:String x:Key="OptActiveAdapter">Card Mạng Đang Hoạt Động</sys:String>
+    <sys:String x:Key="OptTrustedDns">Nhà Cung Cấp DNS Tin Cậy</sys:String>
+    <sys:String x:Key="BtnApplyDns">Áp Dụng DNS</sys:String>
+    <sys:String x:Key="BtnRestoreDns">Khôi Phục DNS Gốc</sys:String>
+    <sys:String x:Key="BtnNetworkReset">Đặt Lại Mạng (Reset)</sys:String>
+    <sys:String x:Key="OptStartupTitle">Ứng Dụng Khởi Động Cùng Windows</sys:String>
+    <sys:String x:Key="OptTcpTitle">Chẩn Đoán TCP/IP &amp; Nguồn Điện (Chỉ Đọc)</sys:String>
+    <sys:String x:Key="OptReportTitle">Báo Cáo Kết Quả Thực Thi</sys:String>
+
+    <!-- Hồ Sơ & Lịch Sử -->
+    <sys:String x:Key="ProfSubtitle">Chuyển nhanh giữa các hồ sơ VPN &amp; gaming (Roblox Gaming, Độ trễ thấp, Duyệt web, Bảo mật hoặc Tùy chỉnh).</sys:String>
+    <sys:String x:Key="BtnActivate">Kích Hoạt</sys:String>
+    <sys:String x:Key="ProfCreateTitle">Tạo Hồ Sơ Kết Nối Tùy Chỉnh</sys:String>
+    <sys:String x:Key="BtnCreateProfile">Tạo Hồ Sơ</sys:String>
+    <sys:String x:Key="BtnClearVpnHistory">Xóa Lịch Sử VPN</sys:String>
+    <sys:String x:Key="TabVpnSessions">Phiên Kết Nối VPN</sys:String>
+    <sys:String x:Key="TabRobloxSessions">Phiên Chơi Roblox</sys:String>
+
+    <!-- Cài Đặt -->
+    <sys:String x:Key="BtnResetDefaults">Khôi Phục Mặc Định</sys:String>
+    <sys:String x:Key="BtnSaveAllSettings">Lưu Tất Cả Cài Đặt</sys:String>
+    <sys:String x:Key="TabGeneral">Chung &amp; Giao Diện</sys:String>
+    <sys:String x:Key="TabVpnConnection">VPN &amp; Kết Nối</sys:String>
+    <sys:String x:Key="TabProtocolDns">Giao Thức &amp; DNS</sys:String>
+    <sys:String x:Key="TabSplitTunnel">Chia Luồng (Split Tunnel)</sys:String>
+    <sys:String x:Key="TabGamingPrivacy">Gaming, Bảo Mật &amp; Nâng Cao</sys:String>
+
+    <sys:String x:Key="SetLanguageLabel">Ngôn Ngữ Hiển Thị</sys:String>
+    <sys:String x:Key="SetTrayHeading">Hành Vi Cửa Sổ &amp; Khay Hệ Thống</sys:String>
+    <sys:String x:Key="SetMinToTrayClose">Thu nhỏ xuống khay hệ thống khi ấn nút đóng X (Chạy ngầm)</sys:String>
+    <sys:String x:Key="SetMinToTrayCloseDesc">Khi bấm nút X, ứng dụng sẽ ẩn xuống khay hệ thống thay vì thoát. Ấn chuột phải vào icon dưới khay hệ thống và chọn Thoát để tắt hoàn toàn.</sys:String>
+    <sys:String x:Key="SetMinToTrayMin">Ẩn xuống khay hệ thống khi thu nhỏ cửa sổ</sys:String>
+    <sys:String x:Key="SetMinToTrayMinDesc">Khi bấm nút thu nhỏ (-), ẩn ứng dụng khỏi thanh Taskbar vào khay hệ thống.</sys:String>
+    <sys:String x:Key="SetStartMinTray">Khởi động ẩn sẵn trong khay hệ thống</sys:String>
+    <sys:String x:Key="SetStartMinTrayDesc">Mở ứng dụng chạy ngầm trực tiếp ở khay hệ thống mà không hiện cửa sổ chính.</sys:String>
+    <sys:String x:Key="SetLaunchStartup">Tự động mở khi khởi động Windows</sys:String>
+    <sys:String x:Key="SetLaunchStartupDesc">Tự động khởi chạy Gaming VPN Optimizer khi đăng nhập Windows (cấp người dùng HKCU Run).</sys:String>
+    <sys:String x:Key="SetThemeNote">Giao diện: OLED Graphite Dark Theme (Mặc định)</sys:String>
+
+    <sys:String x:Key="SetAutoLowestPing">Tự động chọn Ping thấp nhất khi bấm KẾT NỐI (Mặc định BẬT)</sys:String>
+    <sys:String x:Key="SetSelectionMode">Chế Độ Chọn Máy Chủ</sys:String>
+    <sys:String x:Key="SetAutoFallback">Tự động thử máy chủ tốt kế tiếp khi kết nối lỗi</sys:String>
+    <sys:String x:Key="SetAutoReconnect">Tự động kết nối lại nếu bị rớt VPN</sys:String>
+    <sys:String x:Key="SetKillSwitch">Kill Switch tường lửa Windows (Cần quyền Admin, quy tắc cô lập)</sys:String>
+    <sys:String x:Key="SetAutoSwitch">Tự động đổi máy chủ khi mạng xuống cấp kéo dài</sys:String>
+    <sys:String x:Key="BtnEmergencyKs">Tắt Khẩn Cấp Quy Tắc Kill Switch</sys:String>
+
+    <sys:String x:Key="SetEnginesTitle">Kiểm Tra Bộ Máy VPN (Chỉ cần cài WireGuard HOẶC OpenVPN)</sys:String>
+    <sys:String x:Key="BtnScanEngines">Quét Lại Bộ Máy</sys:String>
+    <sys:String x:Key="SetWgCustomPath">Đường dẫn wireguard.exe tùy chỉnh (để trống để tự nhận diện)</sys:String>
+    <sys:String x:Key="SetOvpnCustomPath">Đường dẫn openvpn.exe tùy chỉnh (để trống để tự nhận diện)</sys:String>
+    <sys:String x:Key="SetDnsOverrideTitle">Ghi Đè DNS Riêng Cho Tunnel VPN (Tùy Chọn)</sys:String>
+    <sys:String x:Key="SetPrimaryDns">DNS chính (vd: 1.1.1.1)</sys:String>
+    <sys:String x:Key="SetSecondaryDns">DNS phụ (vd: 1.0.0.1)</sys:String>
+
+    <sys:String x:Key="SetSplitTitle">Chia Luồng Theo Dải IP / Subnet WireGuard (Đã Triển Khai)</sys:String>
+    <sys:String x:Key="SetEnableSplit">Bật tùy chỉnh AllowedIPs cho WireGuard</sys:String>
+    <sys:String x:Key="SetExcludeLan">Loại trừ dải mạng LAN nội bộ (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)</sys:String>
+    <sys:String x:Key="SetIncludedCidrs">Các dải CIDR định tuyến qua VPN (AllowedIPs)</sys:String>
+    <sys:String x:Key="SetPerAppTitle">Chia Luồng Theo Từng Ứng Dụng — Chưa Hỗ Trợ (Minh Bạch Kỹ Thuật)</sys:String>
+
+    <sys:String x:Key="SetGamingNotifTitle">Gaming &amp; Thông Báo</sys:String>
+    <sys:String x:Key="SetEnableRbxMonitor">Bật trình giám sát tiến trình Roblox</sys:String>
+    <sys:String x:Key="SetEnableNotif">Bật thông báo khi ping bất thường hoặc mất kết nối</sys:String>
+    <sys:String x:Key="SetPrivacyTitle">Quyền Riêng Tư &amp; Bảo Mật</sys:String>
+    <sys:String x:Key="SetTelemetry">Gửi dữ liệu chẩn đoán (Mặc định TẮT hoàn toàn)</sys:String>
+    <sys:String x:Key="SetPrivacyDesc">Mọi khóa PrivateKey, mật khẩu OpenVPN và API Token đều được mã hóa bằng Windows Credential Manager / DPAPI và tự động che giấu trong toàn bộ log.</sys:String>
+    <sys:String x:Key="SetMaintenanceTitle">Bảo Trì &amp; Quyền Hệ Thống</sys:String>
+    <sys:String x:Key="BtnOpenLogs">Mở Thư Mục Log Chẩn Đoán</sys:String>
+    <sys:String x:Key="BtnRestartAdmin">Khởi Động Lại Với Quyền Admin (UAC)</sys:String>
+
+    <!-- Thông Tin -->
+    <sys:String x:Key="AboutSubtitle">Gaming VPN Optimizer — Ứng dụng VPN Windows Native chuyên gaming, Phòng đo mạng, Chế độ Roblox &amp; Tối ưu Windows an toàn.</sys:String>
+    <sys:String x:Key="AboutAppInfo">Thông Tin Ứng Dụng</sys:String>
+    <sys:String x:Key="AboutCommitment">Cam Kết Minh Bạch &amp; An Toàn: Không tạo máy chủ giả, không giả lập ping/tốc độ, không lưu mật khẩu dạng văn bản thuần, không can thiệp bộ nhớ hay anti-cheat Roblox, và không bao giờ tắt Windows Defender, Firewall, Windows Update hay VBS.</sys:String>
+    <sys:String x:Key="AboutMatrixTitle">Bảng Trạng Thái Xác Minh Tính Năng Thực Tế</sys:String>
+
+    <!-- Khay Hệ Thống & Trạng Thái Động -->
+    <sys:String x:Key="TrayOpen">Mở Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="TrayConnect">Kết Nối VPN</sys:String>
+    <sys:String x:Key="TrayDisconnect">Ngắt Kết Nối VPN</sys:String>
+    <sys:String x:Key="TraySettings">Cài Đặt</sys:String>
+    <sys:String x:Key="TrayQuit">Thoát Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="TrayBalloon">Ứng dụng đang chạy ngầm ở khay hệ thống. Ấn chuột phải vào icon và chọn Thoát để tắt hoàn toàn.</sys:String>
+    <sys:String x:Key="EngineDetectedBadge">ĐÃ PHÁT HIỆN</sys:String>
+    <sys:String x:Key="EngineOptionalBadge">CHƯA CÀI (TÙY CHỌN)</sys:String>
+    <sys:String x:Key="EngineMissingBadge">CHƯA CÀI ĐẶT</sys:String>
+
+</ResourceDictionary>

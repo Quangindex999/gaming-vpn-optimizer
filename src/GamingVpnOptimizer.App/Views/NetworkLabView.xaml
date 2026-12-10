@@ -9,22 +9,22 @@
 
         <StackPanel Grid.Row="0">
             <TextBlock Text="{DynamicResource NavNetworkLab}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="Real-time Ping, Cloudflare Speed Test, Traceroute, DNS Resolution, Stability Monitoring, and IPv4/IPv6/DNS Leak Diagnostics." Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="{DynamicResource LabSubtitle}" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <TabControl Grid.Row="1">
             <!-- 4.1 PING TEST -->
-            <TabItem Header="Ping Test">
+            <TabItem Header="{DynamicResource TabPingTest}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,14,0,0">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <WrapPanel VerticalAlignment="Center">
-                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Target Host / IP" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="180" Text="{Binding PingTarget}" /></StackPanel>
-                                <StackPanel Margin="0,0,10,0"><TextBlock Text="TCP Fallback Port" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="90" Text="{Binding PingPort}" /></StackPanel>
-                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Count" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="70" Text="{Binding PingCount}" /></StackPanel>
-                                <StackPanel Margin="0,0,14,0"><TextBlock Text="Interval (ms)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="80" Text="{Binding PingIntervalMs}" /></StackPanel>
-                                <Button Content="Start Ping Test" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunPingTestCommand}" VerticalAlignment="Bottom" Margin="0,0,8,0" />
-                                <Button Content="Stop" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" VerticalAlignment="Bottom" />
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabTargetHost}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="180" Text="{Binding PingTarget}" /></StackPanel>
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabTcpPort}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="90" Text="{Binding PingPort}" /></StackPanel>
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabCount}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="70" Text="{Binding PingCount}" /></StackPanel>
+                                <StackPanel Margin="0,0,14,0"><TextBlock Text="{DynamicResource LabInterval}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="80" Text="{Binding PingIntervalMs}" /></StackPanel>
+                                <Button Content="{DynamicResource BtnStartPing}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunPingTestCommand}" VerticalAlignment="Bottom" Margin="0,0,8,0" />
+                                <Button Content="{DynamicResource BtnStop}" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" VerticalAlignment="Bottom" />
                             </WrapPanel>
                         </Border>
 
@@ -32,7 +32,7 @@
 
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Live Latency Graph (ms)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{DynamicResource LabPingGraph}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
                                 <Canvas Height="120" Background="#0B0D11">
                                     <Polyline Stroke="#10B981" StrokeThickness="2"
                                               Points="{Binding PingChartSeries, Converter={StaticResource SeriesToPoints}}" />
@@ -55,17 +55,17 @@
             </TabItem>
 
             <!-- 4.2 SPEED TEST -->
-            <TabItem Header="Speed Test">
+            <TabItem Header="{DynamicResource TabSpeedTest}">
                 <StackPanel Margin="0,14,0,0">
                     <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                         <DockPanel>
                             <StackPanel>
-                                <TextBlock Text="Trusted Throughput Benchmark" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
+                                <TextBlock Text="{DynamicResource LabSpeedTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
                                 <TextBlock Text="{Binding SpeedEndpointNote}" Foreground="{StaticResource TextSecondaryBrush}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button Content="Run Real Speed Test" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunSpeedTestCommand}" Margin="0,0,8,0" />
-                                <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
+                                <Button Content="{DynamicResource BtnRunSpeedTest}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunSpeedTestCommand}" Margin="0,0,8,0" />
+                                <Button Content="{DynamicResource BtnCancel}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -75,22 +75,22 @@
 
                     <UniformGrid Columns="4" Margin="-6,0,-6,14">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="6">
-                            <StackPanel><TextBlock Text="Download" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding DownloadResultText}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource HealthExcellentBrush}" Margin="0,6,0,0" /></StackPanel>
+                            <StackPanel><TextBlock Text="{DynamicResource LabDownload}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding DownloadResultText}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource HealthExcellentBrush}" Margin="0,6,0,0" /></StackPanel>
                         </Border>
                         <Border Style="{StaticResource CardBorderStyle}" Margin="6">
-                            <StackPanel><TextBlock Text="Upload" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding UploadResultText}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,6,0,0" /></StackPanel>
+                            <StackPanel><TextBlock Text="{DynamicResource LabUpload}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding UploadResultText}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,6,0,0" /></StackPanel>
                         </Border>
                         <Border Style="{StaticResource CardBorderStyle}" Margin="6">
-                            <StackPanel><TextBlock Text="Unloaded Latency" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding UnloadedLatencyText}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" /></StackPanel>
+                            <StackPanel><TextBlock Text="{DynamicResource LabUnloadedLatency}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding UnloadedLatencyText}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" /></StackPanel>
                         </Border>
                         <Border Style="{StaticResource CardBorderStyle}" Margin="6">
-                            <StackPanel><TextBlock Text="Loaded Latency" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding LoadedLatencyText}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" /></StackPanel>
+                            <StackPanel><TextBlock Text="{DynamicResource LabLoadedLatency}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" /><TextBlock Text="{Binding LoadedLatencyText}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" /></StackPanel>
                         </Border>
                     </UniformGrid>
 
                     <Border Style="{StaticResource CardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="Real-Time Throughput Curve (Mbps)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                            <TextBlock Text="{DynamicResource LabSpeedCurve}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
                             <Canvas Height="125" Background="#0B0D11">
                                 <Polyline Stroke="#10B981" StrokeThickness="2.5"
                                           Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToPoints}}" />
@@ -101,16 +101,16 @@
             </TabItem>
 
             <!-- 4.3 ROUTE & DNS TEST -->
-            <TabItem Header="Route &amp; DNS">
+            <TabItem Header="{DynamicResource TabRouteDns}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,14,0,0">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Traceroute &amp; Path Diagnostics" Style="{StaticResource SectionHeadingStyle}" />
+                                <TextBlock Text="{DynamicResource LabTracerouteTitle}" Style="{StaticResource SectionHeadingStyle}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <TextBox Width="240" Text="{Binding RouteTarget}" Margin="0,0,10,0" />
-                                    <Button Content="Run Traceroute" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunTracerouteCommand}" Margin="0,0,8,0" />
-                                    <Button Content="Stop" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
+                                    <Button Content="{DynamicResource BtnRunTraceroute}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunTracerouteCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{DynamicResource BtnStop}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
                                 </StackPanel>
                                 <DataGrid ItemsSource="{Binding TracerouteHops}" Height="200">
                                     <DataGrid.Columns>
@@ -126,11 +126,11 @@
 
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="DNS Resolution Benchmark" Style="{StaticResource SectionHeadingStyle}" />
+                                <TextBlock Text="{DynamicResource LabDnsTitle}" Style="{StaticResource SectionHeadingStyle}" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <TextBox Width="210" Text="{Binding DnsHostname}" ToolTip="Hostname to resolve" Margin="0,0,8,0" />
                                     <TextBox Width="150" Text="{Binding DnsCustomResolver}" ToolTip="Direct UDP DNS Server IP (e.g. 1.1.1.1)" Margin="0,0,8,0" />
-                                    <Button Content="Test DNS Resolution" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunDnsTestCommand}" />
+                                    <Button Content="{DynamicResource BtnTestDns}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunDnsTestCommand}" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding DnsResultText}" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" />
                             </StackPanel>
@@ -139,8 +139,8 @@
                         <Border Style="{StaticResource CardBorderStyle}">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="Local Network Interfaces &amp; Gateways" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
-                                    <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" HorizontalAlignment="Right" Command="{Binding RefreshAdaptersCommand}" />
+                                    <TextBlock Text="{DynamicResource LabAdaptersTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0" />
+                                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" HorizontalAlignment="Right" Command="{Binding RefreshAdaptersCommand}" />
                                 </DockPanel>
                                 <DataGrid ItemsSource="{Binding NetworkAdapters}" Height="165">
                                     <DataGrid.Columns>
@@ -159,15 +159,15 @@
             </TabItem>
 
             <!-- 4.4 STABILITY TEST -->
-            <TabItem Header="Stability Test">
+            <TabItem Header="{DynamicResource TabStabilityTest}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,14,0,0">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <WrapPanel VerticalAlignment="Center">
-                                <StackPanel Margin="0,0,10,0"><TextBlock Text="Target Host" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="200" Text="{Binding StabilityTarget}" /></StackPanel>
-                                <StackPanel Margin="0,0,14,0"><TextBlock Text="Duration (sec)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="90" Text="{Binding StabilityDurationSeconds}" /></StackPanel>
-                                <Button Content="Start Stability Test" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunStabilityTestCommand}" VerticalAlignment="Bottom" Margin="0,0,8,0" />
-                                <Button Content="Stop" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" VerticalAlignment="Bottom" />
+                                <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabTargetHost}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="200" Text="{Binding StabilityTarget}" /></StackPanel>
+                                <StackPanel Margin="0,0,14,0"><TextBlock Text="{DynamicResource LabDurationSec}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" /><TextBox Width="90" Text="{Binding StabilityDurationSeconds}" /></StackPanel>
+                                <Button Content="{DynamicResource BtnStartStability}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunStabilityTestCommand}" VerticalAlignment="Bottom" Margin="0,0,8,0" />
+                                <Button Content="{DynamicResource BtnStop}" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" VerticalAlignment="Bottom" />
                             </WrapPanel>
                         </Border>
 
@@ -180,7 +180,7 @@
                             </Canvas>
                         </Border>
 
-                        <TextBlock Text="Saved Stability Test History (Server Comparison)" Style="{StaticResource SectionHeadingStyle}" />
+                        <TextBlock Text="{DynamicResource LabStabilityHistory}" Style="{StaticResource SectionHeadingStyle}" />
                         <DataGrid ItemsSource="{Binding SavedStabilityTests}" Height="220">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Server / Route" Binding="{Binding ServerName}" Width="140" />
@@ -199,15 +199,15 @@
             </TabItem>
 
             <!-- 4.5 DNS & LEAK TEST -->
-            <TabItem Header="DNS &amp; Leak Test">
+            <TabItem Header="{DynamicResource TabLeakTest}">
                 <StackPanel Margin="0,14,0,0">
                     <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                         <DockPanel>
                             <StackPanel>
-                                <TextBlock Text="Public IP, IPv6 &amp; DNS Leak Inspector" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
-                                <TextBlock Text="Checks live public IPv4/IPv6 egress, active Windows DNS resolvers, and VPN tunnel interface alignment." Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{DynamicResource LabLeakTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
+                                <TextBlock Text="{DynamicResource LabLeakDesc}" Foreground="{StaticResource TextSecondaryBrush}" />
                             </StackPanel>
-                            <Button Content="Run Leak Test" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding RunLeakTestCommand}" />
+                            <Button Content="{DynamicResource BtnRunLeakTest}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding RunLeakTestCommand}" />
                         </DockPanel>
                     </Border>
 

@@ -49,7 +49,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Gaming VPN" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="Optimizer Suite" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="{DynamicResource AppSubtitle}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
@@ -62,14 +62,14 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="v1.2.0 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="v1.2.1 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
                                 <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}">
                                     <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Administrator" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />
+                                    <TextBlock Text="{DynamicResource StatusAdmin}" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                                     <Ellipse Width="6" Height="6" Fill="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Standard User" FontSize="11.5" Foreground="#D97706" />
+                                    <TextBlock Text="{DynamicResource StatusStandardUser}" FontSize="11.5" Foreground="#D97706" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -78,7 +78,7 @@
                     <!-- Grouped Navigation with Vector Path Icons -->
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="VPN &amp; ROUTING" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,4,0,6" />
+                            <TextBlock Text="{DynamicResource NavGroupVpn}" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,4,0,6" />
                             <RadioButton GroupName="Nav" IsChecked="True" Style="{StaticResource SidebarNavButtonStyle}"
                                          Tag="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"
                                          Content="{DynamicResource NavDashboard}" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
@@ -89,7 +89,7 @@
                                          Tag="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z"
                                          Content="{DynamicResource NavSmartConnect}" Command="{Binding NavigateCommand}" CommandParameter="SmartConnect" />
 
-                            <TextBlock Text="DIAGNOSTICS &amp; GAMING" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
+                            <TextBlock Text="{DynamicResource NavGroupGaming}" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
                             <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
                                          Tag="M2 12H6L9 4L14 20L17 12H22"
                                          Content="{DynamicResource NavNetworkLab}" Command="{Binding NavigateCommand}" CommandParameter="NetworkLab" />
@@ -100,7 +100,7 @@
                                          Tag="M4 21V14 M4 10V3 M12 21V12 M12 8V3 M20 21V16 M20 12V3 M1 14H7 M9 8H15 M17 16H23"
                                          Content="{DynamicResource NavOptimizer}" Command="{Binding NavigateCommand}" CommandParameter="Optimizer" />
 
-                            <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
+                            <TextBlock Text="{DynamicResource NavGroupWorkspace}" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
                             <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
                                          Tag="M12 2L2 7L12 12L22 7L12 2Z M2 17L12 22L22 17 M2 12L12 17L22 12"
                                          Content="{DynamicResource NavProfiles}" Command="{Binding NavigateCommand}" CommandParameter="Profiles" />

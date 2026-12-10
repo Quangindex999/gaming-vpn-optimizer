@@ -18,13 +18,13 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,16,0">
                 <TextBlock Text="{DynamicResource NavServers}" Style="{StaticResource PageTitleStyle}" />
-                <TextBlock Text="Manage real WireGuard and OpenVPN servers across Vietnam, Singapore, Hong Kong, Japan, South Korea, and global regions." Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+                <TextBlock Text="{DynamicResource SrvSubtitle}" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
             </StackPanel>
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <Button Content="+ Import WG / OVPN" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ImportServerCommand}" Margin="0,0,8,4" />
-                <Button Content="+ Provider API" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddProviderCommand}" Margin="0,0,8,4" />
-                <Button Content="Sync Providers" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncProvidersCommand}" Margin="0,0,8,4" />
-                <Button Content="Test All Live" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestAllServersCommand}" Margin="0,0,0,4" />
+                <Button Content="{DynamicResource BtnImportServer}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ImportServerCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnAddProvider}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddProviderCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnSyncProviders}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncProvidersCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnTestAllLive}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestAllServersCommand}" Margin="0,0,0,4" />
             </WrapPanel>
         </Grid>
 
@@ -34,8 +34,8 @@
                 <TextBox Width="210" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search by country, city, name, or endpoint" Margin="0,0,10,0" />
                 <ComboBox Width="225" ItemsSource="{Binding RegionFilterOptions}" SelectedItem="{Binding SelectedRegionFilter}" Margin="0,0,10,0" />
                 <ComboBox Width="170" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Margin="0,0,12,0" />
-                <CheckBox Content="Favorites Only" IsChecked="{Binding FavoritesOnly}" Margin="0,0,14,0" />
-                <Button Content="List / Grid View" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleViewModeCommand}" Padding="12,6" />
+                <CheckBox Content="{DynamicResource ChkFavoritesOnly}" IsChecked="{Binding FavoritesOnly}" Margin="0,0,14,0" />
+                <Button Content="{DynamicResource BtnToggleViewMode}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleViewModeCommand}" Padding="12,6" />
             </WrapPanel>
         </Border>
 
@@ -123,10 +123,10 @@
                         <Path Data="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z M2 12H22 M12 2A15 15 0 0 1 16 12A15 15 0 0 1 12 22A15 15 0 0 1 8 12A15 15 0 0 1 12 2Z"
                               Width="22" Height="22" Stretch="Uniform" Stroke="#6B7280" StrokeThickness="1.5" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="No VPN servers configured yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
-                    <TextBlock Text="Import a real WireGuard (.conf) or OpenVPN (.ovpn) profile from your VPN provider, or sync from a Provider API. No fake or untrusted servers are bundled."
+                    <TextBlock Text="{DynamicResource SrvEmptyTitle}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                    <TextBlock Text="{DynamicResource SrvEmptyDesc}"
                                Foreground="{StaticResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16" />
-                    <Button Content="+ Import WG / OVPN Profile" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Command="{Binding ImportServerCommand}" />
+                    <Button Content="{DynamicResource BtnImportProfileCta}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Command="{Binding ImportServerCommand}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -134,20 +134,20 @@
         <!-- Action Footer + Server Comparison Bar -->
         <StackPanel Grid.Row="4" Margin="0,12,0,0">
             <WrapPanel Margin="0,0,0,8">
-                <Button Content="Connect Selected" Style="{StaticResource TonalButtonStyle}" Command="{Binding ConnectToServerCommand}" Margin="0,0,8,0" />
-                <Button Content="Test Selected" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestSelectedServerCommand}" Margin="0,0,8,0" />
-                <Button Content="Favorite" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,8,0" />
-                <Button Content="Set as Manual" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SetAsManualServerCommand}" Margin="0,0,8,0" />
-                <Button Content="+ Compare" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleCompareCommand}" Margin="0,0,8,0" />
-                <Button Content="Delete" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteServerCommand}" />
+                <Button Content="{DynamicResource BtnConnectSelected}" Style="{StaticResource TonalButtonStyle}" Command="{Binding ConnectToServerCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnTestSelected}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestSelectedServerCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnFavorite}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnSetManual}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SetAsManualServerCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnCompare}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleCompareCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnDelete}" Style="{StaticResource DangerButtonStyle}" Command="{Binding DeleteServerCommand}" />
             </WrapPanel>
 
             <Border Style="{StaticResource CardBorderStyle}" Padding="12" Visibility="{Binding ComparisonServers.Count, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                 <StackPanel>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Server Comparison (Up to 4 Servers)" FontWeight="SemiBold" Foreground="#34D399" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="Clear" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Command="{Binding ClearCompareCommand}" />
+                        <TextBlock Grid.Column="0" Text="{DynamicResource SrvCompareTitle}" FontWeight="SemiBold" Foreground="#34D399" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="{DynamicResource BtnClear}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Command="{Binding ClearCompareCommand}" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding ComparisonServers}">
                         <ItemsControl.ItemsPanel>

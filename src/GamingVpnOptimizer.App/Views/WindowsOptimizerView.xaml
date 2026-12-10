@@ -11,7 +11,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="0,0,16,0">
                     <TextBlock Text="{DynamicResource NavOptimizer}" Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock Text="Safe, verified, reversible Windows 10/11 gaming and network optimizations backed up automatically to SQLite." Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+                    <TextBlock Text="{DynamicResource OptSubtitle}" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
                 </StackPanel>
                 <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <ComboBox Width="160" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" Margin="0,0,8,4" />
@@ -25,7 +25,7 @@
             <!-- Gaming & System Optimizations Checklist -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="Gaming &amp; System Optimizations" Style="{StaticResource SectionHeadingStyle}" />
+                    <TextBlock Text="{DynamicResource OptChecklistTitle}" Style="{StaticResource SectionHeadingStyle}" />
                     <ItemsControl ItemsSource="{Binding OptimizationItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -55,9 +55,9 @@
                                             <TextBlock Text="{Binding UnsupportedReason}" Foreground="#F59E0B" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding IsSupportedOnSystem, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="Apply" Style="{StaticResource TonalButtonStyle}" Margin="0,0,6,0" IsEnabled="{Binding IsSupportedOnSystem}"
+                                            <Button Content="{DynamicResource BtnApply}" Style="{StaticResource TonalButtonStyle}" Margin="0,0,6,0" IsEnabled="{Binding IsSupportedOnSystem}"
                                                     Command="{Binding DataContext.ApplySingleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            <Button Content="Restore" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" IsEnabled="{Binding HasBackup}"
+                                            <Button Content="{DynamicResource BtnRestore}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" IsEnabled="{Binding HasBackup}"
                                                     Command="{Binding DataContext.RestoreSingleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                         </StackPanel>
                                     </Grid>
@@ -71,19 +71,19 @@
             <!-- Network Optimization & Trusted DNS -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="Network Optimization &amp; Trusted DNS Provider" Style="{StaticResource SectionHeadingStyle}" />
+                    <TextBlock Text="{DynamicResource OptNetTitle}" Style="{StaticResource SectionHeadingStyle}" />
                     <WrapPanel VerticalAlignment="Bottom" Margin="0,0,0,10">
                         <StackPanel Margin="0,0,10,6">
-                            <TextBlock Text="Active Network Adapter" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource OptActiveAdapter}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
                             <ComboBox Width="200" ItemsSource="{Binding ActiveAdapters}" SelectedItem="{Binding SelectedAdapter}" DisplayMemberPath="Name" />
                         </StackPanel>
                         <StackPanel Margin="0,0,10,6">
-                            <TextBlock Text="Trusted DNS Provider" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource OptTrustedDns}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
                             <ComboBox Width="250" ItemsSource="{Binding DnsPresets}" SelectedItem="{Binding SelectedDnsPreset}" DisplayMemberPath="Name" />
                         </StackPanel>
-                        <Button Content="Apply DNS" Style="{StaticResource TonalButtonStyle}" Command="{Binding ApplyDnsPresetCommand}" Margin="0,0,8,6" Padding="14,7" />
-                        <Button Content="Restore DNS" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreDnsCommand}" Margin="0,0,8,6" />
-                        <Button Content="Network Reset" Style="{StaticResource DangerButtonStyle}" Command="{Binding ExecuteNetworkResetCommand}" Margin="0,0,0,6" />
+                        <Button Content="{DynamicResource BtnApplyDns}" Style="{StaticResource TonalButtonStyle}" Command="{Binding ApplyDnsPresetCommand}" Margin="0,0,8,6" Padding="14,7" />
+                        <Button Content="{DynamicResource BtnRestoreDns}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreDnsCommand}" Margin="0,0,8,6" />
+                        <Button Content="{DynamicResource BtnNetworkReset}" Style="{StaticResource DangerButtonStyle}" Command="{Binding ExecuteNetworkResetCommand}" Margin="0,0,0,6" />
                     </WrapPanel>
                     <TextBlock Text="{Binding SelectedDnsPreset.Description}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
                 </StackPanel>
@@ -101,8 +101,8 @@
                     <StackPanel>
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Startup Applications (User Scope)" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Command="{Binding RefreshStartupAppsCommand}" />
+                            <TextBlock Grid.Column="0" Text="{DynamicResource OptStartupTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="{DynamicResource BtnRefresh}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Command="{Binding RefreshStartupAppsCommand}" />
                         </Grid>
                         <DataGrid ItemsSource="{Binding StartupApps}" Height="200">
                             <DataGrid.Columns>
@@ -124,7 +124,7 @@
 
                 <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
-                        <TextBlock Text="TCP/IP &amp; Power Diagnostics (Read-Only)" Style="{StaticResource SectionHeadingStyle}" />
+                        <TextBlock Text="{DynamicResource OptTcpTitle}" Style="{StaticResource SectionHeadingStyle}" />
                         <TextBox Text="{Binding TcpDiagnosticsText}" IsReadOnly="True" Height="200" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
                     </StackPanel>
                 </Border>
@@ -133,7 +133,7 @@
             <!-- Execution Report -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,14,0,0" Visibility="{Binding LastExecutionReport.Count, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                 <StackPanel>
-                    <TextBlock Text="Execution Report" Style="{StaticResource SectionHeadingStyle}" />
+                    <TextBlock Text="{DynamicResource OptReportTitle}" Style="{StaticResource SectionHeadingStyle}" />
                     <DataGrid ItemsSource="{Binding LastExecutionReport}" Height="150">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Setting" Binding="{Binding OptimizationName}" Width="210" />

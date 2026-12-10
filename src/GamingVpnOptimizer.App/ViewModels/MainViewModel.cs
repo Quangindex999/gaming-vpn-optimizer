@@ -68,16 +68,33 @@ public sealed partial class MainViewModel : ObservableObject
 
         _vpnEngine.StatusChanged += (_, s) =>
         {
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
-            {
-                HeaderVpnState = s.State;
-                HeaderVpnLabel = s.State == ConnectionState.Connected && s.ActiveServer is not null
-                    ? $"VPN: {s.ActiveServer.Name} ({s.CurrentLatencyMs?.ToString("F0") ?? "—"} ms)"
-                    : $"VPN {s.State}";
-            });
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => UpdateHeaderVpnLabel(s));
+        };
+
+        _localization.LanguageChanged += lang =>
+        {
+            LanguageChipText = lang == AppLanguage.Vietnamese ? "VI" : "EN";
+            UpdateHeaderVpnLabel(_vpnEngine.CurrentStatus);
         };
 
         CurrentViewModel = Dashboard;
+    }
+
+    private void UpdateHeaderVpnLabel(VpnTunnelStatus s)
+    {
+        HeaderVpnState = s.State;
+        if (s.State == ConnectionState.Connected && s.ActiveServer is not null)
+        {
+            HeaderVpnLabel = $"VPN: {s.ActiveServer.Name} ({s.CurrentLatencyMs?.ToString("F0") ?? "—"} ms)";
+        }
+        else if (s.State == ConnectionState.Disconnected)
+        {
+            HeaderVpnLabel = _localization.Get("HeaderVpnDisconnected", "VPN Disconnected");
+        }
+        else
+        {
+            HeaderVpnLabel = $"VPN: {s.State}";
+        }
     }
 
     public async Task InitializeAsync()

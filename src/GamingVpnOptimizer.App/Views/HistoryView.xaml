@@ -13,13 +13,13 @@
                 <TextBlock Text="{Binding StatusText}" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="0,0,8,0" />
-                <Button Content="Clear VPN History" Style="{StaticResource DangerButtonStyle}" Command="{Binding ClearConnectionHistoryCommand}" />
+                <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnClearVpnHistory}" Style="{StaticResource DangerButtonStyle}" Command="{Binding ClearConnectionHistoryCommand}" />
             </StackPanel>
         </DockPanel>
 
         <TabControl Grid.Row="1">
-            <TabItem Header="VPN Sessions">
+            <TabItem Header="{DynamicResource TabVpnSessions}">
                 <DataGrid ItemsSource="{Binding ConnectionSessions}" Margin="0,12,0,0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Started" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="140" />
@@ -33,7 +33,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
-            <TabItem Header="Roblox Gaming Sessions">
+            <TabItem Header="{DynamicResource TabRobloxSessions}">
                 <DataGrid ItemsSource="{Binding RobloxSessions}" Margin="0,12,0,0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Started" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="145" />
