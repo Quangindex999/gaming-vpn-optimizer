@@ -23,6 +23,7 @@ public sealed class TrayIconService : IDisposable
     private bool _disposed;
 
     public event Action? OpenRequested;
+    public event Action? ToggleVisibilityRequested;
     public event Action? SettingsRequested;
     public event Action? ConnectToggleRequested;
     public event Action? QuitRequested;
@@ -45,38 +46,45 @@ public sealed class TrayIconService : IDisposable
         var menu = new WinForms.ContextMenuStrip
         {
             ShowImageMargin = false,
-            BackColor = Drawing.Color.FromArgb(20, 23, 31),
-            ForeColor = Drawing.Color.FromArgb(243, 244, 246),
+            BackColor = Drawing.Color.White,
+            ForeColor = Drawing.Color.FromArgb(30, 30, 30),
             Font = new Drawing.Font("Segoe UI", 9.5f),
-            Renderer = new DarkMenuRenderer()
+            Padding = new WinForms.Padding(2, 4, 2, 4),
+            Renderer = new LightMenuRenderer()
         };
 
-        _openItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayOpen", "Open Gaming VPN Optimizer"))
+        var itemPadding = new WinForms.Padding(12, 4, 20, 4);
+
+        _openItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayOpen", "Show/Hide"))
         {
-            Font = new Drawing.Font("Segoe UI", 9.5f, Drawing.FontStyle.Bold),
-            ForeColor = Drawing.Color.FromArgb(243, 244, 246)
+            ForeColor = Drawing.Color.FromArgb(30, 30, 30),
+            Padding = itemPadding
         };
-        _openItem.Click += (_, _) => Dispatch(OpenRequested);
+        _openItem.Click += (_, _) => Dispatch(ToggleVisibilityRequested ?? OpenRequested);
 
         _connectToggleItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayConnect", "Connect VPN"))
         {
-            ForeColor = Drawing.Color.FromArgb(52, 211, 153)
+            ForeColor = Drawing.Color.FromArgb(30, 30, 30),
+            Padding = itemPadding
         };
         _connectToggleItem.Click += (_, _) => Dispatch(ConnectToggleRequested);
 
-        _settingsItem = new WinForms.ToolStripMenuItem(_localization.Get("TraySettings", "Settings"))
+        _settingsItem = new WinForms.ToolStripMenuItem(_localization.Get("TraySettings", "Settings..."))
         {
-            ForeColor = Drawing.Color.FromArgb(209, 213, 219)
+            ForeColor = Drawing.Color.FromArgb(30, 30, 30),
+            Padding = itemPadding
         };
         _settingsItem.Click += (_, _) => Dispatch(SettingsRequested);
 
-        _quitItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayQuit", "Quit Gaming VPN Optimizer"))
+        _quitItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayQuit", "Exit"))
         {
-            ForeColor = Drawing.Color.FromArgb(248, 113, 113)
+            ForeColor = Drawing.Color.FromArgb(30, 30, 30),
+            Padding = itemPadding
         };
         _quitItem.Click += (_, _) => Dispatch(QuitRequested);
 
         menu.Items.Add(_openItem);
+        menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(_connectToggleItem);
         menu.Items.Add(_settingsItem);
         menu.Items.Add(new WinForms.ToolStripSeparator());
@@ -115,9 +123,9 @@ public sealed class TrayIconService : IDisposable
     {
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
-            if (_openItem is not null) _openItem.Text = _localization.Get("TrayOpen", "Open Gaming VPN Optimizer");
-            if (_settingsItem is not null) _settingsItem.Text = _localization.Get("TraySettings", "Settings");
-            if (_quitItem is not null) _quitItem.Text = _localization.Get("TrayQuit", "Quit Gaming VPN Optimizer");
+            if (_openItem is not null) _openItem.Text = _localization.Get("TrayOpen", "Show/Hide");
+            if (_settingsItem is not null) _settingsItem.Text = _localization.Get("TraySettings", "Settings...");
+            if (_quitItem is not null) _quitItem.Text = _localization.Get("TrayQuit", "Exit");
             if (_connectToggleItem is not null)
             {
                 bool active = _vpnEngine.CurrentStatus.State is ConnectionState.Connected or ConnectionState.Reconnecting;
@@ -147,7 +155,9 @@ public sealed class TrayIconService : IDisposable
             if (_connectToggleItem is not null)
             {
                 bool active = status.State is ConnectionState.Connected or ConnectionState.Reconnecting;
-                _connectToggleItem.Text = active ? "Disconnect VPN" : "Connect VPN";
+                _connectToggleItem.Text = active
+                    ? _localization.Get("TrayDisconnect", "Disconnect VPN")
+                    : _localization.Get("TrayConnect", "Connect VPN");
             }
         });
     }
@@ -188,27 +198,38 @@ public sealed class TrayIconService : IDisposable
         }
     }
 
-    private sealed class DarkMenuRenderer : WinForms.ToolStripProfessionalRenderer
+    private sealed class LightMenuRenderer : WinForms.ToolStripProfessionalRenderer
     {
-        public DarkMenuRenderer() : base(new DarkColorTable()) { }
+        public LightMenuRenderer() : base(new LightColorTable())
+        {
+            RoundedEdges = false;
+        }
 
         protected override void OnRenderSeparator(WinForms.ToolStripSeparatorRenderEventArgs e)
         {
             int y = e.Item.Height / 2;
-            using var pen = new Drawing.Pen(Drawing.Color.FromArgb(38, 43, 56));
-            e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
+            using var pen = new Drawing.Pen(Drawing.Color.FromArgb(229, 229, 229));
+            e.Graphics.DrawLine(pen, 6, y, e.Item.Width - 6, y);
         }
     }
 
-    private sealed class DarkColorTable : WinForms.ProfessionalColorTable
+    private sealed class LightColorTable : WinForms.ProfessionalColorTable
     {
-        public override Drawing.Color ToolStripDropDownBackground => Drawing.Color.FromArgb(20, 23, 31);
-        public override Drawing.Color MenuBorder => Drawing.Color.FromArgb(44, 50, 66);
-        public override Drawing.Color MenuItemSelected => Drawing.Color.FromArgb(31, 36, 48);
-        public override Drawing.Color MenuItemBorder => Drawing.Color.FromArgb(31, 36, 48);
-        public override Drawing.Color ImageMarginGradientBegin => Drawing.Color.FromArgb(20, 23, 31);
-        public override Drawing.Color ImageMarginGradientMiddle => Drawing.Color.FromArgb(20, 23, 31);
-        public override Drawing.Color ImageMarginGradientEnd => Drawing.Color.FromArgb(20, 23, 31);
+        private static readonly Drawing.Color Surface = Drawing.Color.White;
+        private static readonly Drawing.Color Hover = Drawing.Color.FromArgb(240, 240, 240);
+        private static readonly Drawing.Color Pressed = Drawing.Color.FromArgb(228, 228, 228);
+
+        public override Drawing.Color ToolStripDropDownBackground => Surface;
+        public override Drawing.Color MenuBorder => Drawing.Color.FromArgb(214, 214, 214);
+        public override Drawing.Color MenuItemSelected => Hover;
+        public override Drawing.Color MenuItemSelectedGradientBegin => Hover;
+        public override Drawing.Color MenuItemSelectedGradientEnd => Hover;
+        public override Drawing.Color MenuItemPressedGradientBegin => Pressed;
+        public override Drawing.Color MenuItemPressedGradientEnd => Pressed;
+        public override Drawing.Color MenuItemBorder => Hover;
+        public override Drawing.Color ImageMarginGradientBegin => Surface;
+        public override Drawing.Color ImageMarginGradientMiddle => Surface;
+        public override Drawing.Color ImageMarginGradientEnd => Surface;
     }
 }
 

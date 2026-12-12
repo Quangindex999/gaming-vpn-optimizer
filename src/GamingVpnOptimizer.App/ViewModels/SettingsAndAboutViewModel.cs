@@ -316,7 +316,7 @@ public sealed partial class AboutViewModel : ObservableObject
     [ObservableProperty] private string _updateStatusText = string.Empty;
     [ObservableProperty] private bool _isCheckingUpdates;
 
-    public string AppVersion => "1.4.0 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "1.4.1 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(

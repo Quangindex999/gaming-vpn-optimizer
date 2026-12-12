@@ -224,11 +224,11 @@
     <sys:String x:Key="AboutMatrixTitle">Live Feature Verification &amp; System Readiness Matrix</sys:String>
 
     <!-- Tray & Dynamic Messages -->
-    <sys:String x:Key="TrayOpen">Open Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="TrayOpen">Show/Hide</sys:String>
     <sys:String x:Key="TrayConnect">Connect VPN</sys:String>
     <sys:String x:Key="TrayDisconnect">Disconnect VPN</sys:String>
-    <sys:String x:Key="TraySettings">Settings</sys:String>
-    <sys:String x:Key="TrayQuit">Quit Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="TraySettings">Settings...</sys:String>
+    <sys:String x:Key="TrayQuit">Exit</sys:String>
     <sys:String x:Key="TrayBalloon">Still running in the system tray. Right-click the tray icon and choose Quit to exit.</sys:String>
     <sys:String x:Key="EngineDetectedBadge">DETECTED</sys:String>
     <sys:String x:Key="EngineOptionalBadge">NOT INSTALLED (OPTIONAL)</sys:String>

@@ -99,6 +99,14 @@ public partial class App : Application
 
         // Wire System Tray actions
         trayService.OpenRequested += () => _mainWindow?.RestoreFromTray();
+        trayService.ToggleVisibilityRequested += () =>
+        {
+            if (_mainWindow is null) return;
+            if (_mainWindow.IsVisible && _mainWindow.WindowState != WindowState.Minimized)
+                _mainWindow.HideToTray();
+            else
+                _mainWindow.RestoreFromTray();
+        };
         trayService.SettingsRequested += () =>
         {
             _mainWindow?.RestoreFromTray();

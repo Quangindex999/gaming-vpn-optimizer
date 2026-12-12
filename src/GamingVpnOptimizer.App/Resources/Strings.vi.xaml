@@ -224,11 +224,11 @@
     <sys:String x:Key="AboutMatrixTitle">Bảng Trạng Thái Xác Minh Tính Năng Thực Tế</sys:String>
 
     <!-- Khay Hệ Thống & Trạng Thái Động -->
-    <sys:String x:Key="TrayOpen">Mở Gaming VPN Optimizer</sys:String>
-    <sys:String x:Key="TrayConnect">Kết Nối VPN</sys:String>
-    <sys:String x:Key="TrayDisconnect">Ngắt Kết Nối VPN</sys:String>
-    <sys:String x:Key="TraySettings">Cài Đặt</sys:String>
-    <sys:String x:Key="TrayQuit">Thoát Gaming VPN Optimizer</sys:String>
+    <sys:String x:Key="TrayOpen">Hiện/Ẩn</sys:String>
+    <sys:String x:Key="TrayConnect">Kết nối VPN</sys:String>
+    <sys:String x:Key="TrayDisconnect">Ngắt kết nối VPN</sys:String>
+    <sys:String x:Key="TraySettings">Cài đặt...</sys:String>
+    <sys:String x:Key="TrayQuit">Thoát</sys:String>
     <sys:String x:Key="TrayBalloon">Ứng dụng đang chạy ngầm ở khay hệ thống. Ấn chuột phải vào icon và chọn Thoát để tắt hoàn toàn.</sys:String>
     <sys:String x:Key="EngineDetectedBadge">ĐÃ PHÁT HIỆN</sys:String>
     <sys:String x:Key="EngineOptionalBadge">CHƯA CÀI (TÙY CHỌN)</sys:String>
