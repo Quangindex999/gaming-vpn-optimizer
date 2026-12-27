@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 using GamingVpnOptimizer.Core.Interfaces;
 
@@ -47,6 +49,33 @@ public sealed class WindowsCredentialSecretStore : ISecretStore
         string path = GetVaultFilePath(key);
         Directory.CreateDirectory(_vaultDirectory);
         File.WriteAllBytes(path, protectedBytes);
+        RestrictFileToCurrentUser(path);
+    }
+
+    /// <summary>
+    /// Restricts NTFS file permissions strictly to the current Windows user SID so no other local account can read encrypted blobs.
+    /// </summary>
+    public static void RestrictFileToCurrentUser(string filePath)
+    {
+        try
+        {
+            var currentSid = WindowsIdentity.GetCurrent().User;
+            if (currentSid is null || !File.Exists(filePath)) return;
+
+            var fi = new FileInfo(filePath);
+            var security = fi.GetAccessControl();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            {
+                security.RemoveAccessRuleSpecific(rule);
+            }
+            security.AddAccessRule(new FileSystemAccessRule(currentSid, FileSystemRights.FullControl, AccessControlType.Allow));
+            fi.SetAccessControl(security);
+        }
+        catch
+        {
+            // Non-NTFS or restricted environment fallback — DPAPI CurrentUser encryption still protects content
+        }
     }
 
     public string? GetSecret(string key)

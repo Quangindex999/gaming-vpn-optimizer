@@ -322,3 +322,61 @@ public interface IAdaptivePerformanceService
         CancellationToken ct = default);
 }
 
+public interface IProviderProfileAdapter
+{
+    string ProviderId { get; }
+    string DisplayName { get; }
+    ProviderIntegrationMode IntegrationMode { get; }
+    string? OfficialPortalUrl { get; }
+    IReadOnlyList<VpnProtocol> SupportedProtocols { get; }
+    bool MatchesFile(string fileName, string rawConfig);
+    void EnrichCandidateMetadata(ParsedConfigCandidate candidate, string fileName, string rawConfig);
+}
+
+public interface IConfigurationImportManager : IDisposable
+{
+    string ActiveWatchedFolder { get; }
+    bool IsWatching { get; }
+    event Action<ParsedConfigCandidate>? NewConfigurationDetected;
+
+    Task<ParsedConfigCandidate> InspectFileAsync(string filePath, CancellationToken ct = default);
+    Task<IReadOnlyList<ParsedConfigCandidate>> ScanFolderAsync(string folderPath, CancellationToken ct = default);
+    Task<ConfigImportResult> ImportCandidateAsync(
+        ParsedConfigCandidate candidate,
+        bool allowReplaceDuplicate = false,
+        bool runConnectivityCheck = true,
+        string? openVpnAuthPayload = null,
+        CancellationToken ct = default);
+    Task<IReadOnlyList<ConfigImportResult>> BatchImportFolderAsync(
+        string folderPath,
+        bool allowReplaceDuplicates = false,
+        bool runConnectivityCheck = true,
+        CancellationToken ct = default);
+    Task<ConfigImportResult> ReplaceServerConfigAsync(
+        VpnServer existingServer,
+        string newConfigFilePath,
+        CancellationToken ct = default);
+    Task<IReadOnlyList<ConfigValidationStatus>> ValidateAllStoredServersAsync(CancellationToken ct = default);
+    Task<(bool Success, int ExportedCount, string Message)> BackupConfigurationsAsync(string backupFilePath, CancellationToken ct = default);
+    Task<(bool Success, int RestoredCount, int SkippedDuplicates, string Message)> RestoreConfigurationsAsync(
+        string backupFilePath,
+        bool overwriteExisting = false,
+        CancellationToken ct = default);
+    void StartWatchingFolder(string folderPath);
+    void StopWatching();
+}
+
+public interface IWireGuardEngineManager
+{
+    Task<WireGuardEngineStatus> InspectInstallationAsync(AppSettings settings, CancellationToken ct = default);
+    Task<WireGuardEngineStatus> CheckOfficialUpdateAsync(AppSettings settings, CancellationToken ct = default);
+    Task<WireGuardInstallerVerificationResult> DownloadAndVerifyOfficialInstallerAsync(
+        IProgress<double>? downloadProgress = null,
+        CancellationToken ct = default);
+    Task<(bool Success, string Message)> LaunchVerifiedInstallerElevatedAsync(
+        string verifiedInstallerPath,
+        bool isVpnCurrentlyConnected,
+        CancellationToken ct = default);
+    Task<WireGuardEngineStatus> RunRepairAndDiagnosticsAsync(AppSettings settings, CancellationToken ct = default);
+}
+

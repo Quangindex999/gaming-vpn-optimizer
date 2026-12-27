@@ -1,6 +1,6 @@
 ; Gaming VPN Optimizer — Windows x64 Installer Script (Inno Setup 6)
 #define MyAppName "Gaming VPN Optimizer"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.3.0"
 #define MyAppPublisher "Gaming VPN Optimizer Project"
 #define MyAppExeName "GamingVpnOptimizer.exe"
 

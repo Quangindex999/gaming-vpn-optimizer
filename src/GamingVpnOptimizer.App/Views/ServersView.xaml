@@ -1,8 +1,10 @@
 <UserControl x:Class="GamingVpnOptimizer.App.Views.ServersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="24,20,24,20">
+    <Grid Margin="24,18,24,18">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -11,7 +13,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Grid.Row="0" Margin="0,0,0,12">
+        <Grid Grid.Row="0" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -21,15 +23,122 @@
                 <TextBlock Text="{DynamicResource SrvSubtitle}" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
             </StackPanel>
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <Button Content="{DynamicResource BtnImportServer}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ImportServerCommand}" Margin="0,0,8,4" />
-                <Button Content="{DynamicResource BtnAddProvider}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddProviderCommand}" Margin="0,0,8,4" />
-                <Button Content="{DynamicResource BtnSyncProviders}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncProvidersCommand}" Margin="0,0,8,4" />
-                <Button Content="{DynamicResource BtnTestAllLive}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestAllServersCommand}" Margin="0,0,0,4" />
+                <Button Content="{DynamicResource BtnDownloadProton}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding DownloadFromProtonPortalCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnScanDownloads}" Style="{StaticResource TonalButtonStyle}" Command="{Binding ScanDownloadsFolderCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnImportServer}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportServerCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnImportFolder}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportFolderCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnTestAllLive}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestAllServersCommand}" Margin="0,0,8,4" />
+                <Button Content="{DynamicResource BtnManageConfigs}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleManagePanelCommand}" Margin="0,0,0,4" />
             </WrapPanel>
         </Grid>
 
-        <!-- Compact Command Toolbar -->
-        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
+        <!-- Provider Management & WireGuard Engine Summary Card (Section 8) -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="14,10" Margin="0,0,0,10">
+            <StackPanel>
+                <!-- 6 Provider Metadata Fields -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                        <Border Style="{StaticResource AccentBadgeStyle}" Margin="0,0,10,4">
+                            <TextBlock Text="{Binding ProtonSummary.ProviderName}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                        </Border>
+                        <TextBlock Margin="0,0,14,4" FontSize="12" VerticalAlignment="Center">
+                            <Run Text="Status: " Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ProtonSummary.ConnectionStatus, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,14,4" FontSize="12" VerticalAlignment="Center">
+                            <Run Text="Servers: " Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ProtonSummary.ImportedServerCount, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" (" /><Run Text="{Binding ProtonSummary.EnabledServerCount, Mode=OneWay}" /><Run Text=" enabled)" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,14,4" FontSize="12" VerticalAlignment="Center">
+                            <Run Text="Protocols: " Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ProtonSummary.AvailableProtocols, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,14,4" FontSize="12" VerticalAlignment="Center">
+                            <Run Text="Last Import: " Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ProtonSummary.LastImportDisplay, Mode=OneWay}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" />
+                        </TextBlock>
+                        <TextBlock Margin="0,0,0,4" FontSize="12" VerticalAlignment="Center">
+                            <Run Text="Health: " Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ProtonSummary.ConfigurationHealth, Mode=OneWay}" Foreground="{DynamicResource AccentTextBrush}" />
+                        </TextBlock>
+                    </WrapPanel>
+
+                    <!-- Compact WireGuard Dependency Status & Actions -->
+                    <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Border Style="{StaticResource NeutralBadgeStyle}" Margin="8,0,8,4" VerticalAlignment="Center">
+                            <TextBlock FontSize="11" FontFamily="Cascadia Mono, Consolas">
+                                <Run Text="WireGuard: " Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding WireGuardStatus.InstalledVersion, Mode=OneWay}" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </Border>
+                        <Button Content="{DynamicResource BtnInstallWireGuard}" Style="{StaticResource TonalButtonStyle}" MinHeight="26" Padding="10,2" Command="{Binding InstallOrUpdateWireGuardCommand}" Margin="0,0,6,4" />
+                        <Button Content="{DynamicResource BtnCheckWgUpdate}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="26" Padding="8,2" Command="{Binding CheckWireGuardUpdateCommand}" Margin="0,0,6,4" />
+                        <Button Content="{DynamicResource BtnRepairWg}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="26" Padding="8,2" Command="{Binding RepairWireGuardCommand}" Margin="0,0,6,4" />
+                        <Button Content="{DynamicResource BtnProtonGuide}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="26" Padding="8,2" Command="{Binding ToggleOnboardingGuideCommand}" Margin="0,0,0,4" />
+                    </WrapPanel>
+                </Grid>
+
+                <!-- Optional Proton VPN Onboarding Guide (Free Plan default, supports both Free & Paid accounts) -->
+                <Border Style="{StaticResource InfoBannerStyle}" Margin="0,8,0,0"
+                        Visibility="{Binding IsOnboardingGuideExpanded, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource ProtonGuideTitle}" FontWeight="SemiBold" FontSize="12.5" Margin="0,0,0,4" />
+                        <TextBlock Text="{DynamicResource ProtonGuideBody}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Optional Download Progress for WireGuard Official Installer -->
+                <ProgressBar Value="{Binding WireGuardDownloadProgress}" Maximum="100" Height="4" Margin="0,6,0,0"
+                             Visibility="{Binding IsWireGuardDownloading, Converter={StaticResource BoolToVisibility}}" />
+
+                <!-- Expandable Configuration Maintenance & Downloads Watcher Bar -->
+                <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,8,0,0"
+                        Visibility="{Binding IsManagePanelExpanded, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
+                            <CheckBox Content="{DynamicResource ChkMonitorDownloads}" IsChecked="{Binding MonitorDownloadsForVpnConfigs}" Margin="0,0,14,4" />
+                            <CheckBox Content="{DynamicResource ChkAutoImportConfigs}" IsChecked="{Binding AutoImportDetectedConfigs}" Margin="0,0,14,4" />
+                            <TextBlock Text="{Binding WatchedDownloadsFolder, StringFormat='Folder: {0}'}" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,4" />
+                            <Button Content="{DynamicResource BtnChangeFolder}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="26" Padding="8,2" Command="{Binding ChangeWatchedFolderCommand}" Margin="0,0,0,4" />
+                        </WrapPanel>
+                        <WrapPanel>
+                            <Button Content="{DynamicResource BtnToggleEnableSrv}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding ToggleEnableSelectedServerCommand}" Margin="0,0,6,4" />
+                            <Button Content="{DynamicResource BtnReplaceConfig}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding ReplaceSelectedServerConfigCommand}" Margin="0,0,6,4" />
+                            <Button Content="{DynamicResource BtnValidateConfigs}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding ValidateAllConfigurationsCommand}" Margin="0,0,6,4" />
+                            <Button Content="{DynamicResource BtnBackupConfigs}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding BackupConfigurationsCommand}" Margin="0,0,6,4" />
+                            <Button Content="{DynamicResource BtnRestoreConfigs}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding RestoreConfigurationsCommand}" Margin="0,0,6,4" />
+                            <Button Content="{DynamicResource BtnAddProvider}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding AddProviderCommand}" Margin="0,0,6,4" />
+                            <Button Content="{DynamicResource BtnSyncProviders}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding SyncProvidersCommand}" Margin="0,0,6,4" />
+                            <Button Content="wireguard.com" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding OpenWireGuardWebsiteCommand}" Margin="0,0,0,4" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Live Detected Configuration Preview Tray (Appears when new .conf / .ovpn found in Downloads) -->
+        <Border Grid.Row="2" Style="{StaticResource InfoBannerStyle}" Margin="0,0,0,10"
+                Visibility="{Binding PendingDetectedConfigs.Count, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Detected Configurations Ready for Preview (Private Keys Hidden)" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                    <WrapPanel Grid.Column="1">
+                        <Button Content="Import Selected" Style="{StaticResource TonalButtonStyle}" MinHeight="26" Padding="10,2" Command="{Binding ImportPendingCandidateCommand}" CommandParameter="{Binding SelectedPendingCandidate}" Margin="0,0,6,0" />
+                        <Button Content="Import All New" Style="{StaticResource PrimaryButtonStyle}" MinHeight="26" Padding="10,2" Command="{Binding ImportAllPendingValidCommand}" Margin="0,0,6,0" />
+                        <Button Content="Dismiss" Style="{StaticResource SecondaryButtonStyle}" MinHeight="26" Padding="8,2" Command="{Binding DismissPendingConfigsCommand}" />
+                    </WrapPanel>
+                </Grid>
+                <ListBox ItemsSource="{Binding PendingDetectedConfigs}" SelectedItem="{Binding SelectedPendingCandidate}" MaxHeight="110" Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding PreviewSummary}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <!-- Compact Search & Filter Toolbar -->
+        <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="10,8" Margin="0,0,0,8">
             <WrapPanel VerticalAlignment="Center">
                 <TextBox Width="236" Style="{StaticResource SearchTextBoxStyle}" Tag="{DynamicResource SrvSearchPlaceholder}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
                 <ComboBox Width="210" ItemsSource="{Binding RegionFilterOptions}" SelectedItem="{Binding SelectedRegionFilter}" Margin="0,0,8,0" />
@@ -39,15 +148,16 @@
             </WrapPanel>
         </Border>
 
-        <TextBlock Grid.Row="2" Text="{Binding StatusBanner}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="0,0,0,8" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="4" Text="{Binding StatusBanner}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap" />
 
         <!-- Data Table / Grid + Empty State -->
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="5">
             <DataGrid ItemsSource="{Binding FilteredServers}" SelectedItem="{Binding SelectedServer}"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                       HorizontalScrollBarVisibility="Auto"
                       Visibility="{Binding IsGridView, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="Health" Width="96">
+                    <DataGridTemplateColumn Header="Health" Width="92">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -57,16 +167,16 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="110" />
-                    <DataGridTextColumn Header="City" Binding="{Binding City}" Width="100" />
-                    <DataGridTextColumn Header="Server Name" Binding="{Binding Name}" Width="155" />
-                    <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="100" />
-                    <DataGridTextColumn Header="Endpoint" Binding="{Binding EndpointAddress}" Width="145" />
-                    <DataGridTextColumn Header="Ping (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1, TargetNullValue=—}" Width="86" />
-                    <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1, TargetNullValue=—}" Width="86" />
-                    <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1, TargetNullValue=—}" Width="78" />
-                    <DataGridTextColumn Header="Load (%)" Binding="{Binding ServerLoadPercent, StringFormat=F0, TargetNullValue=N/A}" Width="78" />
-                    <DataGridTextColumn Header="Last Tested" Binding="{Binding LastMetrics.MeasuredAtUtc.LocalDateTime, StringFormat=HH:mm:ss, TargetNullValue=Never}" Width="*" MinWidth="95" />
+                    <DataGridTextColumn Header="Provider" Binding="{Binding ProviderName}" Width="105" />
+                    <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="98" />
+                    <DataGridTextColumn Header="Server Name" Binding="{Binding Name}" Width="150" />
+                    <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="94" />
+                    <DataGridTextColumn Header="Endpoint" Binding="{Binding EndpointAddress}" Width="128" />
+                    <DataGridTextColumn Header="Ping (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1, TargetNullValue=—}" Width="80" />
+                    <DataGridTextColumn Header="Jitter" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1, TargetNullValue=—}" Width="70" />
+                    <DataGridTextColumn Header="Loss %" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1, TargetNullValue=—}" Width="68" />
+                    <DataGridTextColumn Header="Enabled" Binding="{Binding IsEnabled}" Width="80" />
+                    <DataGridTextColumn Header="Last Tested" Binding="{Binding LastMetrics.MeasuredAtUtc.LocalDateTime, StringFormat=HH:mm:ss, TargetNullValue=Never}" Width="*" MinWidth="90" />
                 </DataGrid.Columns>
             </DataGrid>
 
@@ -84,7 +194,9 @@
                                         <Ellipse Width="8" Height="8" Fill="{Binding LastMetrics.HealthStatus, Converter={StaticResource HealthToBrush}, FallbackValue=#767E8C}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Country}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                    <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12">
+                                        <Run Text="{Binding ProviderName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Country, Mode=OneWay}" />
+                                    </TextBlock>
                                     <TextBlock Text="{Binding EndpointAddress}" Style="{StaticResource MonoMetricStyle}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" Margin="0,2,0,12" />
                                     <UniformGrid Columns="3" Margin="0,0,0,12">
                                         <StackPanel>
@@ -116,21 +228,25 @@
             <!-- Purposeful Empty State -->
             <Border Style="{StaticResource CardBorderStyle}"
                     Visibility="{Binding FilteredServers.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480">
                     <Border Width="44" Height="44" CornerRadius="8" Background="{DynamicResource BgSurfaceSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,12">
                         <Path Data="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2Z M2 12H22 M12 2A15 15 0 0 1 16 12A15 15 0 0 1 12 22A15 15 0 0 1 8 12A15 15 0 0 1 12 2Z"
                               Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.5" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="{DynamicResource SrvEmptyTitle}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
-                    <TextBlock Text="{DynamicResource SrvEmptyDesc}" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16" />
-                    <Button Content="{DynamicResource BtnImportProfileCta}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Command="{Binding ImportServerCommand}" />
+                    <TextBlock Text="{DynamicResource ProtonEmptyOnboarding}" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16" />
+                    <WrapPanel HorizontalAlignment="Center">
+                        <Button Content="{DynamicResource BtnDownloadProton}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding DownloadFromProtonPortalCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnScanDownloads}" Style="{StaticResource TonalButtonStyle}" Command="{Binding ScanDownloadsFolderCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnImportProfileCta}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportServerCommand}" />
+                    </WrapPanel>
                 </StackPanel>
             </Border>
         </Grid>
 
         <!-- Action Footer + Server Comparison -->
-        <StackPanel Grid.Row="4" Margin="0,12,0,0">
-            <WrapPanel Margin="0,0,0,8">
+        <StackPanel Grid.Row="6" Margin="0,10,0,0">
+            <WrapPanel Margin="0,0,0,6">
                 <Button Content="{DynamicResource BtnConnectSelected}" Style="{StaticResource TonalButtonStyle}" Command="{Binding ConnectToServerCommand}" Margin="0,0,8,0" />
                 <Button Content="{DynamicResource BtnTestSelected}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestSelectedServerCommand}" Margin="0,0,8,0" />
                 <Button Content="{DynamicResource BtnFavorite}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,8,0" />

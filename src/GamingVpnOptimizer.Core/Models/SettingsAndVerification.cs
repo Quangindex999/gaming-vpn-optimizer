@@ -74,6 +74,11 @@ public sealed class AppSettings
     public string? HardwareAssessmentReason { get; set; }
     public int? CustomScanConcurrency { get; set; }
     public int? CustomResourceMonitorSeconds { get; set; }
+
+    // v2.3.0: VPN Provider Assisted Import & Downloads Watcher
+    public string WatchedDownloadsFolder { get; set; } = string.Empty;
+    public bool MonitorDownloadsForVpnConfigs { get; set; } = true;
+    public bool AutoImportDetectedConfigs { get; set; } = false;
 }
 
 public sealed class FeatureVerificationItem

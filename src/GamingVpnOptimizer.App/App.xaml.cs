@@ -155,6 +155,17 @@ public partial class App : Application
         var adaptiveController = _serviceProvider.GetRequiredService<AdaptiveRuntimeController>();
         _ = adaptiveController.InitializeAsync(settings);
 
+        // Start Downloads folder watcher on startup if enabled so newly downloaded Proton .conf/.ovpn files are detected immediately
+        var importManager = _serviceProvider.GetRequiredService<IConfigurationImportManager>();
+        if (settings.MonitorDownloadsForVpnConfigs)
+        {
+            string watchDir = string.IsNullOrWhiteSpace(settings.WatchedDownloadsFolder)
+                ? ConfigurationImportManager.GetDefaultDownloadsFolder()
+                : settings.WatchedDownloadsFolder;
+            if (Directory.Exists(watchDir))
+                importManager.StartWatchingFolder(watchDir);
+        }
+
         var trayService = _serviceProvider.GetRequiredService<TrayIconService>();
         trayService.Initialize(settings.SmartConnect.AutoSelectLowestPing, settings.RobloxModeEnabled, settings.ThemeMode);
 
@@ -464,6 +475,9 @@ public partial class App : Application
                 var adaptive = _serviceProvider.GetService<AdaptiveRuntimeController>();
                 adaptive?.Dispose();
 
+                var importMgr = _serviceProvider.GetService<IConfigurationImportManager>();
+                importMgr?.Dispose();
+
                 var roblox = _serviceProvider.GetService<IRobloxMonitorService>();
                 roblox?.StopMonitoring();
 
@@ -508,6 +522,10 @@ public partial class App : Application
         services.AddSingleton<IVpnProtocolAdapter>(_ => new OpenVpnProtocolAdapter(VpnProtocol.OpenVpnUdp, paths.RuntimeTempDirectory));
         services.AddSingleton<IVpnProtocolAdapter>(_ => new OpenVpnProtocolAdapter(VpnProtocol.OpenVpnTcp, paths.RuntimeTempDirectory));
         services.AddSingleton<IVpnProviderAdapter, CustomJsonApiProviderAdapter>();
+        services.AddSingleton<IProviderProfileAdapter, ProtonVpnProviderAdapter>();
+        services.AddSingleton<IProviderProfileAdapter, GenericManualProviderAdapter>();
+        services.AddSingleton<IConfigurationImportManager, ConfigurationImportManager>();
+        services.AddSingleton<IWireGuardEngineManager, WireGuardEngineManager>();
         services.AddSingleton<IKillSwitchService, WindowsFirewallKillSwitchService>();
         services.AddSingleton<ISmartServerSelector, SmartServerSelector>();
         services.AddSingleton<IVpnEngine, VpnConnectionManager>();

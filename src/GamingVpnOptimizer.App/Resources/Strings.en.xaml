@@ -362,4 +362,25 @@
     <sys:String x:Key="BtnOptimizeDrive">Optimize Selected Drive</sys:String>
     <sys:String x:Key="BtnMeasureOverhead">Measure Local App Overhead</sys:String>
 
+    <!-- v2.3.0: Proton VPN Assisted Import, Downloads Watcher & WireGuard Manager -->
+    <sys:String x:Key="BtnDownloadProton">Download Configuration from Proton</sys:String>
+    <sys:String x:Key="BtnScanDownloads">Scan Downloads</sys:String>
+    <sys:String x:Key="BtnImportFolder">Import Folder</sys:String>
+    <sys:String x:Key="BtnManageConfigs">Manage Configurations</sys:String>
+    <sys:String x:Key="BtnInstallWireGuard">Install / Update</sys:String>
+    <sys:String x:Key="BtnCheckWgUpdate">Check Update</sys:String>
+    <sys:String x:Key="BtnRepairWg">Repair / Info</sys:String>
+    <sys:String x:Key="ChkMonitorDownloads">Monitor Downloads for .conf / .ovpn</sys:String>
+    <sys:String x:Key="ChkAutoImportConfigs">Auto-Import New Valid Configs (Never Overwrite Duplicates)</sys:String>
+    <sys:String x:Key="BtnChangeFolder">Change Folder</sys:String>
+    <sys:String x:Key="BtnToggleEnableSrv">Disable / Enable</sys:String>
+    <sys:String x:Key="BtnReplaceConfig">Re-import / Replace</sys:String>
+    <sys:String x:Key="BtnValidateConfigs">Validate All</sys:String>
+    <sys:String x:Key="BtnBackupConfigs">Backup (Encrypted)</sys:String>
+    <sys:String x:Key="BtnRestoreConfigs">Restore Backup</sys:String>
+    <sys:String x:Key="BtnProtonGuide">Setup Guide</sys:String>
+    <sys:String x:Key="ProtonGuideTitle">Proton VPN Quick Setup (Free Plan Recommended for New Users · Paid Plans Fully Supported)</sys:String>
+    <sys:String x:Key="ProtonGuideBody">1. New to Proton VPN? Start with the Free Plan at account.protonvpn.com/downloads (no credit card required). Already have Proton Plus, Unlimited, or Secure Core? Sign in with your paid account — both Free and Paid configurations are fully supported without restriction.&#x0a;2. Select WireGuard (recommended for gaming) or OpenVPN, and download any servers your account is authorized to access (e.g. Singapore, Japan, Netherlands, US, or paid regional/Secure Core servers).&#x0a;3. Gaming VPN Optimizer automatically detects, validates, and imports your downloaded .conf / .ovpn files into encrypted storage and makes them available to Smart Connect — never asking for your Proton password.</sys:String>
+    <sys:String x:Key="ProtonEmptyOnboarding">New users can start with the Proton VPN Free Plan (or use an existing Paid account). Click 'Download Configuration from Proton', download WireGuard (.conf) or OpenVPN (.ovpn) servers authorized for your account, and Gaming VPN Optimizer will detect and validate them automatically.</sys:String>
+
 </ResourceDictionary>
