@@ -118,3 +118,10 @@ public enum AppThemeMode
     Dark = 2
 }
 
+public enum AppWindowStartupMode
+{
+    Maximized = 0,
+    StandardWindow = 1,
+    RememberLast = 2
+}
+

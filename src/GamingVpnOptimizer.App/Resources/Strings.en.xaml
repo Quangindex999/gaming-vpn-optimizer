@@ -320,9 +320,21 @@
 
     <!-- v2.1.0: Fluent 2 Theme & Empty States -->
     <sys:String x:Key="SetAppearanceHeading">Appearance &amp; Theme</sys:String>
-    <sys:String x:Key="SetThemeModeLabel">Application Theme (Light / Dark / System)</sys:String>
+    <sys:String x:Key="SetThemeModeLabel">Application Theme</sys:String>
     <sys:String x:Key="SetThemeModeDesc">System mode follows Windows Personalization automatically and updates live when you switch Windows Light or Dark mode.</sys:String>
     <sys:String x:Key="SmartEmptyTitle">No Server Scan Results Yet</sys:String>
     <sys:String x:Key="SmartEmptyDesc">Click Find Best Server to measure live median ping, jitter, and packet loss across your configured VPN servers.</sys:String>
+
+    <!-- v2.1.1: Live Dashboard Chart, Icon-Only Theme Popup & Window Startup -->
+    <sys:String x:Key="DashLiveChartTitle">Live Connection Quality</sys:String>
+    <sys:String x:Key="DashChartEmpty">Measuring live network baseline (1.1.1.1)... Real samples appear here automatically.</sys:String>
+    <sys:String x:Key="ThemeOptLight">Light</sys:String>
+    <sys:String x:Key="ThemeOptDark">Dark</sys:String>
+    <sys:String x:Key="ThemeOptSystem">System</sys:String>
+    <sys:String x:Key="ThemeLightTooltip">Switch to Light Theme</sys:String>
+    <sys:String x:Key="ThemeDarkTooltip">Switch to Dark Theme</sys:String>
+    <sys:String x:Key="ThemeSystemTooltip">Follow Windows System Theme automatically</sys:String>
+    <sys:String x:Key="TrayThemeSubmenu">Theme</sys:String>
+    <sys:String x:Key="SetWindowStartupLabel">Window Startup Mode</sys:String>
 
 </ResourceDictionary>

@@ -320,9 +320,21 @@
 
     <!-- v2.1.0: Giao Diện Fluent 2 Sáng/Tối/Hệ Thống & Trạng Thái Trống -->
     <sys:String x:Key="SetAppearanceHeading">Giao Diện &amp; Chủ Đề</sys:String>
-    <sys:String x:Key="SetThemeModeLabel">Chủ đề ứng dụng (Sáng / Tối / Theo hệ thống)</sys:String>
+    <sys:String x:Key="SetThemeModeLabel">Chủ Đề Ứng Dụng</sys:String>
     <sys:String x:Key="SetThemeModeDesc">Chế độ System tự động đồng bộ theo giao diện Windows và cập nhật trực tiếp khi bạn đổi Sáng/Tối trên Windows.</sys:String>
     <sys:String x:Key="SmartEmptyTitle">Chưa có kết quả quét máy chủ</sys:String>
     <sys:String x:Key="SmartEmptyDesc">Nhấn Tìm Máy Chủ Tốt Nhất để đo thực tế Median Ping, Jitter và Packet Loss của các máy chủ VPN bạn đã thêm.</sys:String>
+
+    <!-- v2.1.1: Biểu Đồ Chất Lượng Kết Nối, Nút Icon Theme & Kích Thước Cửa Sổ -->
+    <sys:String x:Key="DashLiveChartTitle">Chất Lượng Kết Nối Thời Gian Thực</sys:String>
+    <sys:String x:Key="DashChartEmpty">Đang đo mạng nền thực tế (1.1.1.1)... Dữ liệu thực sẽ tự động hiển thị tại đây.</sys:String>
+    <sys:String x:Key="ThemeOptLight">Sáng</sys:String>
+    <sys:String x:Key="ThemeOptDark">Tối</sys:String>
+    <sys:String x:Key="ThemeOptSystem">Hệ thống</sys:String>
+    <sys:String x:Key="ThemeLightTooltip">Chuyển sang giao diện Sáng</sys:String>
+    <sys:String x:Key="ThemeDarkTooltip">Chuyển sang giao diện Tối</sys:String>
+    <sys:String x:Key="ThemeSystemTooltip">Tự động theo giao diện Windows</sys:String>
+    <sys:String x:Key="TrayThemeSubmenu">Giao diện</sys:String>
+    <sys:String x:Key="SetWindowStartupLabel">Chế độ mở cửa sổ</sys:String>
 
 </ResourceDictionary>

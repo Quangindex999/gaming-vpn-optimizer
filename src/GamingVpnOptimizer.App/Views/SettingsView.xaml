@@ -32,14 +32,18 @@
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource SetAppearanceHeading}" Style="{StaticResource SectionHeadingStyle}" />
-                                <UniformGrid Columns="2" Margin="0,0,0,8">
-                                    <StackPanel Margin="0,0,12,0">
+                                <UniformGrid Columns="3" Margin="0,0,0,8">
+                                    <StackPanel Margin="0,0,10,0">
                                         <TextBlock Text="{DynamicResource SetThemeModeLabel}" Style="{StaticResource FieldLabelStyle}" />
                                         <ComboBox ItemsSource="{Binding ThemeModes}" SelectedItem="{Binding ThemeMode}" />
                                     </StackPanel>
-                                    <StackPanel>
+                                    <StackPanel Margin="0,0,10,0">
                                         <TextBlock Text="{DynamicResource SetLanguageLabel}" Style="{StaticResource FieldLabelStyle}" />
                                         <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource SetWindowStartupLabel}" Style="{StaticResource FieldLabelStyle}" />
+                                        <ComboBox ItemsSource="{Binding WindowStartupModes}" SelectedItem="{Binding WindowStartupMode}" />
                                     </StackPanel>
                                 </UniformGrid>
                                 <TextBlock Text="{DynamicResource SetThemeModeDesc}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />

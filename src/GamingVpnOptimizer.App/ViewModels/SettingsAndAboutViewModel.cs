@@ -25,10 +25,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public IReadOnlyList<AppLanguage> Languages { get; } = Enum.GetValues<AppLanguage>();
     public IReadOnlyList<AppThemeMode> ThemeModes { get; } = Enum.GetValues<AppThemeMode>();
+    public IReadOnlyList<AppWindowStartupMode> WindowStartupModes { get; } = Enum.GetValues<AppWindowStartupMode>();
     public IReadOnlyList<ServerSelectionMode> SelectionModes { get; } = Enum.GetValues<ServerSelectionMode>();
 
     [ObservableProperty] private AppLanguage _language = AppLanguage.English;
     [ObservableProperty] private AppThemeMode _themeMode = AppThemeMode.Dark;
+    [ObservableProperty] private AppWindowStartupMode _windowStartupMode = AppWindowStartupMode.Maximized;
     [ObservableProperty] private bool _minimizeToTrayOnClose = true;
     [ObservableProperty] private bool _minimizeToTrayOnMinimize;
     [ObservableProperty] private bool _startMinimizedToTray;
@@ -106,6 +108,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var s = await _settingsStore.LoadAsync();
         Language = s.Language;
         ThemeMode = s.ThemeMode;
+        WindowStartupMode = s.WindowStartupMode;
         MinimizeToTrayOnClose = s.MinimizeToTrayOnClose;
         MinimizeToTrayOnMinimize = s.MinimizeToTrayOnMinimize;
         StartMinimizedToTray = s.StartMinimizedToTray;
@@ -202,6 +205,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var current = await _settingsStore.LoadAsync();
         current.Language = Language;
         current.ThemeMode = ThemeMode;
+        current.WindowStartupMode = WindowStartupMode;
         current.MinimizeToTrayOnClose = MinimizeToTrayOnClose;
         current.MinimizeToTrayOnMinimize = MinimizeToTrayOnMinimize;
         current.StartMinimizedToTray = StartMinimizedToTray;
@@ -352,7 +356,7 @@ public sealed partial class AboutViewModel : ObservableObject
     [ObservableProperty] private string _updateStatusText = string.Empty;
     [ObservableProperty] private bool _isCheckingUpdates;
 
-    public string AppVersion => "2.1.0 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "2.1.1 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(

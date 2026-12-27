@@ -31,7 +31,12 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isElevatedAdmin;
     [ObservableProperty] private bool _isSidebarCollapsed;
     [ObservableProperty] private double _sidebarWidth = 220;
-    [ObservableProperty] private string _themeChipText = "Dark";
+    [ObservableProperty] private AppThemeMode _selectedThemeMode = AppThemeMode.Dark;
+    [ObservableProperty] private bool _isLightThemeSelected;
+    [ObservableProperty] private bool _isDarkThemeSelected = true;
+    [ObservableProperty] private bool _isSystemThemeSelected;
+    [ObservableProperty] private bool _isThemePopupOpen;
+    [ObservableProperty] private string _themeTooltipText = "Theme: Dark";
     [ObservableProperty] private string _languageChipText = "EN";
     [ObservableProperty] private ConnectionState _headerVpnState = ConnectionState.Disconnected;
     [ObservableProperty] private string _headerVpnLabel = "VPN Disconnected";
@@ -92,7 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
             UpdateThemeChipText();
         };
 
-        _themeService.EffectiveThemeChanged += _ => UpdateThemeChipText();
+        _themeService.EffectiveThemeChanged += _ => UpdateThemeIndicators();
 
         CurrentViewModel = Dashboard;
     }
@@ -119,7 +124,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsElevatedAdmin = _optimizer.IsElevatedAdministrator();
         var s = await _settingsStore.LoadAsync();
         _themeService.ApplyTheme(s.ThemeMode);
-        UpdateThemeChipText();
+        UpdateThemeIndicators();
         _localization.ApplyLanguage(s.Language);
         LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
 
@@ -200,31 +205,42 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task CycleThemeAsync()
+    private async Task SelectThemeAsync(string? modeName)
     {
+        if (!Enum.TryParse<AppThemeMode>(modeName, ignoreCase: true, out var mode))
+            return;
+
+        IsThemePopupOpen = false;
         var s = await _settingsStore.LoadAsync();
-        s.ThemeMode = s.ThemeMode switch
-        {
-            AppThemeMode.Dark => AppThemeMode.Light,
-            AppThemeMode.Light => AppThemeMode.System,
-            _ => AppThemeMode.Dark
-        };
+        s.ThemeMode = mode;
         await _settingsStore.SaveAsync(s);
-        _themeService.ApplyTheme(s.ThemeMode);
-        Settings.ThemeMode = s.ThemeMode;
-        UpdateThemeChipText();
+        _themeService.ApplyTheme(mode);
+        Settings.ThemeMode = mode;
+        UpdateThemeIndicators();
     }
 
-    private void UpdateThemeChipText()
+    public void UpdateThemeIndicators()
     {
+        SelectedThemeMode = _themeService.SelectedMode;
+        IsLightThemeSelected = SelectedThemeMode == AppThemeMode.Light;
+        IsDarkThemeSelected = SelectedThemeMode == AppThemeMode.Dark;
+        IsSystemThemeSelected = SelectedThemeMode == AppThemeMode.System;
+
         bool vi = _localization.IsVietnamese;
-        ThemeChipText = _themeService.SelectedMode switch
+        string effectiveLabel = _themeService.IsEffectiveDark
+            ? (vi ? "Tối" : "Dark")
+            : (vi ? "Sáng" : "Light");
+        ThemeTooltipText = SelectedThemeMode switch
         {
-            AppThemeMode.Light => vi ? "Sáng" : "Light",
-            AppThemeMode.Dark => vi ? "Tối" : "Dark",
-            _ => vi ? "Hệ thống" : "System"
+            AppThemeMode.Light => vi ? "Giao diện: Sáng (Nhấn để đổi)" : "Theme: Light (Click to change)",
+            AppThemeMode.Dark => vi ? "Giao diện: Tối (Nhấn để đổi)" : "Theme: Dark (Click to change)",
+            _ => vi
+                ? $"Giao diện: Theo hệ thống (Windows: {effectiveLabel})"
+                : $"Theme: System (Windows: {effectiveLabel})"
         };
     }
+
+    private void UpdateThemeChipText() => UpdateThemeIndicators();
 
     [RelayCommand]
     private async Task ToggleLanguageAsync()

@@ -7,11 +7,18 @@ using WinForms = System.Windows.Forms;
 namespace GamingVpnOptimizer.App.Services;
 
 /// <summary>
-/// Manages the Windows System Tray (Notification Area) icon and native Windows Light context menu.
-/// Intentionally stays in clean native Windows Light styling even when the main application uses Dark Theme.
+/// Manages the Windows System Tray (Notification Area) icon and a strict neutral light-gray
+/// owner-drawn native Windows context menu (#F1F1F1 surface, #E5E5E5 hover, #202020 text, #D0D0D0 separator).
+/// Guarantees zero green/blue hover highlights or borders regardless of main app theme or Windows accent color.
 /// </summary>
 public sealed class TrayIconService : IDisposable
 {
+    public static readonly Drawing.Color MenuBackgroundColor = Drawing.Color.FromArgb(0xF1, 0xF1, 0xF1); // #F1F1F1
+    public static readonly Drawing.Color MenuHoverColor = Drawing.Color.FromArgb(0xE5, 0xE5, 0xE5);      // #E5E5E5
+    public static readonly Drawing.Color MenuTextColor = Drawing.Color.FromArgb(0x20, 0x20, 0x20);       // #202020
+    public static readonly Drawing.Color MenuDisabledTextColor = Drawing.Color.FromArgb(0x8A, 0x8A, 0x8A);
+    public static readonly Drawing.Color MenuSeparatorColor = Drawing.Color.FromArgb(0xD0, 0xD0, 0xD0);  // #D0D0D0
+
     private readonly IVpnEngine _vpnEngine;
     private readonly LocalizationService _localization;
     private WinForms.NotifyIcon? _notifyIcon;
@@ -20,6 +27,10 @@ public sealed class TrayIconService : IDisposable
     private WinForms.ToolStripMenuItem? _smartConnectItem;
     private WinForms.ToolStripMenuItem? _autoLowestPingItem;
     private WinForms.ToolStripMenuItem? _robloxModeItem;
+    private WinForms.ToolStripMenuItem? _themeSubMenu;
+    private WinForms.ToolStripMenuItem? _themeLightItem;
+    private WinForms.ToolStripMenuItem? _themeDarkItem;
+    private WinForms.ToolStripMenuItem? _themeSystemItem;
     private WinForms.ToolStripMenuItem? _settingsItem;
     private WinForms.ToolStripMenuItem? _checkUpdatesItem;
     private WinForms.ToolStripMenuItem? _quitItem;
@@ -32,6 +43,7 @@ public sealed class TrayIconService : IDisposable
     public event Action? SmartConnectRequested;
     public event Action<bool>? AutoLowestPingToggled;
     public event Action<bool>? RobloxModeToggled;
+    public event Action<AppThemeMode>? ThemeModeSelected;
     public event Action? SettingsRequested;
     public event Action? CheckUpdatesRequested;
     public event Action? QuitRequested;
@@ -44,57 +56,46 @@ public sealed class TrayIconService : IDisposable
         _localization.LanguageChanged += _ => ApplyLocalizedLabels();
     }
 
-    public void Initialize(bool autoLowestPingEnabled = true, bool robloxModeEnabled = true)
+    public void Initialize(
+        bool autoLowestPingEnabled = true,
+        bool robloxModeEnabled = true,
+        AppThemeMode currentThemeMode = AppThemeMode.Dark)
     {
         if (_notifyIcon is not null)
             return;
 
         Drawing.Icon? trayIcon = LoadAppIcon();
-        var itemColor = Drawing.Color.FromArgb(28, 28, 28);
-        var itemPadding = new WinForms.Padding(4, 3, 18, 3);
+        var renderer = new NeutralNativeMenuRenderer();
+        var menuFont = new Drawing.Font("Segoe UI", 9.5f);
+        var itemPadding = new WinForms.Padding(4, 3, 20, 3);
 
         var menu = new WinForms.ContextMenuStrip
         {
             ShowImageMargin = false,
             ShowCheckMargin = true,
-            BackColor = Drawing.Color.FromArgb(249, 249, 249),
-            ForeColor = itemColor,
-            Font = new Drawing.Font("Segoe UI", 9.25f),
-            Padding = new WinForms.Padding(2, 4, 2, 4),
-            Renderer = new NativeLightMenuRenderer()
+            BackColor = MenuBackgroundColor,
+            ForeColor = MenuTextColor,
+            Font = menuFont,
+            Padding = new WinForms.Padding(1, 3, 1, 3),
+            DropShadowEnabled = true,
+            Renderer = renderer
         };
 
         // 1. Show / Hide
-        _toggleVisibilityItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayOpen", "Show / Hide"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding
-        };
+        _toggleVisibilityItem = CreateItem(_localization.Get("TrayOpen", "Show / Hide"), itemPadding);
         _toggleVisibilityItem.Click += (_, _) => Dispatch(ToggleVisibilityRequested ?? OpenRequested);
 
         // 2. Connect / Disconnect VPN
-        _connectToggleItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayConnect", "Connect VPN"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding
-        };
+        _connectToggleItem = CreateItem(_localization.Get("TrayConnect", "Connect VPN"), itemPadding);
         _connectToggleItem.Click += (_, _) => Dispatch(ConnectToggleRequested);
 
         // 3. Smart Connect
-        _smartConnectItem = new WinForms.ToolStripMenuItem(_localization.Get("TraySmartConnect", "Smart Connect"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding
-        };
+        _smartConnectItem = CreateItem(_localization.Get("TraySmartConnect", "Smart Connect"), itemPadding);
         _smartConnectItem.Click += (_, _) => Dispatch(SmartConnectRequested);
 
-        // 5. Auto Select Lowest Ping (Checked State)
-        _autoLowestPingItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayAutoLowestPing", "Auto Select Lowest Ping"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding,
-            Checked = autoLowestPingEnabled
-        };
+        // 5. Auto Select Lowest Ping (checked state)
+        _autoLowestPingItem = CreateItem(_localization.Get("TrayAutoLowestPing", "Auto Select Lowest Ping"), itemPadding);
+        _autoLowestPingItem.Checked = autoLowestPingEnabled;
         _autoLowestPingItem.Click += (_, _) =>
         {
             bool next = !_autoLowestPingItem.Checked;
@@ -102,13 +103,9 @@ public sealed class TrayIconService : IDisposable
             Dispatch(() => AutoLowestPingToggled?.Invoke(next));
         };
 
-        // 6. Roblox Mode (Checked State)
-        _robloxModeItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayRobloxMode", "Roblox Mode"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding,
-            Checked = robloxModeEnabled
-        };
+        // 6. Roblox Mode (checked state)
+        _robloxModeItem = CreateItem(_localization.Get("TrayRobloxMode", "Roblox Mode"), itemPadding);
+        _robloxModeItem.Checked = robloxModeEnabled;
         _robloxModeItem.Click += (_, _) =>
         {
             bool next = !_robloxModeItem.Checked;
@@ -116,28 +113,42 @@ public sealed class TrayIconService : IDisposable
             Dispatch(() => RobloxModeToggled?.Invoke(next));
         };
 
-        // 8. Settings...
-        _settingsItem = new WinForms.ToolStripMenuItem(_localization.Get("TraySettings", "Settings..."))
+        // Submenu: Theme (Light / Dark / System — uses same neutral light renderer!)
+        _themeSubMenu = CreateItem(_localization.Get("TrayThemeSubmenu", "Theme"), itemPadding);
+        if (_themeSubMenu.DropDown is WinForms.ToolStripDropDownMenu subDropDown)
         {
-            ForeColor = itemColor,
-            Padding = itemPadding
-        };
+            subDropDown.ShowImageMargin = false;
+            subDropDown.ShowCheckMargin = true;
+            subDropDown.BackColor = MenuBackgroundColor;
+            subDropDown.ForeColor = MenuTextColor;
+            subDropDown.Font = menuFont;
+            subDropDown.Renderer = renderer;
+        }
+
+        _themeLightItem = CreateItem(_localization.Get("ThemeOptLight", "Light"), itemPadding);
+        _themeLightItem.Click += (_, _) => SelectThemeFromTray(AppThemeMode.Light);
+
+        _themeDarkItem = CreateItem(_localization.Get("ThemeOptDark", "Dark"), itemPadding);
+        _themeDarkItem.Click += (_, _) => SelectThemeFromTray(AppThemeMode.Dark);
+
+        _themeSystemItem = CreateItem(_localization.Get("ThemeOptSystem", "System"), itemPadding);
+        _themeSystemItem.Click += (_, _) => SelectThemeFromTray(AppThemeMode.System);
+
+        _themeSubMenu.DropDownItems.Add(_themeLightItem);
+        _themeSubMenu.DropDownItems.Add(_themeDarkItem);
+        _themeSubMenu.DropDownItems.Add(_themeSystemItem);
+        SyncThemeCheckedState(currentThemeMode);
+
+        // 8. Settings...
+        _settingsItem = CreateItem(_localization.Get("TraySettings", "Settings..."), itemPadding);
         _settingsItem.Click += (_, _) => Dispatch(SettingsRequested);
 
         // 9. Check for Updates
-        _checkUpdatesItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayCheckUpdates", "Check for Updates"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding
-        };
+        _checkUpdatesItem = CreateItem(_localization.Get("TrayCheckUpdates", "Check for Updates"), itemPadding);
         _checkUpdatesItem.Click += (_, _) => Dispatch(CheckUpdatesRequested);
 
         // 10. Exit
-        _quitItem = new WinForms.ToolStripMenuItem(_localization.Get("TrayQuit", "Exit"))
-        {
-            ForeColor = itemColor,
-            Padding = itemPadding
-        };
+        _quitItem = CreateItem(_localization.Get("TrayQuit", "Exit"), itemPadding);
         _quitItem.Click += (_, _) => Dispatch(QuitRequested);
 
         menu.Items.Add(_toggleVisibilityItem);
@@ -146,6 +157,7 @@ public sealed class TrayIconService : IDisposable
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(_autoLowestPingItem);
         menu.Items.Add(_robloxModeItem);
+        menu.Items.Add(_themeSubMenu);
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(_settingsItem);
         menu.Items.Add(_checkUpdatesItem);
@@ -170,6 +182,26 @@ public sealed class TrayIconService : IDisposable
             if (e.Button == WinForms.MouseButtons.Left)
                 Dispatch(OpenRequested);
         };
+    }
+
+    private static WinForms.ToolStripMenuItem CreateItem(string text, WinForms.Padding padding) => new(text)
+    {
+        BackColor = MenuBackgroundColor,
+        ForeColor = MenuTextColor,
+        Padding = padding
+    };
+
+    private void SelectThemeFromTray(AppThemeMode mode)
+    {
+        SyncThemeCheckedState(mode);
+        Dispatch(() => ThemeModeSelected?.Invoke(mode));
+    }
+
+    public void SyncThemeCheckedState(AppThemeMode mode)
+    {
+        if (_themeLightItem is not null) _themeLightItem.Checked = mode == AppThemeMode.Light;
+        if (_themeDarkItem is not null) _themeDarkItem.Checked = mode == AppThemeMode.Dark;
+        if (_themeSystemItem is not null) _themeSystemItem.Checked = mode == AppThemeMode.System;
     }
 
     public void SyncCheckedStates(bool autoLowestPingEnabled, bool robloxModeEnabled)
@@ -202,6 +234,10 @@ public sealed class TrayIconService : IDisposable
             if (_smartConnectItem is not null) _smartConnectItem.Text = _localization.Get("TraySmartConnect", "Smart Connect");
             if (_autoLowestPingItem is not null) _autoLowestPingItem.Text = _localization.Get("TrayAutoLowestPing", "Auto Select Lowest Ping");
             if (_robloxModeItem is not null) _robloxModeItem.Text = _localization.Get("TrayRobloxMode", "Roblox Mode");
+            if (_themeSubMenu is not null) _themeSubMenu.Text = _localization.Get("TrayThemeSubmenu", "Theme");
+            if (_themeLightItem is not null) _themeLightItem.Text = _localization.Get("ThemeOptLight", "Light");
+            if (_themeDarkItem is not null) _themeDarkItem.Text = _localization.Get("ThemeOptDark", "Dark");
+            if (_themeSystemItem is not null) _themeSystemItem.Text = _localization.Get("ThemeOptSystem", "System");
             if (_settingsItem is not null) _settingsItem.Text = _localization.Get("TraySettings", "Settings...");
             if (_checkUpdatesItem is not null) _checkUpdatesItem.Text = _localization.Get("TrayCheckUpdates", "Check for Updates");
             if (_quitItem is not null) _quitItem.Text = _localization.Get("TrayQuit", "Exit");
@@ -277,17 +313,45 @@ public sealed class TrayIconService : IDisposable
         }
     }
 
-    private sealed class NativeLightMenuRenderer : WinForms.ToolStripProfessionalRenderer
+    /// <summary>
+    /// Direct ToolStripRenderer (not ProfessionalRenderer) so Windows NEVER injects
+    /// blue/green hover fills or focus borders around menu items.
+    /// Exact colors: Background #F1F1F1, Hover #E5E5E5, Text #202020, Separator/Border #D0D0D0.
+    /// </summary>
+    private sealed class NeutralNativeMenuRenderer : WinForms.ToolStripRenderer
     {
-        public NativeLightMenuRenderer() : base(new NativeLightColorTable())
+        protected override void OnRenderToolStripBackground(WinForms.ToolStripRenderEventArgs e)
         {
-            RoundedEdges = false;
+            using var bg = new Drawing.SolidBrush(MenuBackgroundColor);
+            e.Graphics.FillRectangle(bg, e.AffectedBounds);
+        }
+
+        protected override void OnRenderToolStripBorder(WinForms.ToolStripRenderEventArgs e)
+        {
+            var rect = new Drawing.Rectangle(0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
+            using var pen = new Drawing.Pen(MenuSeparatorColor, 1f);
+            e.Graphics.DrawRectangle(pen, rect);
+        }
+
+        protected override void OnRenderMenuItemBackground(WinForms.ToolStripItemRenderEventArgs e)
+        {
+            var rect = new Drawing.Rectangle(1, 0, e.Item.Width - 2, e.Item.Height);
+            bool hovered = e.Item.Enabled && (e.Item.Selected || e.Item.Pressed);
+            using var brush = new Drawing.SolidBrush(hovered ? MenuHoverColor : MenuBackgroundColor);
+            e.Graphics.FillRectangle(brush, rect);
+            // Strictly NO border around hovered item!
+        }
+
+        protected override void OnRenderItemText(WinForms.ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = e.Item.Enabled ? MenuTextColor : MenuDisabledTextColor;
+            base.OnRenderItemText(e);
         }
 
         protected override void OnRenderSeparator(WinForms.ToolStripSeparatorRenderEventArgs e)
         {
             int y = e.Item.Height / 2;
-            using var pen = new Drawing.Pen(Drawing.Color.FromArgb(224, 224, 224));
+            using var pen = new Drawing.Pen(MenuSeparatorColor, 1f);
             e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
         }
 
@@ -296,7 +360,7 @@ public sealed class TrayIconService : IDisposable
             var g = e.Graphics;
             g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
             var r = e.ImageRectangle;
-            using var pen = new Drawing.Pen(Drawing.Color.FromArgb(30, 30, 30), 1.6f)
+            using var pen = new Drawing.Pen(e.Item.Enabled ? MenuTextColor : MenuDisabledTextColor, 1.5f)
             {
                 StartCap = Drawing.Drawing2D.LineCap.Round,
                 EndCap = Drawing.Drawing2D.LineCap.Round,
@@ -307,27 +371,26 @@ public sealed class TrayIconService : IDisposable
             var p3 = new Drawing.PointF(r.Right - 2.5f, r.Top + 3.5f);
             g.DrawLines(pen, new[] { p1, p2, p3 });
         }
-    }
 
-    private sealed class NativeLightColorTable : WinForms.ProfessionalColorTable
-    {
-        private static readonly Drawing.Color Surface = Drawing.Color.FromArgb(249, 249, 249);
-        private static readonly Drawing.Color Hover = Drawing.Color.FromArgb(234, 234, 234);
-        private static readonly Drawing.Color Pressed = Drawing.Color.FromArgb(222, 222, 222);
-
-        public override Drawing.Color ToolStripDropDownBackground => Surface;
-        public override Drawing.Color MenuBorder => Drawing.Color.FromArgb(210, 210, 210);
-        public override Drawing.Color MenuItemSelected => Hover;
-        public override Drawing.Color MenuItemSelectedGradientBegin => Hover;
-        public override Drawing.Color MenuItemSelectedGradientEnd => Hover;
-        public override Drawing.Color MenuItemPressedGradientBegin => Pressed;
-        public override Drawing.Color MenuItemPressedGradientEnd => Pressed;
-        public override Drawing.Color MenuItemBorder => Hover;
-        public override Drawing.Color CheckBackground => Drawing.Color.Transparent;
-        public override Drawing.Color CheckSelectedBackground => Hover;
-        public override Drawing.Color CheckPressedBackground => Pressed;
-        public override Drawing.Color ImageMarginGradientBegin => Surface;
-        public override Drawing.Color ImageMarginGradientMiddle => Surface;
-        public override Drawing.Color ImageMarginGradientEnd => Surface;
+        protected override void OnRenderArrow(WinForms.ToolStripArrowRenderEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var r = e.ArrowRectangle;
+            float cx = r.Left + r.Width / 2f;
+            float cy = r.Top + r.Height / 2f;
+            using var pen = new Drawing.Pen(e.Item?.Enabled == false ? MenuDisabledTextColor : MenuTextColor, 1.4f)
+            {
+                StartCap = Drawing.Drawing2D.LineCap.Round,
+                EndCap = Drawing.Drawing2D.LineCap.Round,
+                LineJoin = Drawing.Drawing2D.LineJoin.Round
+            };
+            g.DrawLines(pen, new[]
+            {
+                new Drawing.PointF(cx - 2f, cy - 3.5f),
+                new Drawing.PointF(cx + 2f, cy),
+                new Drawing.PointF(cx - 2f, cy + 3.5f)
+            });
+        }
     }
 }

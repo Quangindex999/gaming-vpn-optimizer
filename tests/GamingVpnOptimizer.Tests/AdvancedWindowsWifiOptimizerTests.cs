@@ -1,4 +1,5 @@
 using GamingVpnOptimizer.Core.Models;
+using GamingVpnOptimizer.Core.Services;
 using GamingVpnOptimizer.Data;
 using GamingVpnOptimizer.Network;
 using GamingVpnOptimizer.Optimizer;
@@ -390,6 +391,172 @@ public sealed class AdvancedWindowsWifiOptimizerTests
         {
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
         }
+    }
+
+    [Fact]
+    public void WindowBoundsHelper_DefaultsToMaximized_ClampsStandardWindowAndHighDpiSafely()
+    {
+        // 1. Fresh install (no saved placement) -> Maximized by default, Standard target 1440x900 centered on 1920x1040
+        var fresh = new AppSettings();
+        var freshBounds = WindowBoundsHelper.ComputeStartupBounds(fresh, 0, 0, 1920, 1040);
+        Assert.True(freshBounds.StartMaximized);
+        Assert.Equal(1440, freshBounds.Width);
+        Assert.Equal(900, freshBounds.Height);
+        Assert.Equal(240, freshBounds.Left);
+        Assert.Equal(70, freshBounds.Top);
+        Assert.Equal(1200, freshBounds.SafeMinWidth);
+        Assert.Equal(720, freshBounds.SafeMinHeight);
+
+        // 2. Explicit StandardWindow mode on 1920x1080 @ 150% DPI (1280x680 logical work area) -> clamped cleanly, never overflows
+        var dpiSettings = new AppSettings { WindowStartupMode = AppWindowStartupMode.StandardWindow };
+        var dpiBounds = WindowBoundsHelper.ComputeStartupBounds(dpiSettings, 0, 0, 1280, 680);
+        Assert.False(dpiBounds.StartMaximized);
+        Assert.Equal(1280, dpiBounds.Width);
+        Assert.Equal(680, dpiBounds.Height);
+        Assert.Equal(1200, dpiBounds.SafeMinWidth);
+        Assert.Equal(680, dpiBounds.SafeMinHeight);
+        Assert.Equal(0, dpiBounds.Left);
+        Assert.Equal(0, dpiBounds.Top);
+
+        // 3. RememberLast with valid saved restored bounds -> restores exact size & coordinates
+        var savedValid = new AppSettings
+        {
+            WindowStartupMode = AppWindowStartupMode.RememberLast,
+            HasSavedWindowPlacement = true,
+            LastWindowMaximized = false,
+            LastWindowWidth = 1360,
+            LastWindowHeight = 820,
+            LastWindowLeft = 100,
+            LastWindowTop = 60
+        };
+        var restoredBounds = WindowBoundsHelper.ComputeStartupBounds(savedValid, 0, 0, 1920, 1040);
+        Assert.False(restoredBounds.StartMaximized);
+        Assert.Equal(1360, restoredBounds.Width);
+        Assert.Equal(820, restoredBounds.Height);
+        Assert.Equal(100, restoredBounds.Left);
+        Assert.Equal(60, restoredBounds.Top);
+
+        // 4. Off-screen saved coordinates (e.g. disconnected external monitor at Left=2500) -> safely re-centered on active monitor
+        var offScreen = new AppSettings
+        {
+            WindowStartupMode = AppWindowStartupMode.RememberLast,
+            HasSavedWindowPlacement = true,
+            LastWindowMaximized = false,
+            LastWindowWidth = 1440,
+            LastWindowHeight = 900,
+            LastWindowLeft = 2500,
+            LastWindowTop = 900
+        };
+        var recoveredBounds = WindowBoundsHelper.ComputeStartupBounds(offScreen, 0, 0, 1920, 1040);
+        Assert.Equal(240, recoveredBounds.Left);
+        Assert.Equal(70, recoveredBounds.Top);
+
+        // 5. Explicit Maximized startup mode always starts maximized even if last session was restored
+        var forceMax = new AppSettings
+        {
+            WindowStartupMode = AppWindowStartupMode.Maximized,
+            HasSavedWindowPlacement = true,
+            LastWindowMaximized = false
+        };
+        Assert.True(WindowBoundsHelper.ComputeStartupBounds(forceMax, 0, 0, 1920, 1040).StartMaximized);
+    }
+
+    [Fact]
+    public async Task WindowPlacementSettings_PersistAndReloadAcrossRestarts()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_win_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new JsonSettingsStore(new AppPaths(tempDir));
+            var s = await store.LoadAsync();
+            s.WindowStartupMode = AppWindowStartupMode.StandardWindow;
+            s.HasSavedWindowPlacement = true;
+            s.LastWindowMaximized = false;
+            s.LastWindowWidth = 1400;
+            s.LastWindowHeight = 860;
+            s.LastWindowLeft = 120;
+            s.LastWindowTop = 50;
+            await store.SaveAsync(s);
+
+            var reloaded = await store.LoadAsync();
+            Assert.Equal(AppWindowStartupMode.StandardWindow, reloaded.WindowStartupMode);
+            Assert.True(reloaded.HasSavedWindowPlacement);
+            Assert.False(reloaded.LastWindowMaximized);
+            Assert.Equal(1400, reloaded.LastWindowWidth);
+            Assert.Equal(860, reloaded.LastWindowHeight);
+            Assert.Equal(120, reloaded.LastWindowLeft);
+            Assert.Equal(50, reloaded.LastWindowTop);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public void WindowsThemeDetector_ParsesAppsUseLightTheme_IgnoresAccentOnlyChanges_AndHandlesFailuresGracefully()
+    {
+        // 1. Standard Windows DWORD values: 0 = Dark, 1 = Light
+        var dark = WindowsThemeDetector.ParseAppsUseLightThemeValue(0);
+        Assert.True(dark.Succeeded);
+        Assert.False(dark.UsedFallback);
+        Assert.Equal(WindowsAppsTheme.Dark, dark.Theme);
+
+        var light = WindowsThemeDetector.ParseAppsUseLightThemeValue(1);
+        Assert.True(light.Succeeded);
+        Assert.False(light.UsedFallback);
+        Assert.Equal(WindowsAppsTheme.Light, light.Theme);
+
+        // 2. Graceful fallback on missing value, unexpected DWORD, wrong type, or registry exception
+        var missing = WindowsThemeDetector.ParseAppsUseLightThemeValue(null);
+        Assert.False(missing.Succeeded);
+        Assert.True(missing.UsedFallback);
+        Assert.Equal(WindowsAppsTheme.Dark, missing.Theme);
+
+        var invalidDword = WindowsThemeDetector.ParseAppsUseLightThemeValue(42);
+        Assert.False(invalidDword.Succeeded);
+        Assert.True(invalidDword.UsedFallback);
+
+        var wrongType = WindowsThemeDetector.ParseAppsUseLightThemeValue("Light");
+        Assert.False(wrongType.Succeeded);
+        Assert.True(wrongType.UsedFallback);
+
+        var threw = WindowsThemeDetector.DetectFromReader(() => throw new UnauthorizedAccessException("Access denied"));
+        Assert.False(threw.Succeeded);
+        Assert.True(threw.UsedFallback);
+        Assert.Equal(WindowsAppsTheme.Dark, threw.Theme);
+        Assert.Contains("Access denied", threw.ErrorMessage);
+
+        // 3. Resolution matrix for Light, Dark, and System
+        Assert.False(WindowsThemeDetector.ResolveEffectiveDark(AppThemeMode.Light, dark));
+        Assert.True(WindowsThemeDetector.ResolveEffectiveDark(AppThemeMode.Dark, light));
+        Assert.False(WindowsThemeDetector.ResolveEffectiveDark(AppThemeMode.System, light));
+        Assert.True(WindowsThemeDetector.ResolveEffectiveDark(AppThemeMode.System, dark));
+
+        // 4. WM_SETTINGCHANGE filtering & Accent-Color-only suppression
+        Assert.True(WindowsThemeDetector.IsImmersiveColorSetBroadcast("ImmersiveColorSet"));
+        Assert.False(WindowsThemeDetector.IsImmersiveColorSetBroadcast("Environment"));
+
+        // If Windows Accent Color changed while AppsUseLightTheme remained 0 (Dark), must NOT trigger theme flip
+        Assert.False(WindowsThemeDetector.DidEffectiveAppsThemeChange(currentEffectiveDark: true, dark));
+        // If AppsUseLightTheme actually flipped from Dark (0) -> Light (1), MUST trigger immediate update
+        Assert.True(WindowsThemeDetector.DidEffectiveAppsThemeChange(currentEffectiveDark: true, light));
+    }
+
+    [Fact]
+    public void LiveHostVerification_DetectsCurrentWindowsAppsThemeFromRealRegistry()
+    {
+        var result = WindowsThemeDetector.DetectFromReader(() =>
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                WindowsThemeDetector.PersonalizeRegistrySubKey,
+                writable: false);
+            return key?.GetValue(WindowsThemeDetector.AppsUseLightThemeValueName, defaultValue: null);
+        });
+
+        Assert.True(result.Succeeded);
+        Assert.False(result.UsedFallback);
+        Assert.True(result.Theme is WindowsAppsTheme.Light or WindowsAppsTheme.Dark);
     }
 }
 

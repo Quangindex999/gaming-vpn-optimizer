@@ -152,7 +152,7 @@ public partial class App : Application
         robloxMonitor.StartMonitoring();
 
         var trayService = _serviceProvider.GetRequiredService<TrayIconService>();
-        trayService.Initialize(settings.SmartConnect.AutoSelectLowestPing, settings.RobloxModeEnabled);
+        trayService.Initialize(settings.SmartConnect.AutoSelectLowestPing, settings.RobloxModeEnabled, settings.ThemeMode);
 
         var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
         _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
@@ -197,6 +197,15 @@ public partial class App : Application
             mainVm.Settings.RobloxModeEnabled = enabled;
             mainVm.RobloxMode.RobloxModeEnabled = enabled;
         };
+        trayService.ThemeModeSelected += async mode =>
+        {
+            var cur = await settingsStore.LoadAsync();
+            cur.ThemeMode = mode;
+            await settingsStore.SaveAsync(cur);
+            themeService.ApplyTheme(mode);
+            mainVm.Settings.ThemeMode = mode;
+            mainVm.UpdateThemeIndicators();
+        };
         trayService.SettingsRequested += () =>
         {
             _mainWindow?.RestoreFromTray();
@@ -214,12 +223,15 @@ public partial class App : Application
             Shutdown(0);
         };
 
-        // Keep tray checked states synchronized when edited in Settings or Roblox Mode
+        // Keep tray checked states synchronized when edited in Settings or Toolbar
         mainVm.Settings.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName is nameof(SettingsViewModel.AutoSelectLowestPing) or nameof(SettingsViewModel.RobloxModeEnabled))
                 trayService.SyncCheckedStates(mainVm.Settings.AutoSelectLowestPing, mainVm.Settings.RobloxModeEnabled);
+            if (args.PropertyName == nameof(SettingsViewModel.ThemeMode))
+                trayService.SyncThemeCheckedState(mainVm.Settings.ThemeMode);
         };
+        themeService.EffectiveThemeChanged += _ => trayService.SyncThemeCheckedState(themeService.SelectedMode);
 
         // Wire manual Check-for-Updates callback from Settings & About
         Action<AppUpdateInfo> openUpdateDialog = info =>
@@ -290,6 +302,7 @@ public partial class App : Application
                               e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
 
         await _mainWindow.RefreshTrayFlagsAsync();
+        await _mainWindow.ApplyStartupWindowPlacementAsync();
 
         if (startMinimized)
         {
@@ -339,18 +352,26 @@ public partial class App : Application
         var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
         _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
         _mainWindow.ShowInTaskbar = false;
-        _mainWindow.Width = 1320;
-        _mainWindow.Height = 840;
+        await _mainWindow.ApplyStartupWindowPlacementAsync();
+        _mainWindow.WindowState = WindowState.Normal;
+        _mainWindow.Width = Math.Min(1440, SystemParameters.WorkArea.Width);
+        _mainWindow.Height = Math.Min(900, SystemParameters.WorkArea.Height);
         _mainWindow.Show();
 
         await mainVm.InitializeAsync();
-        await Task.Delay(700);
+        // Run 3 real direct baseline probes so the Live Connection Quality Chart renders real data
+        for (int i = 0; i < 3; i++)
+        {
+            await mainVm.Dashboard.SampleLiveQualityAsync();
+            await Task.Delay(250);
+        }
 
         string[] pages = { "Dashboard", "Servers", "SmartConnect", "NetworkLab", "RobloxMode", "Optimizer", "WifiOptimizer", "Profiles", "History", "Settings", "About" };
 
         foreach (var theme in new[] { AppThemeMode.Dark, AppThemeMode.Light })
         {
             themeSvc.ApplyTheme(theme);
+            mainVm.UpdateThemeIndicators();
             locSvc.ApplyLanguage(AppLanguage.Vietnamese);
             await Task.Delay(250);
 
@@ -361,6 +382,14 @@ public partial class App : Application
                 SaveVisualPng(_mainWindow, Path.Combine(outDir, $"{theme}_{page}.png"));
             }
         }
+
+        // Also capture System icon state on Dashboard in Maximized state to verify zero clipping
+        themeSvc.ApplyTheme(AppThemeMode.System);
+        mainVm.UpdateThemeIndicators();
+        mainVm.NavigateCommand.Execute("Dashboard");
+        _mainWindow.WindowState = WindowState.Maximized;
+        await Task.Delay(400);
+        SaveVisualPng(_mainWindow, Path.Combine(outDir, "System_Dashboard_Maximized.png"));
 
         _mainWindow.ForceExit();
     }
@@ -420,6 +449,9 @@ public partial class App : Application
             {
                 var tray = _serviceProvider.GetService<TrayIconService>();
                 tray?.Dispose();
+
+                var theme = _serviceProvider.GetService<ThemeService>();
+                theme?.Dispose();
 
                 var roblox = _serviceProvider.GetService<IRobloxMonitorService>();
                 roblox?.StopMonitoring();

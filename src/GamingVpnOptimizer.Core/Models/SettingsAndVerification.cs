@@ -13,6 +13,15 @@ public sealed class AppSettings
     public AppThemeMode ThemeMode { get; set; } = AppThemeMode.Dark;
     public string AccentTheme { get; set; } = "Emerald";
 
+    // Window Size & Startup Behavior (Maximized by default on first run, remembers user state)
+    public AppWindowStartupMode WindowStartupMode { get; set; } = AppWindowStartupMode.RememberLast;
+    public bool HasSavedWindowPlacement { get; set; } = false;
+    public bool LastWindowMaximized { get; set; } = true;
+    public double LastWindowWidth { get; set; } = 1440;
+    public double LastWindowHeight { get; set; } = 900;
+    public double? LastWindowLeft { get; set; }
+    public double? LastWindowTop { get; set; }
+
     // Connection & Smart Connect (Auto Lowest Ping ON by default)
     public SmartConnectOptions SmartConnect { get; set; } = new();
     public bool AutoReconnect { get; set; } = true;

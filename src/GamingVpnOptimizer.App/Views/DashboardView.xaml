@@ -153,6 +153,74 @@
                     </UniformGrid>
                 </Grid>
             </Border>
+
+            <!-- LIVE CONNECTION QUALITY CHART (Real Latency, Jitter & Packet Loss + Time Range + Pause/Resume + Before/After VPN) -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource DashLiveChartTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,2" />
+                            <TextBlock Text="{Binding ChartSummaryLine}" Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox Width="76" ItemsSource="{Binding ChartTimeRanges}" SelectedItem="{Binding SelectedChartTimeRange}" Margin="0,0,8,0" ToolTip="Time Window" />
+                            <Button Content="{Binding PauseResumeMonitorText}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleQualityMonitoringCommand}" Margin="0,0,8,0" />
+                            <Button Content="{DynamicResource BtnClear}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearQualityChartCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Clear Color-Coded Legends -->
+                    <WrapPanel Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
+                            <Border Width="12" Height="3" Background="{DynamicResource AccentPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
+                            <TextBlock Text="{Binding ChartLatencyLegend}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
+                            <Border Width="12" Height="3" Background="{DynamicResource InfoTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
+                            <TextBlock Text="{Binding ChartJitterLegend}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Border Width="12" Height="3" Background="{DynamicResource DangerTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
+                            <TextBlock Text="{Binding ChartLossLegend}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Multi-Series Real-Time Chart Canvas -->
+                    <Border Style="{StaticResource ChartFrameStyle}" Margin="0,0,0,8">
+                        <Grid Height="132">
+                            <Viewbox Stretch="Fill" Visibility="{Binding HasChartData, Converter={StaticResource BoolToVisibility}}">
+                                <Canvas Width="720" Height="132" ClipToBounds="True">
+                                    <Line X1="0" Y1="33" X2="720" Y2="33" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Line X1="0" Y1="66" X2="720" Y2="66" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Line X1="0" Y1="99" X2="720" Y2="99" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <!-- Latency Area & Line -->
+                                    <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding ChartLatencySeries, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='720,132'}" />
+                                    <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding ChartLatencySeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,132'}" />
+                                    <!-- Jitter Line -->
+                                    <Polyline Stroke="{DynamicResource InfoTextBrush}" StrokeThickness="1.75" Points="{Binding ChartJitterSeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,132'}" />
+                                    <!-- Packet Loss Line -->
+                                    <Polyline Stroke="{DynamicResource DangerTextBrush}" StrokeThickness="1.75" StrokeDashArray="4,2" Points="{Binding ChartLossSeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,132'}" />
+                                </Canvas>
+                            </Viewbox>
+
+                            <!-- Honest Empty State before 2 real samples arrive -->
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                        Visibility="{Binding HasChartData, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                <TextBlock Text="{DynamicResource DashChartEmpty}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Before VPN vs After VPN Real Comparison Strip -->
+                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0">
+                        <TextBlock Text="{Binding BeforeAfterVpnSummary}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
