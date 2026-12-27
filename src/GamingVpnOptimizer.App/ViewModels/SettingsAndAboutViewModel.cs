@@ -14,6 +14,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly ISettingsStore _settingsStore;
     private readonly LocalizationService _localization;
+    private readonly ThemeService _themeService;
     private readonly IVpnEngine _vpnEngine;
     private readonly IKillSwitchService _killSwitch;
     private readonly IAppUpdateService _updateService;
@@ -23,9 +24,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     public Action? ReleaseSingleInstanceBeforeRelaunch { get; set; }
 
     public IReadOnlyList<AppLanguage> Languages { get; } = Enum.GetValues<AppLanguage>();
+    public IReadOnlyList<AppThemeMode> ThemeModes { get; } = Enum.GetValues<AppThemeMode>();
     public IReadOnlyList<ServerSelectionMode> SelectionModes { get; } = Enum.GetValues<ServerSelectionMode>();
 
     [ObservableProperty] private AppLanguage _language = AppLanguage.English;
+    [ObservableProperty] private AppThemeMode _themeMode = AppThemeMode.Dark;
     [ObservableProperty] private bool _minimizeToTrayOnClose = true;
     [ObservableProperty] private bool _minimizeToTrayOnMinimize;
     [ObservableProperty] private bool _startMinimizedToTray;
@@ -80,6 +83,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(
         ISettingsStore settingsStore,
         LocalizationService localization,
+        ThemeService themeService,
         IVpnEngine vpnEngine,
         IKillSwitchService killSwitch,
         IAppUpdateService updateService,
@@ -88,6 +92,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _settingsStore = settingsStore;
         _localization = localization;
+        _themeService = themeService;
         _vpnEngine = vpnEngine;
         _killSwitch = killSwitch;
         _updateService = updateService;
@@ -100,6 +105,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var s = await _settingsStore.LoadAsync();
         Language = s.Language;
+        ThemeMode = s.ThemeMode;
         MinimizeToTrayOnClose = s.MinimizeToTrayOnClose;
         MinimizeToTrayOnMinimize = s.MinimizeToTrayOnMinimize;
         StartMinimizedToTray = s.StartMinimizedToTray;
@@ -172,6 +178,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    partial void OnThemeModeChanged(AppThemeMode value)
+    {
+        if (_themeService.SelectedMode != value)
+        {
+            _themeService.ApplyTheme(value);
+        }
+    }
+
     partial void OnKillSwitchEnabledChanged(bool value)
     {
         if (value)
@@ -187,6 +201,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var current = await _settingsStore.LoadAsync();
         current.Language = Language;
+        current.ThemeMode = ThemeMode;
         current.MinimizeToTrayOnClose = MinimizeToTrayOnClose;
         current.MinimizeToTrayOnMinimize = MinimizeToTrayOnMinimize;
         current.StartMinimizedToTray = StartMinimizedToTray;
@@ -223,6 +238,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         await _settingsStore.SaveAsync(current);
         WindowsStartupService.ApplyStartupSetting(LaunchOnWindowsStartup, StartMinimizedToTray);
         TrayBehaviorChanged?.Invoke(MinimizeToTrayOnClose, MinimizeToTrayOnMinimize, EnableDesktopNotifications);
+        _themeService.ApplyTheme(ThemeMode);
         _localization.ApplyLanguage(Language);
         await RefreshProtocolReadinessAsync();
         SaveStatusMessage = $"Settings saved successfully at {DateTime.Now:T}.";
@@ -237,6 +253,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         await _settingsStore.ResetToDefaultsAsync();
         await LoadAsync();
+        _themeService.ApplyTheme(ThemeMode);
         _localization.ApplyLanguage(Language);
         SaveStatusMessage = "Settings reset to factory defaults.";
     }
@@ -335,7 +352,7 @@ public sealed partial class AboutViewModel : ObservableObject
     [ObservableProperty] private string _updateStatusText = string.Empty;
     [ObservableProperty] private bool _isCheckingUpdates;
 
-    public string AppVersion => "2.0.1 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "2.1.0 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(

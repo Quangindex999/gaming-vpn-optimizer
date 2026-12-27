@@ -368,5 +368,28 @@ public sealed class AdvancedWindowsWifiOptimizerTests
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
         }
     }
+
+    [Fact]
+    public async Task ThemeModeSetting_PersistsLightDarkAndSystemAcrossRestarts()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_thm_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new JsonSettingsStore(new AppPaths(tempDir));
+            foreach (var mode in new[] { AppThemeMode.Light, AppThemeMode.Dark, AppThemeMode.System })
+            {
+                var s = await store.LoadAsync();
+                s.ThemeMode = mode;
+                await store.SaveAsync(s);
+
+                var reloaded = await store.LoadAsync();
+                Assert.Equal(mode, reloaded.ThemeMode);
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
 }
 

@@ -114,9 +114,23 @@ public sealed class SeriesToPointsConverter : IValueConverter
         if (list.Count < 2)
             return points;
 
-        bool mini = string.Equals(parameter?.ToString(), "Mini", StringComparison.OrdinalIgnoreCase);
-        double width = mini ? 180 : 620;
-        double height = mini ? 34 : 120;
+        double width = 620;
+        double height = 120;
+        string? p = parameter?.ToString();
+        if (string.Equals(p, "Mini", StringComparison.OrdinalIgnoreCase))
+        {
+            width = 180;
+            height = 34;
+        }
+        else if (!string.IsNullOrWhiteSpace(p) && p.Contains(','))
+        {
+            var parts = p.Split(',');
+            if (parts.Length == 2 && double.TryParse(parts[0], out double pw) && double.TryParse(parts[1], out double ph))
+            {
+                width = pw;
+                height = ph;
+            }
+        }
         double max = Math.Max(10.0, list.Max() * 1.15);
         double stepX = width / (list.Count - 1);
 
@@ -145,9 +159,23 @@ public sealed class SeriesToAreaPointsConverter : IValueConverter
         if (list.Count < 2)
             return points;
 
-        bool mini = string.Equals(parameter?.ToString(), "Mini", StringComparison.OrdinalIgnoreCase);
-        double width = mini ? 180 : 620;
-        double height = mini ? 34 : 120;
+        double width = 620;
+        double height = 120;
+        string? p = parameter?.ToString();
+        if (string.Equals(p, "Mini", StringComparison.OrdinalIgnoreCase))
+        {
+            width = 180;
+            height = 34;
+        }
+        else if (!string.IsNullOrWhiteSpace(p) && p.Contains(','))
+        {
+            var parts = p.Split(',');
+            if (parts.Length == 2 && double.TryParse(parts[0], out double pw) && double.TryParse(parts[1], out double ph))
+            {
+                width = pw;
+                height = ph;
+            }
+        }
         double max = Math.Max(10.0, list.Max() * 1.15);
         double stepX = width / (list.Count - 1);
 

@@ -10,6 +10,7 @@ public sealed class AppSettings
     public bool LaunchOnWindowsStartup { get; set; } = false;
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public string UpdateRepositorySlug { get; set; } = "Quangindex999/gaming-vpn-optimizer";
+    public AppThemeMode ThemeMode { get; set; } = AppThemeMode.Dark;
     public string AccentTheme { get; set; } = "Emerald";
 
     // Connection & Smart Connect (Auto Lowest Ping ON by default)

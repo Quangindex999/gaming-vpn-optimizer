@@ -10,6 +10,7 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private readonly ISettingsStore _settingsStore;
     private readonly LocalizationService _localization;
+    private readonly ThemeService _themeService;
     private readonly IWindowsOptimizerService _optimizer;
     private readonly IVpnEngine _vpnEngine;
 
@@ -28,6 +29,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private object? _currentViewModel;
     [ObservableProperty] private string _activeNavKey = "Dashboard";
     [ObservableProperty] private bool _isElevatedAdmin;
+    [ObservableProperty] private bool _isSidebarCollapsed;
+    [ObservableProperty] private double _sidebarWidth = 220;
+    [ObservableProperty] private string _themeChipText = "Dark";
     [ObservableProperty] private string _languageChipText = "EN";
     [ObservableProperty] private ConnectionState _headerVpnState = ConnectionState.Disconnected;
     [ObservableProperty] private string _headerVpnLabel = "VPN Disconnected";
@@ -39,6 +43,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(
         ISettingsStore settingsStore,
         LocalizationService localization,
+        ThemeService themeService,
         IWindowsOptimizerService optimizer,
         IVpnEngine vpnEngine,
         DashboardViewModel dashboard,
@@ -55,6 +60,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _settingsStore = settingsStore;
         _localization = localization;
+        _themeService = themeService;
         _optimizer = optimizer;
         _vpnEngine = vpnEngine;
 
@@ -83,7 +89,10 @@ public sealed partial class MainViewModel : ObservableObject
             LanguageChipText = lang == AppLanguage.Vietnamese ? "VI" : "EN";
             UpdateHeaderVpnLabel(_vpnEngine.CurrentStatus);
             RefreshUpdateButtonText();
+            UpdateThemeChipText();
         };
+
+        _themeService.EffectiveThemeChanged += _ => UpdateThemeChipText();
 
         CurrentViewModel = Dashboard;
     }
@@ -109,6 +118,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         IsElevatedAdmin = _optimizer.IsElevatedAdministrator();
         var s = await _settingsStore.LoadAsync();
+        _themeService.ApplyTheme(s.ThemeMode);
+        UpdateThemeChipText();
         _localization.ApplyLanguage(s.Language);
         LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
 
@@ -179,6 +190,40 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (_pendingUpdateInfo is not null)
             OpenUpdateDialogAction?.Invoke(_pendingUpdateInfo);
+    }
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarCollapsed = !IsSidebarCollapsed;
+        SidebarWidth = IsSidebarCollapsed ? 56 : 220;
+    }
+
+    [RelayCommand]
+    private async Task CycleThemeAsync()
+    {
+        var s = await _settingsStore.LoadAsync();
+        s.ThemeMode = s.ThemeMode switch
+        {
+            AppThemeMode.Dark => AppThemeMode.Light,
+            AppThemeMode.Light => AppThemeMode.System,
+            _ => AppThemeMode.Dark
+        };
+        await _settingsStore.SaveAsync(s);
+        _themeService.ApplyTheme(s.ThemeMode);
+        Settings.ThemeMode = s.ThemeMode;
+        UpdateThemeChipText();
+    }
+
+    private void UpdateThemeChipText()
+    {
+        bool vi = _localization.IsVietnamese;
+        ThemeChipText = _themeService.SelectedMode switch
+        {
+            AppThemeMode.Light => vi ? "Sáng" : "Light",
+            AppThemeMode.Dark => vi ? "Tối" : "Dark",
+            _ => vi ? "Hệ thống" : "System"
+        };
     }
 
     [RelayCommand]

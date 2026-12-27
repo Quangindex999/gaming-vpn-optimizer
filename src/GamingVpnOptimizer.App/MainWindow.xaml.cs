@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _vm;
     private readonly ISettingsStore _settingsStore;
     private readonly TrayIconService _trayService;
+    private readonly ThemeService _themeService;
     private bool _allowRealClose;
 
     // Cached tray flags kept in sync so Closing/StateChanged never need sync-over-async I/O
@@ -20,13 +21,15 @@ public partial class MainWindow : Window
     private bool _minimizeToTrayOnMinimize;
     private bool _notificationsEnabled = true;
 
-    public MainWindow(MainViewModel vm, ISettingsStore settingsStore, TrayIconService trayService)
+    public MainWindow(MainViewModel vm, ISettingsStore settingsStore, TrayIconService trayService, ThemeService themeService)
     {
         InitializeComponent();
         _vm = vm;
         _settingsStore = settingsStore;
         _trayService = trayService;
+        _themeService = themeService;
         DataContext = _vm;
+        _themeService.ApplyWindowTitleBarTheme(this);
 
         StateChanged += (_, _) =>
         {
@@ -43,12 +46,14 @@ public partial class MainWindow : Window
         _vm.Servers.RequestImportServerDialog = () =>
         {
             var dlg = new ImportServerDialog { Owner = this };
+            _themeService.ApplyWindowTitleBarTheme(dlg);
             return dlg.ShowDialog() == true ? dlg.Result : null;
         };
 
         _vm.Servers.RequestAddProviderDialog = () =>
         {
             var dlg = new AddProviderDialog { Owner = this };
+            _themeService.ApplyWindowTitleBarTheme(dlg);
             return dlg.ShowDialog() == true ? dlg.Result : null;
         };
 
@@ -74,16 +79,11 @@ public partial class MainWindow : Window
 
     private void PlayPageTransition()
     {
-        var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        var slide = new DoubleAnimation(10.0, 0.0, TimeSpan.FromMilliseconds(180))
+        var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(120))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         };
         PageContentHost.BeginAnimation(OpacityProperty, fade);
-        PageSlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, slide);
     }
 
     public async Task RefreshTrayFlagsAsync()

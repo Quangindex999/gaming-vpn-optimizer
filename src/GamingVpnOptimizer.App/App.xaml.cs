@@ -41,6 +41,14 @@ public partial class App : Application
             return;
         }
 
+        // Visual QA screenshot capture mode (--qa-capture <outputDir>)
+        if (e.Args.Length >= 2 && e.Args[0].Equals("--qa-capture", StringComparison.OrdinalIgnoreCase))
+        {
+            await RunQaVisualCaptureAsync(e.Args[1]);
+            Shutdown(0);
+            return;
+        }
+
         // Single-instance check: if already running (e.g. minimized in tray), wake existing window and exit cleanly
         _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out bool isFirstInstance);
         if (!isFirstInstance)
@@ -95,6 +103,8 @@ public partial class App : Application
 
         var settingsStore = _serviceProvider.GetRequiredService<ISettingsStore>();
         var settings = await settingsStore.LoadAsync();
+        var themeService = _serviceProvider.GetRequiredService<ThemeService>();
+        themeService.ApplyTheme(settings.ThemeMode);
         var localization = _serviceProvider.GetRequiredService<LocalizationService>();
         localization.ApplyLanguage(settings.Language);
 
@@ -109,6 +119,7 @@ public partial class App : Application
             if (!shouldPromptElevation && !settings.HasSeenAdminRecommendationDialog)
             {
                 var adminDlg = new AdminRecommendationDialog();
+                themeService.ApplyWindowTitleBarTheme(adminDlg);
                 adminDlg.ShowDialog();
 
                 settings.HasSeenAdminRecommendationDialog = true;
@@ -141,13 +152,13 @@ public partial class App : Application
         robloxMonitor.StartMonitoring();
 
         var trayService = _serviceProvider.GetRequiredService<TrayIconService>();
-        trayService.Initialize();
+        trayService.Initialize(settings.SmartConnect.AutoSelectLowestPing, settings.RobloxModeEnabled);
 
         var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
         _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
         MainWindow = _mainWindow;
 
-        // Wire System Tray actions
+        // Wire all 10 System Tray actions & real checked states
         trayService.OpenRequested += () => _mainWindow?.RestoreFromTray();
         trayService.ToggleVisibilityRequested += () =>
         {
@@ -157,20 +168,57 @@ public partial class App : Application
             else
                 _mainWindow.RestoreFromTray();
         };
-        trayService.SettingsRequested += () =>
-        {
-            _mainWindow?.RestoreFromTray();
-            mainVm.NavigateCommand.Execute("Settings");
-        };
         trayService.ConnectToggleRequested += () =>
         {
             if (mainVm.Dashboard.ToggleConnectCommand.CanExecute(null))
                 mainVm.Dashboard.ToggleConnectCommand.Execute(null);
         };
+        trayService.SmartConnectRequested += () =>
+        {
+            _mainWindow?.RestoreFromTray();
+            mainVm.NavigateCommand.Execute("SmartConnect");
+            if (mainVm.SmartConnect.FindBestServerCommand.CanExecute(null))
+                mainVm.SmartConnect.FindBestServerCommand.Execute(null);
+        };
+        trayService.AutoLowestPingToggled += async enabled =>
+        {
+            var cur = await settingsStore.LoadAsync();
+            cur.SmartConnect.AutoSelectLowestPing = enabled;
+            cur.SmartConnect.SelectionMode = enabled ? ServerSelectionMode.AutoLowestPing : ServerSelectionMode.Manual;
+            await settingsStore.SaveAsync(cur);
+            mainVm.Settings.AutoSelectLowestPing = enabled;
+            mainVm.SmartConnect.AutoSelectLowestPing = enabled;
+        };
+        trayService.RobloxModeToggled += async enabled =>
+        {
+            var cur = await settingsStore.LoadAsync();
+            cur.RobloxModeEnabled = enabled;
+            await settingsStore.SaveAsync(cur);
+            mainVm.Settings.RobloxModeEnabled = enabled;
+            mainVm.RobloxMode.RobloxModeEnabled = enabled;
+        };
+        trayService.SettingsRequested += () =>
+        {
+            _mainWindow?.RestoreFromTray();
+            mainVm.NavigateCommand.Execute("Settings");
+        };
+        trayService.CheckUpdatesRequested += () =>
+        {
+            _mainWindow?.RestoreFromTray();
+            if (mainVm.About.CheckForUpdatesCommand.CanExecute(null))
+                mainVm.About.CheckForUpdatesCommand.Execute(null);
+        };
         trayService.QuitRequested += () =>
         {
             _mainWindow?.ForceExit();
             Shutdown(0);
+        };
+
+        // Keep tray checked states synchronized when edited in Settings or Roblox Mode
+        mainVm.Settings.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(SettingsViewModel.AutoSelectLowestPing) or nameof(SettingsViewModel.RobloxModeEnabled))
+                trayService.SyncCheckedStates(mainVm.Settings.AutoSelectLowestPing, mainVm.Settings.RobloxModeEnabled);
         };
 
         // Wire manual Check-for-Updates callback from Settings & About
@@ -187,6 +235,7 @@ public partial class App : Application
             {
                 Owner = _mainWindow
             };
+            themeService.ApplyWindowTitleBarTheme(dlg);
             dlg.ShowDialog();
         };
 
@@ -269,6 +318,64 @@ public partial class App : Application
         }
 
         Log.Information("Gaming VPN Optimizer started cleanly (StartMinimized={StartMinimized}).", startMinimized);
+    }
+
+    private async Task RunQaVisualCaptureAsync(string outDir)
+    {
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        Directory.CreateDirectory(outDir);
+
+        var paths = new AppPaths();
+        var redactor = new SensitiveDataRedactor();
+        var services = new ServiceCollection();
+        ConfigureServices(services, paths, redactor);
+        _serviceProvider = services.BuildServiceProvider();
+
+        var serverRepo = _serviceProvider.GetRequiredService<IServerRepository>();
+        await serverRepo.InitializeAsync();
+
+        var themeSvc = _serviceProvider.GetRequiredService<ThemeService>();
+        var locSvc = _serviceProvider.GetRequiredService<LocalizationService>();
+        var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
+        _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+        _mainWindow.ShowInTaskbar = false;
+        _mainWindow.Width = 1320;
+        _mainWindow.Height = 840;
+        _mainWindow.Show();
+
+        await mainVm.InitializeAsync();
+        await Task.Delay(700);
+
+        string[] pages = { "Dashboard", "Servers", "SmartConnect", "NetworkLab", "RobloxMode", "Optimizer", "WifiOptimizer", "Profiles", "History", "Settings", "About" };
+
+        foreach (var theme in new[] { AppThemeMode.Dark, AppThemeMode.Light })
+        {
+            themeSvc.ApplyTheme(theme);
+            locSvc.ApplyLanguage(AppLanguage.Vietnamese);
+            await Task.Delay(250);
+
+            foreach (string page in pages)
+            {
+                mainVm.NavigateCommand.Execute(page);
+                await Task.Delay(350);
+                SaveVisualPng(_mainWindow, Path.Combine(outDir, $"{theme}_{page}.png"));
+            }
+        }
+
+        _mainWindow.ForceExit();
+    }
+
+    private static void SaveVisualPng(FrameworkElement visual, string filePath)
+    {
+        visual.UpdateLayout();
+        int w = Math.Max(1, (int)Math.Ceiling(visual.ActualWidth));
+        int h = Math.Max(1, (int)Math.Ceiling(visual.ActualHeight));
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        rtb.Render(visual);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+        using var fs = File.Create(filePath);
+        encoder.Save(fs);
     }
 
     private void ReleaseSingleInstanceForRelaunch()
@@ -370,6 +477,7 @@ public partial class App : Application
         services.AddSingleton<IElevationService, WindowsElevationService>();
 
         // UI Services & ViewModels
+        services.AddSingleton<ThemeService>();
         services.AddSingleton<LocalizationService>();
         services.AddSingleton<TrayIconService>();
         services.AddSingleton<IAppUpdateService, GitHubAppUpdateService>();

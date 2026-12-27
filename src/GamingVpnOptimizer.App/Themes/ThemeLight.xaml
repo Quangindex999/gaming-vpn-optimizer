@@ -1,0 +1,98 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Fluent 2 Light Theme — Windows 11 Settings Neutral Canvas + Crisp White Surfaces -->
+    <Color x:Key="BgDeepColor">#F3F4F6</Color>
+    <Color x:Key="BgSidebarColor">#ECEEF2</Color>
+    <Color x:Key="BgHeaderColor">#F6F7F9</Color>
+    <Color x:Key="BgSurfaceColor">#FFFFFF</Color>
+    <Color x:Key="BgSurfaceSecondaryColor">#F8F9FB</Color>
+    <Color x:Key="BgElevatedColor">#FFFFFF</Color>
+    <Color x:Key="BgInputColor">#FFFFFF</Color>
+    <Color x:Key="BgHoverColor">#E8EBF0</Color>
+    <Color x:Key="BgPressedColor">#DFE3EA</Color>
+
+    <Color x:Key="BorderSubtleColor">#E0E3E9</Color>
+    <Color x:Key="BorderStrongColor">#C4CAD4</Color>
+
+    <Color x:Key="AccentPrimaryColor">#0D8A55</Color>
+    <Color x:Key="AccentPrimaryHoverColor">#0A7447</Color>
+    <Color x:Key="AccentPrimaryPressedColor">#085E39</Color>
+    <Color x:Key="AccentOnPrimaryColor">#FFFFFF</Color>
+    <Color x:Key="AccentSoftBgColor">#E6F5EE</Color>
+    <Color x:Key="AccentSoftBorderColor">#A6DCC3</Color>
+    <Color x:Key="AccentTextColor">#0B7A4B</Color>
+
+    <Color x:Key="TextPrimaryColor">#111827</Color>
+    <Color x:Key="TextSecondaryColor">#4B5563</Color>
+    <Color x:Key="TextMutedColor">#6B7280</Color>
+
+    <!-- Core Surface & Text Brushes -->
+    <SolidColorBrush x:Key="BgDeepBrush" Color="{StaticResource BgDeepColor}" />
+    <SolidColorBrush x:Key="BgSidebarBrush" Color="{StaticResource BgSidebarColor}" />
+    <SolidColorBrush x:Key="BgHeaderBrush" Color="{StaticResource BgHeaderColor}" />
+    <SolidColorBrush x:Key="BgSurfaceBrush" Color="{StaticResource BgSurfaceColor}" />
+    <SolidColorBrush x:Key="BgCardBrush" Color="{StaticResource BgSurfaceColor}" />
+    <SolidColorBrush x:Key="BgSurfaceSecondaryBrush" Color="{StaticResource BgSurfaceSecondaryColor}" />
+    <SolidColorBrush x:Key="BgCardElevatedBrush" Color="{StaticResource BgElevatedColor}" />
+    <SolidColorBrush x:Key="BgInputBrush" Color="{StaticResource BgInputColor}" />
+    <SolidColorBrush x:Key="BgHoverBrush" Color="{StaticResource BgHoverColor}" />
+    <SolidColorBrush x:Key="BgPressedBrush" Color="{StaticResource BgPressedColor}" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+
+    <!-- Accent Brushes -->
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimaryColor}" />
+    <SolidColorBrush x:Key="AccentPrimaryHoverBrush" Color="{StaticResource AccentPrimaryHoverColor}" />
+    <SolidColorBrush x:Key="AccentPrimaryPressedBrush" Color="{StaticResource AccentPrimaryPressedColor}" />
+    <SolidColorBrush x:Key="AccentOnPrimaryBrush" Color="{StaticResource AccentOnPrimaryColor}" />
+    <SolidColorBrush x:Key="AccentSoftBgBrush" Color="{StaticResource AccentSoftBgColor}" />
+    <SolidColorBrush x:Key="AccentSoftBorderBrush" Color="{StaticResource AccentSoftBorderColor}" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+    <SolidColorBrush x:Key="AccentCyanBrush" Color="{StaticResource AccentTextColor}" />
+    <SolidColorBrush x:Key="AccentBlueBrush" Color="#2563EB" />
+
+    <!-- Semantic Status Surfaces & Text -->
+    <SolidColorBrush x:Key="InfoSoftBgBrush" Color="#EBF3FE" />
+    <SolidColorBrush x:Key="InfoSoftBorderBrush" Color="#BDD7FB" />
+    <SolidColorBrush x:Key="InfoTextBrush" Color="#1D4ED8" />
+
+    <SolidColorBrush x:Key="WarningSoftBgBrush" Color="#FEF6E6" />
+    <SolidColorBrush x:Key="WarningSoftBorderBrush" Color="#F2D08B" />
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#B45309" />
+
+    <SolidColorBrush x:Key="DangerSoftBgBrush" Color="#FDECEC" />
+    <SolidColorBrush x:Key="DangerSoftHoverBrush" Color="#FAD5D5" />
+    <SolidColorBrush x:Key="DangerSoftBorderBrush" Color="#F2B4B9" />
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#B91C1C" />
+
+    <!-- Health Dots -->
+    <SolidColorBrush x:Key="HealthExcellentBrush" Color="#0D8A55" />
+    <SolidColorBrush x:Key="HealthGoodBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="HealthAverageBrush" Color="#D97706" />
+    <SolidColorBrush x:Key="HealthPoorBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="HealthUnknownBrush" Color="#6B7280" />
+
+    <!-- Controls & DataGrid Specific Tokens -->
+    <SolidColorBrush x:Key="ControlBgBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ControlHoverBgBrush" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="ControlPressedBgBrush" Color="#E5E7EB" />
+    <SolidColorBrush x:Key="TrackBgBrush" Color="#D1D5DB" />
+    <SolidColorBrush x:Key="ThumbKnobBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ScrollbarThumbBrush" Color="#C2C8D2" />
+    <SolidColorBrush x:Key="ScrollbarThumbHoverBrush" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="TabContainerBgBrush" Color="#E9ECEF" />
+    <SolidColorBrush x:Key="TabSelectedBgBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TableHeaderBgBrush" Color="#F8F9FB" />
+    <SolidColorBrush x:Key="TableRowAltBgBrush" Color="#FAFBFD" />
+    <SolidColorBrush x:Key="TableGridLineBrush" Color="#ECEEF2" />
+    <SolidColorBrush x:Key="ChartBgBrush" Color="#F8F9FB" />
+    <SolidColorBrush x:Key="ChartGridBrush" Color="#E5E7EB" />
+    <SolidColorBrush x:Key="ChartFillBrush" Color="#240D8A55" />
+    <SolidColorBrush x:Key="ChartBlueFillBrush" Color="#242563EB" />
+    <SolidColorBrush x:Key="PopupBgBrush" Color="#FFFFFF" />
+</ResourceDictionary>
+

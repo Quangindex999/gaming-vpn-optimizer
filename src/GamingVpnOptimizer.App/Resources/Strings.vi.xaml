@@ -224,10 +224,14 @@
     <sys:String x:Key="AboutMatrixTitle">Bảng Trạng Thái Xác Minh Tính Năng Thực Tế</sys:String>
 
     <!-- Khay Hệ Thống & Trạng Thái Động -->
-    <sys:String x:Key="TrayOpen">Hiện/Ẩn</sys:String>
+    <sys:String x:Key="TrayOpen">Hiện / Ẩn</sys:String>
     <sys:String x:Key="TrayConnect">Kết nối VPN</sys:String>
     <sys:String x:Key="TrayDisconnect">Ngắt kết nối VPN</sys:String>
+    <sys:String x:Key="TraySmartConnect">Kết nối thông minh</sys:String>
+    <sys:String x:Key="TrayAutoLowestPing">Tự động chọn ping thấp nhất</sys:String>
+    <sys:String x:Key="TrayRobloxMode">Chế độ Roblox</sys:String>
     <sys:String x:Key="TraySettings">Cài đặt...</sys:String>
+    <sys:String x:Key="TrayCheckUpdates">Kiểm tra cập nhật</sys:String>
     <sys:String x:Key="TrayQuit">Thoát</sys:String>
     <sys:String x:Key="TrayBalloon">Ứng dụng đang chạy ngầm ở khay hệ thống. Ấn chuột phải vào icon và chọn Thoát để tắt hoàn toàn.</sys:String>
     <sys:String x:Key="EngineDetectedBadge">ĐÃ PHÁT HIỆN</sys:String>
@@ -313,5 +317,12 @@
     <sys:String x:Key="SetAlwaysRequestAdmin">Luôn yêu cầu quyền Administrator khi khởi động (UAC)</sys:String>
     <sys:String x:Key="SetAlwaysRequestAdminDesc">Kích hoạt hộp thoại UAC chính thức của Windows mỗi khi mở ứng dụng ở quyền thường. Không bao giờ vượt UAC hay lưu mật khẩu.</sys:String>
     <sys:String x:Key="BtnResetAdminPref">Đặt Lại Hộp Thoại Hỏi Quyền Admin</sys:String>
+
+    <!-- v2.1.0: Giao Diện Fluent 2 Sáng/Tối/Hệ Thống & Trạng Thái Trống -->
+    <sys:String x:Key="SetAppearanceHeading">Giao Diện &amp; Chủ Đề</sys:String>
+    <sys:String x:Key="SetThemeModeLabel">Chủ đề ứng dụng (Sáng / Tối / Theo hệ thống)</sys:String>
+    <sys:String x:Key="SetThemeModeDesc">Chế độ System tự động đồng bộ theo giao diện Windows và cập nhật trực tiếp khi bạn đổi Sáng/Tối trên Windows.</sys:String>
+    <sys:String x:Key="SmartEmptyTitle">Chưa có kết quả quét máy chủ</sys:String>
+    <sys:String x:Key="SmartEmptyDesc">Nhấn Tìm Máy Chủ Tốt Nhất để đo thực tế Median Ping, Jitter và Packet Loss của các máy chủ VPN bạn đã thêm.</sys:String>
 
 </ResourceDictionary>

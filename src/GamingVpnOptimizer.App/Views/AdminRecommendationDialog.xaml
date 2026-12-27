@@ -5,55 +5,37 @@
         Width="540" SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="{StaticResource BgDeepBrush}"
-        Foreground="{StaticResource TextPrimaryBrush}">
-    <Border Padding="24" Background="{StaticResource BgDeepBrush}">
+        Background="{DynamicResource BgDeepBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <Border Padding="24" Background="{DynamicResource BgDeepBrush}">
         <StackPanel>
-            <!-- Header -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                <Border Width="42" Height="42" CornerRadius="10" Background="#261E11" BorderBrush="#4D3918" BorderThickness="1" Margin="0,0,14,0">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource WarningSoftBgBrush}" BorderBrush="{DynamicResource WarningSoftBorderBrush}" BorderThickness="1" Margin="0,0,12,0">
                     <Path Data="M12 2L4 5V11C4 16.55 7.4 21.74 12 23C16.6 21.74 20 16.55 20 11V5L12 2Z"
-                          Width="20" Height="20" Stretch="Uniform"
-                          Stroke="#F59E0B" StrokeThickness="1.8" Fill="#33F59E0B"
+                          Width="18" Height="18" Stretch="Uniform"
+                          Stroke="{DynamicResource WarningTextBrush}" StrokeThickness="1.7" Fill="Transparent"
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="TitleText" Text="{DynamicResource AdminDlgTitle}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
-                    <TextBlock Text="Gaming VPN Optimizer · Windows UAC" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                    <TextBlock x:Name="TitleText" Text="{DynamicResource AdminDlgTitle}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="17.5" FontWeight="SemiBold" />
+                    <TextBlock Text="Gaming VPN Optimizer · Windows UAC" Style="{StaticResource CaptionTextStyle}" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>
 
-            <!-- Exact Required Description -->
-            <TextBlock x:Name="DescriptionText"
-                       Text="{DynamicResource AdminDlgDesc}"
-                       TextWrapping="Wrap"
-                       FontSize="13.5"
-                       Foreground="{StaticResource TextPrimaryBrush}"
-                       Margin="0,0,0,14" />
+            <TextBlock x:Name="DescriptionText" Text="{DynamicResource AdminDlgDesc}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,12" />
 
-            <!-- Permission Breakdown Card -->
-            <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource AdminDlgAdminFeaturesTitle}" FontSize="12" FontWeight="SemiBold" Foreground="#34D399" Margin="0,0,0,6" />
-                    <TextBlock Text="{DynamicResource AdminDlgAdminFeaturesBody}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
-                    <TextBlock Text="{DynamicResource AdminDlgStandardFeaturesTitle}" FontSize="12" FontWeight="SemiBold" Foreground="#60A5FA" Margin="0,0,0,4" />
-                    <TextBlock Text="{DynamicResource AdminDlgStandardFeaturesBody}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource AdminDlgAdminFeaturesTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="{DynamicResource AdminDlgAdminFeaturesBody}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <TextBlock Text="{DynamicResource AdminDlgStandardFeaturesTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoTextBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="{DynamicResource AdminDlgStandardFeaturesBody}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
-            <!-- Remember My Preference -->
-            <CheckBox x:Name="RememberPreferenceCheck"
-                      Content="{DynamicResource AdminDlgRemember}"
-                      Foreground="{StaticResource TextPrimaryBrush}"
-                      FontSize="12.5"
-                      Margin="0,0,0,6" />
-            <TextBlock Text="{DynamicResource AdminDlgUacNote}"
-                       FontSize="11.5"
-                       Foreground="{StaticResource TextMutedBrush}"
-                       TextWrapping="Wrap"
-                       Margin="24,0,0,18" />
+            <CheckBox x:Name="RememberPreferenceCheck" Content="{DynamicResource AdminDlgRemember}" FontSize="12.5" Margin="0,0,0,4" />
+            <TextBlock Text="{DynamicResource AdminDlgUacNote}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="26,0,0,16" />
 
-            <!-- Action Buttons -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -61,17 +43,9 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="1"
-                        Content="{DynamicResource AdminDlgContinueStandard}"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Click="OnContinueStandardClick"
-                        Margin="0,0,10,0" />
-                <Button Grid.Column="2"
-                        Content="{DynamicResource AdminDlgRunAsAdmin}"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Click="OnRunAsAdminClick" />
+                <Button Grid.Column="1" Content="{DynamicResource AdminDlgContinueStandard}" Style="{StaticResource SecondaryButtonStyle}" Click="OnContinueStandardClick" Margin="0,0,8,0" />
+                <Button Grid.Column="2" Content="{DynamicResource AdminDlgRunAsAdmin}" Style="{StaticResource PrimaryButtonStyle}" Click="OnRunAsAdminClick" />
             </Grid>
         </StackPanel>
     </Border>
 </Window>
-

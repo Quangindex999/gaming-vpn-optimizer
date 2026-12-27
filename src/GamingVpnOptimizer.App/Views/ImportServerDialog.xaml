@@ -5,7 +5,8 @@
         Width="600" Height="640"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip"
-        Background="{StaticResource BgDeepBrush}">
+        Background="{DynamicResource BgDeepBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -14,18 +15,18 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
-            <TextBlock Text="Import WireGuard (.conf) or OpenVPN (.ovpn)" FontSize="18" FontWeight="Bold" />
-            <TextBlock Text="Secrets (PrivateKey, keys, passwords) are immediately encrypted into Windows Credential Manager / DPAPI." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            <TextBlock Text="Import WireGuard (.conf) or OpenVPN (.ovpn)" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="Secrets (PrivateKey, keys, passwords) are immediately encrypted into Windows Credential Manager / DPAPI." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <Button Content="Browse .conf / .ovpn File..." Style="{StaticResource PrimaryButtonStyle}" Click="OnBrowseFileClick" Margin="0,0,10,0" />
-                    <TextBlock x:Name="FileInfoText" Text="Or paste configuration text below." VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                    <TextBlock x:Name="FileInfoText" Text="Or paste configuration text below." VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                 </StackPanel>
 
-                <TextBlock Text="Protocol" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                <TextBlock Text="Protocol" Style="{StaticResource FieldLabelStyle}" />
                 <ComboBox x:Name="ProtocolCombo" Margin="0,0,0,10" SelectionChanged="OnConfigChanged">
                     <ComboBoxItem Content="WireGuard (.conf)" Tag="WireGuard" IsSelected="True" />
                     <ComboBoxItem Content="OpenVPN UDP (.ovpn)" Tag="OpenVpnUdp" />
@@ -39,11 +40,11 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Server Name" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="Server Name" Style="{StaticResource FieldLabelStyle}" />
                         <TextBox x:Name="ServerNameBox" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="Country (Asia Priority + Global)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="Country (Asia Priority + Global)" Style="{StaticResource FieldLabelStyle}" />
                         <ComboBox x:Name="CountryCombo" IsEditable="False" />
                     </StackPanel>
                 </Grid>
@@ -55,19 +56,19 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="City" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="City" Style="{StaticResource FieldLabelStyle}" />
                         <TextBox x:Name="CityBox" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="Detected Endpoint (Auto-Parsed)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <TextBox x:Name="EndpointPreviewBox" IsReadOnly="True" Foreground="{StaticResource AccentCyanBrush}" />
+                        <TextBlock Text="Detected Endpoint (Auto-Parsed)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="EndpointPreviewBox" IsReadOnly="True" Foreground="{DynamicResource AccentTextBrush}" />
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Configuration Content (.conf / .ovpn)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
-                <TextBox x:Name="ConfigContentBox" AcceptsReturn="True" Height="165" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" TextChanged="OnConfigChanged" Margin="0,0,0,10" />
+                <TextBlock Text="Configuration Content (.conf / .ovpn)" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="ConfigContentBox" AcceptsReturn="True" Height="165" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12" TextChanged="OnConfigChanged" Margin="0,0,0,10" />
 
-                <Expander Header="Optional OpenVPN Authentication (Username / Password)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10">
+                <Expander Header="Optional OpenVPN Authentication (Username / Password)" Margin="0,0,0,10">
                     <Grid Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -75,24 +76,23 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Username" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBlock Text="Username" Style="{StaticResource FieldLabelStyle}" />
                             <TextBox x:Name="AuthUserBox" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Password" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBlock Text="Password" Style="{StaticResource FieldLabelStyle}" />
                             <PasswordBox x:Name="AuthPassBox" />
                         </StackPanel>
                     </Grid>
                 </Expander>
 
-                <TextBlock x:Name="ValidationMessageText" Foreground="{StaticResource HealthAverageBrush}" TextWrapping="Wrap" />
+                <TextBlock x:Name="ValidationMessageText" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" />
             </StackPanel>
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Click="OnCancelClick" Margin="0,0,10,0" />
+            <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Click="OnCancelClick" Margin="0,0,8,0" />
             <Button Content="Validate &amp; Import Server" Style="{StaticResource PrimaryButtonStyle}" Click="OnImportClick" />
         </StackPanel>
     </Grid>
 </Window>
-

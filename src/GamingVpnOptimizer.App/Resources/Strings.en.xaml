@@ -224,10 +224,14 @@
     <sys:String x:Key="AboutMatrixTitle">Live Feature Verification &amp; System Readiness Matrix</sys:String>
 
     <!-- Tray & Dynamic Messages -->
-    <sys:String x:Key="TrayOpen">Show/Hide</sys:String>
+    <sys:String x:Key="TrayOpen">Show / Hide</sys:String>
     <sys:String x:Key="TrayConnect">Connect VPN</sys:String>
     <sys:String x:Key="TrayDisconnect">Disconnect VPN</sys:String>
+    <sys:String x:Key="TraySmartConnect">Smart Connect</sys:String>
+    <sys:String x:Key="TrayAutoLowestPing">Auto Select Lowest Ping</sys:String>
+    <sys:String x:Key="TrayRobloxMode">Roblox Mode</sys:String>
     <sys:String x:Key="TraySettings">Settings...</sys:String>
+    <sys:String x:Key="TrayCheckUpdates">Check for Updates</sys:String>
     <sys:String x:Key="TrayQuit">Exit</sys:String>
     <sys:String x:Key="TrayBalloon">Still running in the system tray. Right-click the tray icon and choose Quit to exit.</sys:String>
     <sys:String x:Key="EngineDetectedBadge">DETECTED</sys:String>
@@ -313,5 +317,12 @@
     <sys:String x:Key="SetAlwaysRequestAdmin">Always Request Administrator on Startup (UAC)</sys:String>
     <sys:String x:Key="SetAlwaysRequestAdminDesc">Triggers the official Windows UAC prompt on startup when launched as standard user. Never bypasses UAC or stores passwords.</sys:String>
     <sys:String x:Key="BtnResetAdminPref">Reset Admin Prompt Preference</sys:String>
+
+    <!-- v2.1.0: Fluent 2 Theme & Empty States -->
+    <sys:String x:Key="SetAppearanceHeading">Appearance &amp; Theme</sys:String>
+    <sys:String x:Key="SetThemeModeLabel">Application Theme (Light / Dark / System)</sys:String>
+    <sys:String x:Key="SetThemeModeDesc">System mode follows Windows Personalization automatically and updates live when you switch Windows Light or Dark mode.</sys:String>
+    <sys:String x:Key="SmartEmptyTitle">No Server Scan Results Yet</sys:String>
+    <sys:String x:Key="SmartEmptyDesc">Click Find Best Server to measure live median ping, jitter, and packet loss across your configured VPN servers.</sys:String>
 
 </ResourceDictionary>
