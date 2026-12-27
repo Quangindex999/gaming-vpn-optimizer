@@ -786,9 +786,11 @@ public sealed partial class WindowsOptimizerService
 
         try
         {
-            var (code, output, _) = await RunCommandAsync("powershell",
-                "-NoProfile -Command \"$svc=(Get-Service wuauserv -ErrorAction SilentlyContinue).Status; $hf=Get-HotFix -ErrorAction SilentlyContinue | Sort-Object InstalledOn -Descending | Select-Object -First 1; [PSCustomObject]@{Service=[string]$svc; HotFixId=[string]$hf.HotFixID; InstalledOn=if($hf.InstalledOn){$hf.InstalledOn.ToString('yyyy-MM-dd')}else{'Unknown'}} | ConvertTo-Json -Compress\"",
-                ct);
+            const string ps =
+                "$svc=(Get-Service wuauserv -ErrorAction SilentlyContinue).Status; " +
+                "$hf=Get-HotFix -ErrorAction SilentlyContinue | Sort-Object InstalledOn -Descending | Select-Object -First 1; " +
+                "[PSCustomObject]@{Service=[string]$svc; HotFixId=[string]$hf.HotFixID; InstalledOn=if($hf.InstalledOn){$hf.InstalledOn.ToString('yyyy-MM-dd')}else{'Unknown'}} | ConvertTo-Json -Compress";
+            var (code, output, _) = await RunPowerShellEncodedAsync(ps, ct);
             if (code == 0 && !string.IsNullOrWhiteSpace(output))
             {
                 using var doc = JsonDocument.Parse(output.Trim());
@@ -818,7 +820,7 @@ public sealed partial class WindowsOptimizerService
                 "$devs = Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.DeviceClass -in @('DISPLAY','NET','MEDIA') -and $_.DeviceName -and $_.DriverVersion } | " +
                 "Select-Object DeviceClass, DeviceName, Manufacturer, DriverVersion, @{N='DriverDate';E={if($_.DriverDate){$_.DriverDate.ToString('yyyy-MM-dd')}else{'Unknown'}}}; " +
                 "$devs | ConvertTo-Json -Compress";
-            var (code, output, _) = await RunCommandAsync("powershell", $"-NoProfile -Command \"{ps}\"", ct);
+            var (code, output, _) = await RunPowerShellEncodedAsync(ps, ct);
             if (code == 0 && !string.IsNullOrWhiteSpace(output))
             {
                 using var doc = JsonDocument.Parse(output.Trim());
@@ -954,6 +956,12 @@ public sealed partial class WindowsOptimizerService
             }
         }
         return (activeGuid, activeName, hasHighPerf, hasPowerSaver);
+    }
+
+    private static Task<(int ExitCode, string StdOut, string StdErr)> RunPowerShellEncodedAsync(string script, CancellationToken ct)
+    {
+        string encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script));
+        return RunCommandAsync("powershell", $"-NoProfile -NonInteractive -EncodedCommand {encoded}", ct);
     }
 
     // Native Win32 P/Invoke for zero-overhead CPU, RAM, and Battery status

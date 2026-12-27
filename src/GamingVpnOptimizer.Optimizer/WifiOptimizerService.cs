@@ -57,11 +57,20 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
                 : ifaceErr.Trim();
         }
 
-        // Enrich with IP, Gateway, DNS, and driver info from NetworkInterface
-        var wifiNi = NetworkInterface.GetAllNetworkInterfaces()
-            .FirstOrDefault(n =>
-                n.Name.Equals(diag.InterfaceName, StringComparison.OrdinalIgnoreCase) ||
-                n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211);
+        // Enrich with IP, Gateway, DNS, and driver info from the exact active Wi-Fi NetworkInterface
+        // (Avoid matching disconnected/link-local "Microsoft Wi-Fi Direct Virtual Adapter" 169.254.x.x)
+        var allNics = NetworkInterface.GetAllNetworkInterfaces();
+        var wifiNi =
+            allNics.FirstOrDefault(n =>
+                n.Name.Equals(diag.InterfaceName, StringComparison.OrdinalIgnoreCase) &&
+                n.OperationalStatus == OperationalStatus.Up)
+            ?? allNics.FirstOrDefault(n =>
+                n.Name.Equals(diag.InterfaceName, StringComparison.OrdinalIgnoreCase))
+            ?? allNics.FirstOrDefault(n =>
+                n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 &&
+                n.OperationalStatus == OperationalStatus.Up &&
+                !n.Description.Contains("Direct", StringComparison.OrdinalIgnoreCase) &&
+                !n.Description.Contains("Virtual", StringComparison.OrdinalIgnoreCase));
 
         if (wifiNi is not null)
         {
@@ -73,9 +82,17 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
 
             var ipProps = wifiNi.GetIPProperties();
             var ipv4 = ipProps.UnicastAddresses
-                .Where(u => u.Address.AddressFamily == AddressFamily.InterNetwork)
+                .Where(u => u.Address.AddressFamily == AddressFamily.InterNetwork &&
+                            !u.Address.ToString().StartsWith("169.254.", StringComparison.Ordinal))
                 .Select(u => u.Address.ToString())
                 .ToList();
+            if (ipv4.Count == 0)
+            {
+                ipv4 = ipProps.UnicastAddresses
+                    .Where(u => u.Address.AddressFamily == AddressFamily.InterNetwork)
+                    .Select(u => u.Address.ToString())
+                    .ToList();
+            }
             if (ipv4.Count > 0)
                 diag.IpAddress = string.Join(", ", ipv4);
 
@@ -87,7 +104,12 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
                 diag.GatewayAddress = string.Join(", ", gws);
 
             var dns = ipProps.DnsAddresses
+                .Where(d => d.AddressFamily == AddressFamily.InterNetwork)
                 .Select(d => d.ToString())
+                .Concat(ipProps.DnsAddresses
+                    .Where(d => d.AddressFamily == AddressFamily.InterNetworkV6 &&
+                                !d.ToString().StartsWith("fec0:0:0:ffff::", StringComparison.OrdinalIgnoreCase))
+                    .Select(d => d.ToString()))
                 .Distinct()
                 .Take(4)
                 .ToList();
@@ -461,13 +483,12 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
             return Array.Empty<WifiAdvancedSettingItem>();
 
         string safeIface = interfaceName.Replace("'", "''");
-        const string psTemplate =
-            "Get-NetAdapterAdvancedProperty -Name '{0}' -ErrorAction SilentlyContinue | " +
-            "Select-Object DisplayName, DisplayValue, RegistryKeyword, " +
-            "@{{N='RegistryValue';E={{($_.RegistryValue -join ',')}}}}, " +
-            "@{{N='ValidDisplayValues';E={{@($_.ValidDisplayValues)}}}} | ConvertTo-Json -Depth 4 -Compress";
+        string psScript =
+            $"Get-NetAdapterAdvancedProperty -Name '{safeIface}' -ErrorAction SilentlyContinue | " +
+            "Select-Object DisplayName, DisplayValue, RegistryKeyword, RegistryValue, ValidDisplayValues | " +
+            "ConvertTo-Json -Depth 4 -Compress";
 
-        var (code, output, _) = await RunCommandAsync("powershell", $"-NoProfile -Command \"{string.Format(psTemplate, safeIface)}\"", ct);
+        var (code, output, _) = await RunPowerShellEncodedAsync(psScript, ct);
         if (code != 0 || string.IsNullOrWhiteSpace(output))
             return Array.Empty<WifiAdvancedSettingItem>();
 
@@ -483,10 +504,10 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
 
             foreach (var el in elements)
             {
-                string displayName = el.TryGetProperty("DisplayName", out var dn) ? dn.GetString() ?? "" : "";
-                string displayVal = el.TryGetProperty("DisplayValue", out var dv) ? dv.GetString() ?? "" : "";
-                string keyword = el.TryGetProperty("RegistryKeyword", out var rk) ? rk.GetString() ?? "" : "";
-                string regVal = el.TryGetProperty("RegistryValue", out var rv) ? rv.GetString() ?? "" : "";
+                string displayName = GetJsonStringOrJoined(el, "DisplayName");
+                string displayVal = GetJsonStringOrJoined(el, "DisplayValue");
+                string keyword = GetJsonStringOrJoined(el, "RegistryKeyword");
+                string regVal = GetJsonStringOrJoined(el, "RegistryValue");
 
                 var validVals = new List<string>();
                 if (el.TryGetProperty("ValidDisplayValues", out var vdv))
@@ -495,7 +516,7 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
                     {
                         foreach (var v in vdv.EnumerateArray())
                         {
-                            string? s = v.GetString();
+                            string? s = v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString();
                             if (!string.IsNullOrWhiteSpace(s)) validVals.Add(s);
                         }
                     }
@@ -538,6 +559,18 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
         catch { }
 
         return items.OrderBy(i => i.Category).ThenBy(i => i.DisplayName).ToList();
+    }
+
+    private static string GetJsonStringOrJoined(JsonElement el, string propName)
+    {
+        if (!el.TryGetProperty(propName, out var prop)) return string.Empty;
+        return prop.ValueKind switch
+        {
+            JsonValueKind.String => prop.GetString() ?? string.Empty,
+            JsonValueKind.Array => string.Join(",", prop.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.String ? x.GetString() : x.ToString())),
+            JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,
+            _ => prop.ToString()
+        };
     }
 
     private static (string Category, string Description, string Caution)? ClassifyWifiProperty(string displayName, string keyword)
@@ -668,8 +701,8 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
         string safeKw = setting.RegistryKeyword.Replace("'", "''");
         string safeVal = newDisplayValue.Replace("'", "''");
 
-        var (code, _, err) = await RunCommandAsync("powershell",
-            $"-NoProfile -Command \"Set-NetAdapterAdvancedProperty -Name '{safeIface}' -RegistryKeyword '{safeKw}' -DisplayValue '{safeVal}' -ErrorAction Stop\"",
+        var (code, _, err) = await RunPowerShellEncodedAsync(
+            $"Set-NetAdapterAdvancedProperty -Name '{safeIface}' -RegistryKeyword '{safeKw}' -DisplayValue '{safeVal}' -ErrorAction Stop",
             ct);
 
         if (code != 0)
@@ -742,8 +775,8 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
         string safeKw = registryKeyword.Replace("'", "''");
         string safeVal = origVal.Replace("'", "''");
 
-        var (code, _, err) = await RunCommandAsync("powershell",
-            $"-NoProfile -Command \"Set-NetAdapterAdvancedProperty -Name '{safeIface}' -RegistryKeyword '{safeKw}' -DisplayValue '{safeVal}' -ErrorAction Stop\"",
+        var (code, _, err) = await RunPowerShellEncodedAsync(
+            $"Set-NetAdapterAdvancedProperty -Name '{safeIface}' -RegistryKeyword '{safeKw}' -DisplayValue '{safeVal}' -ErrorAction Stop",
             ct);
 
         if (code != 0)
@@ -1259,6 +1292,12 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
 
     private static string BuildWifiBackupKey(string interfaceName, string registryKeyword) =>
         $"wifi_prop_{interfaceName}_{registryKeyword}";
+
+    private static Task<(int ExitCode, string StdOut, string StdErr)> RunPowerShellEncodedAsync(string script, CancellationToken ct)
+    {
+        string encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script));
+        return RunCommandAsync("powershell", $"-NoProfile -NonInteractive -EncodedCommand {encoded}", ct);
+    }
 
     private static async Task<(int ExitCode, string StdOut, string StdErr)> RunCommandAsync(string exe, string args, CancellationToken ct)
     {

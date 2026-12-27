@@ -113,8 +113,14 @@ public sealed partial class WifiOptimizerViewModel : ObservableObject
             BandRecommendation = _wifi.ComputeBandRecommendation(Diagnostics, ChannelReport);
 
             StatusBanner = Diagnostics.IsWifiAdapterFound
-                ? $"Detected {Diagnostics.AdapterName} ({Diagnostics.Manufacturer}, Driver {Diagnostics.DriverVersion}) — {Diagnostics.FrequencyBand} Ch {Diagnostics.Channel}, Signal {Diagnostics.SignalStrengthPercent}%."
+                ? $"Detected {Diagnostics.AdapterName} ({Diagnostics.Manufacturer}, Driver {Diagnostics.DriverVersion}) — {Diagnostics.FrequencyBand} Ch {Diagnostics.Channel}, Signal {Diagnostics.SignalStrengthPercent}% · {AdapterSettings.Count} configurable driver setting(s) detected."
                 : "No active Wi-Fi adapter detected on this PC (Ethernet or WLAN service unavailable).";
+
+            // Capture an initial real-time gateway/internet latency sample so Tab 1 displays live metrics immediately
+            if (Diagnostics.IsConnected && MonitorLog.Count == 0)
+            {
+                _ = CaptureMonitorSampleAsync();
+            }
         }
         finally
         {

@@ -29,7 +29,7 @@
         <TabControl Grid.Row="2">
             <!-- TAB 1: WI-FI DIAGNOSTICS & REAL-TIME SIGNAL MONITORING -->
             <TabItem Header="{DynamicResource WifiTabDiagMonitor}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16">
                         <!-- Adapter & Connection 14-Field Grid -->
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
@@ -127,19 +127,23 @@
                                     <Border Background="#0A0C10" BorderBrush="#1F2430" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6">
                                         <StackPanel>
                                             <TextBlock Text="Signal Strength History (%)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
-                                            <Canvas Height="95" Width="440" ClipToBounds="True">
-                                                <Polygon Fill="#2210B981" Points="{Binding SignalHistory, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='440,95'}" />
-                                                <Polyline Stroke="#10B981" StrokeThickness="2" Points="{Binding SignalHistory, Converter={StaticResource SeriesToPoints}, ConverterParameter='440,95'}" />
-                                            </Canvas>
+                                            <Viewbox Stretch="Fill" Height="95">
+                                                <Canvas Height="95" Width="440" ClipToBounds="True">
+                                                    <Polygon Fill="#2210B981" Points="{Binding SignalHistory, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='440,95'}" />
+                                                    <Polyline Stroke="#10B981" StrokeThickness="2" Points="{Binding SignalHistory, Converter={StaticResource SeriesToPoints}, ConverterParameter='440,95'}" />
+                                                </Canvas>
+                                            </Viewbox>
                                         </StackPanel>
                                     </Border>
                                     <Border Background="#0A0C10" BorderBrush="#1F2430" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6">
                                         <StackPanel>
                                             <TextBlock Text="Gateway Latency History (ms)" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
-                                            <Canvas Height="95" Width="440" ClipToBounds="True">
-                                                <Polygon Fill="#2260A5FA" Points="{Binding GatewayLatencyHistory, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='440,95'}" />
-                                                <Polyline Stroke="#60A5FA" StrokeThickness="2" Points="{Binding GatewayLatencyHistory, Converter={StaticResource SeriesToPoints}, ConverterParameter='440,95'}" />
-                                            </Canvas>
+                                            <Viewbox Stretch="Fill" Height="95">
+                                                <Canvas Height="95" Width="440" ClipToBounds="True">
+                                                    <Polygon Fill="#2260A5FA" Points="{Binding GatewayLatencyHistory, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='440,95'}" />
+                                                    <Polyline Stroke="#60A5FA" StrokeThickness="2" Points="{Binding GatewayLatencyHistory, Converter={StaticResource SeriesToPoints}, ConverterParameter='440,95'}" />
+                                                </Canvas>
+                                            </Viewbox>
                                         </StackPanel>
                                     </Border>
                                 </UniformGrid>
@@ -151,7 +155,7 @@
 
             <!-- TAB 2: BAND OPTIMIZATION, WI-FI PROFILES & DYNAMIC ADAPTER SETTINGS -->
             <TabItem Header="{DynamicResource WifiTabAdapterSettings}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16">
                         <!-- Wi-Fi Gaming Profiles & Band Preference -->
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
@@ -227,7 +231,7 @@
 
             <!-- TAB 3: WI-FI CHANNEL ANALYZER -->
             <TabItem Header="{DynamicResource WifiTabChannels}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                             <StackPanel>
@@ -264,7 +268,7 @@
 
             <!-- TAB 4: GAMING NETWORK DIAGNOSTICS & BEFORE/AFTER VPN -->
             <TabItem Header="{DynamicResource WifiTabGamingDiag}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
                             <StackPanel>
@@ -287,13 +291,13 @@
                                 <DataGrid ItemsSource="{Binding DiagnosticLayerStats}" Height="185" Margin="0,0,0,12">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Measurement Layer" Binding="{Binding Label}" Width="155" />
-                                        <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="140" />
-                                        <DataGridTextColumn Header="Median (ms)" Binding="{Binding MedianMs}" Width="88" />
-                                        <DataGridTextColumn Header="Avg (ms)" Binding="{Binding AverageMs}" Width="78" />
-                                        <DataGridTextColumn Header="Min (ms)" Binding="{Binding MinMs}" Width="72" />
-                                        <DataGridTextColumn Header="Max (ms)" Binding="{Binding MaxMs}" Width="75" />
+                                        <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="135" />
+                                        <DataGridTextColumn Header="Median (ms)" Binding="{Binding MedianMs}" Width="98" />
+                                        <DataGridTextColumn Header="Avg (ms)" Binding="{Binding AverageMs}" Width="84" />
+                                        <DataGridTextColumn Header="Min (ms)" Binding="{Binding MinMs}" Width="82" />
+                                        <DataGridTextColumn Header="Max (ms)" Binding="{Binding MaxMs}" Width="84" />
                                         <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs}" Width="68" />
-                                        <DataGridTextColumn Header="Loss %" Binding="{Binding PacketLossPercent}" Width="65" />
+                                        <DataGridTextColumn Header="Loss %" Binding="{Binding PacketLossPercent}" Width="68" />
                                         <DataGridTextColumn Header="Scope" Binding="{Binding LayerDescription}" Width="*" />
                                     </DataGrid.Columns>
                                 </DataGrid>

@@ -190,14 +190,52 @@ public partial class App : Application
             dlg.ShowDialog();
         };
 
-        mainVm.Settings.UpdateAvailablePrompt = openUpdateDialog;
-        mainVm.About.UpdateAvailablePrompt = openUpdateDialog;
+        mainVm.Settings.UpdateAvailablePrompt = info =>
+        {
+            mainVm.SetPendingUpdate(info);
+            openUpdateDialog(info);
+        };
+        mainVm.About.UpdateAvailablePrompt = info =>
+        {
+            mainVm.SetPendingUpdate(info);
+            openUpdateDialog(info);
+        };
+        mainVm.OpenUpdateDialogAction = openUpdateDialog;
         mainVm.Settings.ReleaseSingleInstanceBeforeRelaunch = ReleaseSingleInstanceForRelaunch;
 
         // If MinimizeToTrayOnClose is disabled and window closes normally, exit app
         _mainWindow.Closed += (_, _) => Shutdown(0);
 
-        StartWakeListener();
+        DateTimeOffset lastAutoUpdateCheck = DateTimeOffset.MinValue;
+        bool updateDialogShownForVersion = false;
+        Func<bool, Task> runSilentUpdateCheckAsync = async showPopup =>
+        {
+            try
+            {
+                var currentSettings = await settingsStore.LoadAsync();
+                if (!currentSettings.AutoCheckUpdatesOnStartup) return;
+                if ((DateTimeOffset.UtcNow - lastAutoUpdateCheck) < TimeSpan.FromMinutes(10)) return;
+                lastAutoUpdateCheck = DateTimeOffset.UtcNow;
+
+                var updateSvc = _serviceProvider.GetRequiredService<IAppUpdateService>();
+                var info = await updateSvc.CheckForUpdatesAsync();
+                if (info.IsUpdateAvailable)
+                {
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        mainVm.SetPendingUpdate(info);
+                        if (showPopup && !updateDialogShownForVersion)
+                        {
+                            updateDialogShownForVersion = true;
+                            openUpdateDialog(info);
+                        }
+                    });
+                }
+            }
+            catch { }
+        };
+
+        StartWakeListener(() => _ = Task.Run(() => runSilentUpdateCheckAsync(true)));
 
         bool startMinimized = settings.StartMinimizedToTray ||
                               e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
@@ -214,22 +252,19 @@ public partial class App : Application
             _mainWindow.Show();
         }
 
-        // Background auto-update check shortly after startup (never blocks UI)
+        // Background auto-update check shortly after startup + periodic every 30 minutes
         if (settings.AutoCheckUpdatesOnStartup)
         {
             _ = Task.Run(async () =>
             {
-                try
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                await runSilentUpdateCheckAsync(true);
+
+                using var periodic = new PeriodicTimer(TimeSpan.FromMinutes(30));
+                while (await periodic.WaitForNextTickAsync())
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(3));
-                    var updateSvc = _serviceProvider.GetRequiredService<IAppUpdateService>();
-                    var info = await updateSvc.CheckForUpdatesAsync();
-                    if (info.IsUpdateAvailable)
-                    {
-                        Dispatcher.BeginInvoke(() => openUpdateDialog(info));
-                    }
+                    await runSilentUpdateCheckAsync(false);
                 }
-                catch { }
             });
         }
 
@@ -243,7 +278,7 @@ public partial class App : Application
         _singleInstanceMutex = null;
     }
 
-    private void StartWakeListener()
+    private void StartWakeListener(Action? onWake = null)
     {
         try
         {
@@ -258,6 +293,7 @@ public partial class App : Application
                     if (_wakeEvent.WaitOne(500))
                     {
                         Dispatcher.BeginInvoke(() => _mainWindow?.RestoreFromTray());
+                        onWake?.Invoke();
                     }
                 }
             }, ct);

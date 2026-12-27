@@ -31,6 +31,10 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _languageChipText = "EN";
     [ObservableProperty] private ConnectionState _headerVpnState = ConnectionState.Disconnected;
     [ObservableProperty] private string _headerVpnLabel = "VPN Disconnected";
+    [ObservableProperty] private bool _isUpdateAvailable;
+    [ObservableProperty] private string _updateAvailableButtonText = string.Empty;
+    private AppUpdateInfo? _pendingUpdateInfo;
+    public Action<AppUpdateInfo>? OpenUpdateDialogAction { get; set; }
 
     public MainViewModel(
         ISettingsStore settingsStore,
@@ -78,6 +82,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             LanguageChipText = lang == AppLanguage.Vietnamese ? "VI" : "EN";
             UpdateHeaderVpnLabel(_vpnEngine.CurrentStatus);
+            RefreshUpdateButtonText();
         };
 
         CurrentViewModel = Dashboard;
@@ -151,6 +156,29 @@ public sealed partial class MainViewModel : ObservableObject
         if (key == "History") _ = History.LoadAsync();
         if (key == "About") _ = About.RefreshMatrixAsync();
         if (key == "Dashboard") _ = Dashboard.RefreshEngineReadinessAsync();
+    }
+
+    public void SetPendingUpdate(AppUpdateInfo info)
+    {
+        if (!info.IsUpdateAvailable) return;
+        _pendingUpdateInfo = info;
+        IsUpdateAvailable = true;
+        RefreshUpdateButtonText();
+    }
+
+    private void RefreshUpdateButtonText()
+    {
+        if (_pendingUpdateInfo is null || !IsUpdateAvailable) return;
+        UpdateAvailableButtonText = _localization.IsVietnamese
+            ? $"Cập Nhật Ngay (v{_pendingUpdateInfo.LatestVersion})"
+            : $"Update Now (v{_pendingUpdateInfo.LatestVersion})";
+    }
+
+    [RelayCommand]
+    private void OpenPendingUpdate()
+    {
+        if (_pendingUpdateInfo is not null)
+            OpenUpdateDialogAction?.Invoke(_pendingUpdateInfo);
     }
 
     [RelayCommand]

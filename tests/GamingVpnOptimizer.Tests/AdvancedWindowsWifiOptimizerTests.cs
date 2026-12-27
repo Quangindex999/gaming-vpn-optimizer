@@ -322,8 +322,17 @@ public sealed class AdvancedWindowsWifiOptimizerTests
             Assert.NotNull(wifiDiag.AdapterName);
             if (wifiDiag.IsWifiAdapterFound)
             {
+                // Must resolve real adapter IP/Gateway, NOT a disconnected 169.254.x.x Wi-Fi Direct virtual NIC
+                if (wifiDiag.IsConnected)
+                {
+                    Assert.DoesNotContain("169.254.", wifiDiag.IpAddress);
+                    Assert.NotEqual("—", wifiDiag.GatewayAddress);
+                }
+
                 var props = await wifi.GetSupportedAdapterSettingsAsync(wifiDiag.InterfaceName);
-                Assert.NotNull(props);
+                Assert.NotEmpty(props);
+                Assert.All(props, p => Assert.NotEmpty(p.ValidDisplayValues));
+
                 var channels = await wifi.ScanAndAnalyzeChannelsAsync(wifiDiag);
                 Assert.NotNull(channels.Recommendation);
             }
