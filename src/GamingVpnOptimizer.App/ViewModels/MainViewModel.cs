@@ -21,6 +21,7 @@ public sealed partial class MainViewModel : ObservableObject
     public RobloxModeViewModel RobloxMode { get; }
     public WindowsOptimizerViewModel Optimizer { get; }
     public WifiOptimizerViewModel WifiOptimizer { get; }
+    public PerformanceDashboardViewModel Performance { get; }
     public ProfilesViewModel Profiles { get; }
     public HistoryViewModel History { get; }
     public SettingsViewModel Settings { get; }
@@ -42,6 +43,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _headerVpnLabel = "VPN Disconnected";
     [ObservableProperty] private bool _isUpdateAvailable;
     [ObservableProperty] private string _updateAvailableButtonText = string.Empty;
+    private readonly HashSet<string> _loadedPages = new(StringComparer.OrdinalIgnoreCase);
     private AppUpdateInfo? _pendingUpdateInfo;
     public Action<AppUpdateInfo>? OpenUpdateDialogAction { get; set; }
 
@@ -58,6 +60,7 @@ public sealed partial class MainViewModel : ObservableObject
         RobloxModeViewModel robloxMode,
         WindowsOptimizerViewModel optimizerVm,
         WifiOptimizerViewModel wifiOptimizerVm,
+        PerformanceDashboardViewModel performanceVm,
         ProfilesViewModel profiles,
         HistoryViewModel history,
         SettingsViewModel settings,
@@ -76,6 +79,7 @@ public sealed partial class MainViewModel : ObservableObject
         RobloxMode = robloxMode;
         Optimizer = optimizerVm;
         WifiOptimizer = wifiOptimizerVm;
+        Performance = performanceVm;
         Profiles = profiles;
         History = history;
         Settings = settings;
@@ -128,18 +132,32 @@ public sealed partial class MainViewModel : ObservableObject
         _localization.ApplyLanguage(s.Language);
         LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
 
+        // Module 6A: Lazy Page Loading — initialize only Dashboard + Settings at startup to minimize RAM & CPU on weak PCs.
+        // Secondary tabs load on demand the first time the user navigates to them.
         await Task.WhenAll(
             SafeRunAsync(() => Dashboard.InitializeAsync()),
-            SafeRunAsync(() => Servers.LoadAsync()),
-            SafeRunAsync(() => SmartConnect.LoadAsync()),
-            SafeRunAsync(() => NetworkLab.LoadAsync()),
-            SafeRunAsync(() => RobloxMode.LoadAsync()),
-            SafeRunAsync(() => Optimizer.LoadAsync()),
-            SafeRunAsync(() => WifiOptimizer.LoadAsync()),
-            SafeRunAsync(() => Profiles.LoadAsync()),
-            SafeRunAsync(() => History.LoadAsync()),
-            SafeRunAsync(() => Settings.LoadAsync()),
-            SafeRunAsync(() => About.RefreshMatrixAsync()));
+            SafeRunAsync(() => Settings.LoadAsync()));
+        _loadedPages.Add("Dashboard");
+        _loadedPages.Add("Settings");
+    }
+
+    private void EnsurePageLoaded(string key)
+    {
+        if (!_loadedPages.Add(key)) return;
+        _ = key switch
+        {
+            "Servers" => SafeRunAsync(() => Servers.LoadAsync()),
+            "SmartConnect" => SafeRunAsync(() => SmartConnect.LoadAsync()),
+            "NetworkLab" => SafeRunAsync(() => NetworkLab.LoadAsync()),
+            "RobloxMode" => SafeRunAsync(() => RobloxMode.LoadAsync()),
+            "Optimizer" => SafeRunAsync(() => Optimizer.LoadAsync()),
+            "WifiOptimizer" => SafeRunAsync(() => WifiOptimizer.LoadAsync()),
+            "Performance" => SafeRunAsync(() => Performance.LoadAsync()),
+            "Profiles" => SafeRunAsync(() => Profiles.LoadAsync()),
+            "History" => SafeRunAsync(() => History.LoadAsync()),
+            "About" => SafeRunAsync(() => About.RefreshMatrixAsync()),
+            _ => Task.CompletedTask
+        };
     }
 
     private static async Task SafeRunAsync(Func<Task> action)
@@ -162,6 +180,7 @@ public sealed partial class MainViewModel : ObservableObject
             "RobloxMode" => RobloxMode,
             "Optimizer" => Optimizer,
             "WifiOptimizer" => WifiOptimizer,
+            "Performance" => Performance,
             "Profiles" => Profiles,
             "History" => History,
             "Settings" => Settings,
@@ -169,6 +188,7 @@ public sealed partial class MainViewModel : ObservableObject
             _ => Dashboard
         };
 
+        EnsurePageLoaded(key);
         if (key == "History") _ = History.LoadAsync();
         if (key == "About") _ = About.RefreshMatrixAsync();
         if (key == "Dashboard") _ = Dashboard.RefreshEngineReadinessAsync();

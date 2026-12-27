@@ -337,4 +337,29 @@
     <sys:String x:Key="TrayThemeSubmenu">Theme</sys:String>
     <sys:String x:Key="SetWindowStartupLabel">Window Startup Mode</sys:String>
 
+    <!-- v2.2.0: Adaptive Performance Optimizer & Low-End PC Support -->
+    <sys:String x:Key="NavPerformance">Performance Overview</sys:String>
+    <sys:String x:Key="PerfSubtitle">Adaptive hardware classification (Lite / Balanced / Performance), safe startup/memory/storage optimizers, and low-overhead app self-tuning.</sys:String>
+    <sys:String x:Key="BtnScanMyPc">SCAN MY PC</sys:String>
+    <sys:String x:Key="BtnRestorePrevious">Restore Previous</sys:String>
+    <sys:String x:Key="BtnResetAutoProfile">Auto Detect</sys:String>
+    <sys:String x:Key="PerfMetricCpu">CPU Usage</sys:String>
+    <sys:String x:Key="PerfMetricRam">Memory (RAM)</sys:String>
+    <sys:String x:Key="PerfMetricDisk">System Disk</sys:String>
+    <sys:String x:Key="PerfMetricPower">Power State</sys:String>
+    <sys:String x:Key="PerfMetricAppRam">App Memory</sys:String>
+    <sys:String x:Key="PerfMetricAppCpu">App CPU</sys:String>
+    <sys:String x:Key="PerfMetricBgTasks">Background Tasks</sys:String>
+    <sys:String x:Key="PerfTabRecommendations">Recommended Optimizations</sys:String>
+    <sys:String x:Key="PerfTabStartup">Startup Manager</sys:String>
+    <sys:String x:Key="PerfTabMemory">Memory Diagnostics</sys:String>
+    <sys:String x:Key="PerfTabStorage">Storage Optimization</sys:String>
+    <sys:String x:Key="PerfTabAdaptiveEngine">Adaptive App Engine</sys:String>
+    <sys:String x:Key="BtnToggleStartup">Enable / Disable Selected</sys:String>
+    <sys:String x:Key="BtnRestoreStartup">Restore Original Startup</sys:String>
+    <sys:String x:Key="PerfStartupSafetyNote">Safety Guarantee: Startup entries are NEVER deleted. Windows Defender, Antivirus, Firewall, VPN services, hardware/network drivers, and essential system services are locked and cannot be disabled.</sys:String>
+    <sys:String x:Key="PerfMemorySafetyNote">Safety Guarantee: No aggressive RAM cleaners, no forced standby-list purging, no automatic termination of user processes, and Windows-managed Page File is always preserved.</sys:String>
+    <sys:String x:Key="BtnOptimizeDrive">Optimize Selected Drive</sys:String>
+    <sys:String x:Key="BtnMeasureOverhead">Measure Local App Overhead</sys:String>
+
 </ResourceDictionary>

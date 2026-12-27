@@ -65,6 +65,15 @@ public sealed class AppSettings
     public bool AllowGamingPowerOnBatteryConsent { get; set; } = false;
     public WifiGamingProfileType ActiveWifiGamingProfile { get; set; } = WifiGamingProfileType.BalancedWifi;
     public bool MonitorWifiWhileRobloxRunning { get; set; } = true;
+
+    // v2.2.0: Adaptive Performance Optimizer (Hardware Classification & Self-Tuning)
+    public bool HasCompletedHardwareAssessment { get; set; } = false;
+    public bool AdaptiveProfileUserOverride { get; set; } = false;
+    public AdaptivePerformanceProfile PerformanceProfile { get; set; } = AdaptivePerformanceProfile.Balanced;
+    public AdaptivePerformanceProfile DetectedRecommendedProfile { get; set; } = AdaptivePerformanceProfile.Balanced;
+    public string? HardwareAssessmentReason { get; set; }
+    public int? CustomScanConcurrency { get; set; }
+    public int? CustomResourceMonitorSeconds { get; set; }
 }
 
 public sealed class FeatureVerificationItem

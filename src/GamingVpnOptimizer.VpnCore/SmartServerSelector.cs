@@ -8,6 +8,8 @@ public sealed class SmartServerSelector : ISmartServerSelector
 {
     private readonly INetworkDiagnosticsService _diagnostics;
     private readonly IServerRepository _serverRepo;
+    private readonly object _activeScanLock = new();
+    private CancellationTokenSource? _activeScanCts;
 
     public SmartServerSelector(INetworkDiagnosticsService diagnostics, IServerRepository serverRepo)
     {
@@ -25,28 +27,41 @@ public sealed class SmartServerSelector : ISmartServerSelector
         if (enabled.Count == 0)
             return Array.Empty<VpnServer>();
 
+        // Module 6E: Cancel any obsolete overlapping scan immediately so weak PCs never run duplicate probe storms
+        CancellationTokenSource linkedCts;
+        lock (_activeScanLock)
+        {
+            try { _activeScanCts?.Cancel(); } catch { }
+            _activeScanCts?.Dispose();
+            _activeScanCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            linkedCts = _activeScanCts;
+        }
+        var scanCt = linkedCts.Token;
+
         int tested = 0;
         string? bestName = null;
         double? bestPing = null;
         object bestLock = new();
+
+        int maxConcurrency = Math.Clamp(options.MaxScanConcurrency, 1, 12);
+        int probes = Math.Clamp(options.ProbesPerServer, 3, 10);
+        int timeoutMs = Math.Clamp(options.ScanTimeoutMs, 400, 5000);
 
         progress?.Report(new SmartConnectProgress
         {
             Phase = "Scanning Servers...",
             TotalServers = enabled.Count,
             TestedServers = 0,
-            DetailMessage = $"Running {Math.Clamp(options.ProbesPerServer, 3, 5)} live probes per server in parallel..."
+            DetailMessage = $"Running {probes} live probes per server (max {maxConcurrency} concurrent workers)..."
         });
 
-        int probes = Math.Clamp(options.ProbesPerServer, 3, 10);
-        int timeoutMs = Math.Clamp(options.ScanTimeoutMs, 400, 5000);
-
-        using var concurrency = new SemaphoreSlim(8, 8);
+        using var concurrency = new SemaphoreSlim(maxConcurrency, maxConcurrency);
         var tasks = enabled.Select(async server =>
         {
-            await concurrency.WaitAsync(ct);
+            await concurrency.WaitAsync(scanCt);
             try
             {
+                scanCt.ThrowIfCancellationRequested();
                 var summary = await _diagnostics.ProbeLatencyAsync(
                     server.EndpointAddress,
                     server.EndpointPort,
@@ -54,7 +69,7 @@ public sealed class SmartServerSelector : ISmartServerSelector
                     count: probes,
                     timeoutMs: timeoutMs,
                     intervalMs: 80,
-                    ct: ct);
+                    ct: scanCt);
 
                 bool reachable = summary.Received > 0 && summary.MedianMs.HasValue;
                 double reliability = reachable
@@ -83,7 +98,7 @@ public sealed class SmartServerSelector : ISmartServerSelector
                 metrics.CompositeScore = ServerScoringEngine.ComputeCompositeScore(metrics, options.Weights);
                 server.LastMetrics = metrics;
 
-                await _serverRepo.UpdateMetricsAsync(server.Id, metrics, ct);
+                await _serverRepo.UpdateMetricsAsync(server.Id, metrics, scanCt);
 
                 int nowTested;
                 string? currentBestName;

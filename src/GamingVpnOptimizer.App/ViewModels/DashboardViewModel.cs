@@ -16,6 +16,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly IWindowsOptimizerService _optimizer;
     private readonly INetworkDiagnosticsService _diagnostics;
     private readonly LocalizationService _localization;
+    private readonly AdaptiveRuntimeController _adaptiveController;
     private readonly DispatcherTimer _durationTimer;
     private readonly DispatcherTimer _qualityMonitorTimer;
     private readonly List<ConnectionQualityPoint> _qualityHistoryBuffer = new();
@@ -96,13 +97,15 @@ public sealed partial class DashboardViewModel : ObservableObject
         ISettingsStore settingsStore,
         IWindowsOptimizerService optimizer,
         INetworkDiagnosticsService diagnostics,
-        LocalizationService localization)
+        LocalizationService localization,
+        AdaptiveRuntimeController adaptiveController)
     {
         _vpnEngine = vpnEngine;
         _settingsStore = settingsStore;
         _optimizer = optimizer;
         _diagnostics = diagnostics;
         _localization = localization;
+        _adaptiveController = adaptiveController;
 
         _vpnEngine.StatusChanged += OnVpnStatusChanged;
         _localization.LanguageChanged += _lang =>
@@ -133,9 +136,34 @@ public sealed partial class DashboardViewModel : ObservableObject
         };
         _durationTimer.Start();
 
-        _qualityMonitorTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _qualityMonitorTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, _adaptiveController.EffectiveTuning.ResourceMonitorIntervalSeconds)) };
         _qualityMonitorTimer.Tick += async (_, _) => await SampleLiveQualityAsync();
         _qualityMonitorTimer.Start();
+
+        _adaptiveController.TuningChanged += ApplyAdaptiveTuning;
+    }
+
+    private void ApplyAdaptiveTuning(AdaptiveRuntimeTuning tuning)
+    {
+        _qualityMonitorTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, tuning.ResourceMonitorIntervalSeconds));
+
+        // Suspend inactive dashboard chart updates while minimized/hidden in tray (VPN Core tunnel monitor stays untouched!)
+        if (tuning.IsBackgroundThrottled && !IsConnected)
+        {
+            _qualityMonitorTimer.Stop();
+        }
+        else if (IsQualityMonitoringActive && !_qualityMonitorTimer.IsEnabled)
+        {
+            _qualityMonitorTimer.Start();
+        }
+
+        // Trim buffered chart history to profile cap (Lite: 120, Balanced: 300, Performance: 600)
+        int maxPoints = Math.Max(30, tuning.MaxChartPoints);
+        if (_qualityHistoryBuffer.Count > maxPoints)
+        {
+            _qualityHistoryBuffer.RemoveRange(0, _qualityHistoryBuffer.Count - maxPoints);
+            RebuildVisibleChartSeries();
+        }
     }
 
     public async Task InitializeAsync()
@@ -209,6 +237,16 @@ public sealed partial class DashboardViewModel : ObservableObject
         if (!IsQualityMonitoringActive || _isSamplingQuality || IsScanningOrBusy)
             return;
 
+        // Module 6A: In Lite Mode (or under resource pressure), avoid unnecessary passive probes when disconnected
+        var currentVpn = _vpnEngine.CurrentStatus;
+        if (currentVpn.State != ConnectionState.Connected && !_adaptiveController.EffectiveTuning.PassiveNetworkMonitoringEnabled)
+        {
+            ChartSummaryLine = _localization.IsVietnamese
+                ? "Chế độ Lite: tạm tắt đo nền thụ động để tiết kiệm CPU/RAM (tự bật khi kết nối VPN)."
+                : "Lite / Power-Save Mode: passive background polling paused until VPN connects.";
+            return;
+        }
+
         _isSamplingQuality = true;
         try
         {
@@ -264,9 +302,12 @@ public sealed partial class DashboardViewModel : ObservableObject
         var now = DateTimeOffset.UtcNow;
         _qualityHistoryBuffer.Add(new ConnectionQualityPoint(now, latencyMs, jitterMs, packetLossPercent, isVpnConnected));
 
-        // Retain up to 15 minutes of real history
+        // Retain up to 15 minutes of real history, bounded by active profile chart retention cap
         var cutoff15m = now.AddMinutes(-15);
         _qualityHistoryBuffer.RemoveAll(p => p.TimestampUtc < cutoff15m);
+        int maxPoints = Math.Max(30, _adaptiveController.EffectiveTuning.MaxChartPoints);
+        if (_qualityHistoryBuffer.Count > maxPoints)
+            _qualityHistoryBuffer.RemoveRange(0, _qualityHistoryBuffer.Count - maxPoints);
 
         // Update Before VPN vs After VPN averages from real observed samples
         var directSamples = _qualityHistoryBuffer.Where(p => !p.IsVpnConnected).ToList();
@@ -446,6 +487,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         try
         {
             var settings = await _settingsStore.LoadAsync(_connectCts.Token);
+            settings.SmartConnect.MaxScanConcurrency = _adaptiveController.EffectiveTuning.MaxServerScanConcurrency;
             SelectionModeBadge = settings.SmartConnect.AutoSelectLowestPing ? "AUTO LOWEST PING" : settings.SmartConnect.SelectionMode.ToString().ToUpperInvariant();
 
             var progress = new Progress<SmartConnectProgress>(p =>

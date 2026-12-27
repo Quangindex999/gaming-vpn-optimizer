@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly ISettingsStore _settingsStore;
     private readonly TrayIconService _trayService;
     private readonly ThemeService _themeService;
+    private readonly AdaptiveRuntimeController _adaptiveController;
     private readonly DispatcherTimer _savePlacementDebounce;
     private bool _allowRealClose;
     private bool _placementApplied;
@@ -26,13 +27,19 @@ public partial class MainWindow : Window
     private bool _minimizeToTrayOnMinimize;
     private bool _notificationsEnabled = true;
 
-    public MainWindow(MainViewModel vm, ISettingsStore settingsStore, TrayIconService trayService, ThemeService themeService)
+    public MainWindow(
+        MainViewModel vm,
+        ISettingsStore settingsStore,
+        TrayIconService trayService,
+        ThemeService themeService,
+        AdaptiveRuntimeController adaptiveController)
     {
         InitializeComponent();
         _vm = vm;
         _settingsStore = settingsStore;
         _trayService = trayService;
         _themeService = themeService;
+        _adaptiveController = adaptiveController;
         DataContext = _vm;
         _themeService.ApplyWindowTitleBarTheme(this);
         _themeService.AttachWindowHook(this);
@@ -47,6 +54,7 @@ public partial class MainWindow : Window
         StateChanged += (_, _) =>
         {
             ApplyMaximizedChromeCompensation();
+            _adaptiveController.SetWindowHiddenOrMinimized(WindowState == WindowState.Minimized || !IsVisible);
             if (_placementApplied && WindowState != WindowState.Minimized)
                 SchedulePlacementSave();
 
@@ -175,6 +183,14 @@ public partial class MainWindow : Window
 
     private void PlayPageTransition()
     {
+        // Module 6A/6D/7: Skip decorative animations in Lite Mode, under resource pressure, or when hidden
+        if (!_adaptiveController.EffectiveTuning.EnableUiAnimations)
+        {
+            PageContentHost.BeginAnimation(OpacityProperty, null);
+            PageContentHost.Opacity = 1.0;
+            return;
+        }
+
         var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(120))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
@@ -199,6 +215,7 @@ public partial class MainWindow : Window
             WindowState = WindowState.Normal;
 
         ApplyMaximizedChromeCompensation();
+        _adaptiveController.SetWindowHiddenOrMinimized(false);
         _themeService.RefreshIfSystemMode("RestoreFromTray");
         _themeService.ApplyWindowTitleBarTheme(this);
         Activate();
@@ -210,6 +227,7 @@ public partial class MainWindow : Window
     public void HideToTray()
     {
         Hide();
+        _adaptiveController.SetWindowHiddenOrMinimized(true);
         _trayService.ShowMinimizedHintOnce(_notificationsEnabled);
     }
 

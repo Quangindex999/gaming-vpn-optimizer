@@ -24,6 +24,7 @@ public sealed class SmartConnectOptions
     public double MaxAcceptablePacketLossPercent { get; set; } = 5.0;
     public int ProbesPerServer { get; set; } = 4;
     public int ScanTimeoutMs { get; set; } = 1500;
+    public int MaxScanConcurrency { get; set; } = 4;
     public int MaxFreshnessSeconds { get; set; } = 30;
     public bool AutomaticFallback { get; set; } = true;
     public bool IncludeSpeedTestInFindBest { get; set; } = false;

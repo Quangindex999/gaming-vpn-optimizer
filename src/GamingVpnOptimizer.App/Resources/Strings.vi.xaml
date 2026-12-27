@@ -337,4 +337,29 @@
     <sys:String x:Key="TrayThemeSubmenu">Giao diện</sys:String>
     <sys:String x:Key="SetWindowStartupLabel">Chế độ mở cửa sổ</sys:String>
 
+    <!-- v2.2.0: Tối Ưu Hiệu Năng Thích Ứng & Hỗ Trợ PC Yếu -->
+    <sys:String x:Key="NavPerformance">Hiệu Năng PC</sys:String>
+    <sys:String x:Key="PerfSubtitle">Tự phân loại phần cứng (Lite / Balanced / Performance), quản lý khởi động, RAM, ổ cứng an toàn và tự giảm tải cho ứng dụng.</sys:String>
+    <sys:String x:Key="BtnScanMyPc">QUÉT MÁY TÍNH</sys:String>
+    <sys:String x:Key="BtnRestorePrevious">Khôi Phục Trước Đó</sys:String>
+    <sys:String x:Key="BtnResetAutoProfile">Tự Nhận Diện</sys:String>
+    <sys:String x:Key="PerfMetricCpu">CPU Hiện Tại</sys:String>
+    <sys:String x:Key="PerfMetricRam">Bộ Nhớ (RAM)</sys:String>
+    <sys:String x:Key="PerfMetricDisk">Ổ Đĩa Hệ Thống</sys:String>
+    <sys:String x:Key="PerfMetricPower">Nguồn Điện</sys:String>
+    <sys:String x:Key="PerfMetricAppRam">RAM Ứng Dụng</sys:String>
+    <sys:String x:Key="PerfMetricAppCpu">CPU Ứng Dụng</sys:String>
+    <sys:String x:Key="PerfMetricBgTasks">Tác Vụ Nền</sys:String>
+    <sys:String x:Key="PerfTabRecommendations">Đề Xuất Tối Ưu</sys:String>
+    <sys:String x:Key="PerfTabStartup">Quản Lý Khởi Động</sys:String>
+    <sys:String x:Key="PerfTabMemory">Chẩn Đoán RAM</sys:String>
+    <sys:String x:Key="PerfTabStorage">Tối Ưu Ổ Cứng</sys:String>
+    <sys:String x:Key="PerfTabAdaptiveEngine">Tự Tối Ưu Ứng Dụng</sys:String>
+    <sys:String x:Key="BtnToggleStartup">Bật / Tắt Mục Đã Chọn</sys:String>
+    <sys:String x:Key="BtnRestoreStartup">Khôi Phục Khởi Động Gốc</sys:String>
+    <sys:String x:Key="PerfStartupSafetyNote">Cam kết an toàn: KHÔNG bao giờ xóa mục khởi động. Windows Defender, Antivirus, Tường lửa, dịch vụ VPN, driver mạng/phần cứng và tiến trình hệ thống luôn được khóa bảo vệ.</sys:String>
+    <sys:String x:Key="PerfMemorySafetyNote">Cam kết an toàn: Không dùng công cụ ép xóa RAM hay xả standby-list, không tự tắt ứng dụng của bạn và luôn bảo toàn bộ nhớ ảo (Page File) do Windows quản lý.</sys:String>
+    <sys:String x:Key="BtnOptimizeDrive">Tối Ưu Ổ Đĩa Đã Chọn</sys:String>
+    <sys:String x:Key="BtnMeasureOverhead">Đo Hiệu Năng Ứng Dụng Thực Tế</sys:String>
+
 </ResourceDictionary>

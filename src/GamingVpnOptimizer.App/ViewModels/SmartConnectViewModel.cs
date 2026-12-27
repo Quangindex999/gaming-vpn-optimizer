@@ -12,6 +12,7 @@ public sealed partial class SmartConnectViewModel : ObservableObject
     private readonly IVpnEngine _vpnEngine;
     private readonly ISettingsStore _settingsStore;
     private readonly LocalizationService _localization;
+    private readonly AdaptiveRuntimeController _adaptiveController;
 
     public ObservableCollection<VpnServer> RankedServers { get; } = new();
 
@@ -39,11 +40,16 @@ public sealed partial class SmartConnectViewModel : ObservableObject
 
     public IReadOnlyList<SmartConnectStrategy> Strategies { get; } = Enum.GetValues<SmartConnectStrategy>();
 
-    public SmartConnectViewModel(IVpnEngine vpnEngine, ISettingsStore settingsStore, LocalizationService localization)
+    public SmartConnectViewModel(
+        IVpnEngine vpnEngine,
+        ISettingsStore settingsStore,
+        LocalizationService localization,
+        AdaptiveRuntimeController adaptiveController)
     {
         _vpnEngine = vpnEngine;
         _settingsStore = settingsStore;
         _localization = localization;
+        _adaptiveController = adaptiveController;
 
         _localization.LanguageChanged += _lang =>
         {
@@ -85,6 +91,7 @@ public sealed partial class SmartConnectViewModel : ObservableObject
         MaxAcceptablePacketLossPercent = MaxAcceptablePacketLossPercent,
         ProbesPerServer = Math.Clamp(ProbesPerServer, 3, 10),
         ScanTimeoutMs = Math.Clamp(ScanTimeoutMs, 400, 5000),
+        MaxScanConcurrency = _adaptiveController.EffectiveTuning.MaxServerScanConcurrency,
         AutomaticFallback = AutomaticFallback,
         Weights = new ScoringWeights
         {

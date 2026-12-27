@@ -32,6 +32,7 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        var startupWatch = System.Diagnostics.Stopwatch.StartNew();
         // Headless single-operation Elevated Helper mode (--elevated-helper <pipeName> <tokenFile>)
         if (e.Args.Length >= 3 && e.Args[0].Equals("--elevated-helper", StringComparison.OrdinalIgnoreCase))
         {
@@ -150,6 +151,9 @@ public partial class App : Application
 
         var robloxMonitor = _serviceProvider.GetRequiredService<IRobloxMonitorService>();
         robloxMonitor.StartMonitoring();
+
+        var adaptiveController = _serviceProvider.GetRequiredService<AdaptiveRuntimeController>();
+        _ = adaptiveController.InitializeAsync(settings);
 
         var trayService = _serviceProvider.GetRequiredService<TrayIconService>();
         trayService.Initialize(settings.SmartConnect.AutoSelectLowestPing, settings.RobloxModeEnabled, settings.ThemeMode);
@@ -306,6 +310,7 @@ public partial class App : Application
 
         if (startMinimized)
         {
+            adaptiveController.SetWindowHiddenOrMinimized(true);
             // Initialize ViewModels quietly in background while staying hidden in System Tray
             await mainVm.InitializeAsync();
         }
@@ -313,6 +318,9 @@ public partial class App : Application
         {
             _mainWindow.Show();
         }
+
+        startupWatch.Stop();
+        adaptiveController.RecordStartupDurationMs(startupWatch.Elapsed.TotalMilliseconds);
 
         // Background auto-update check shortly after startup + periodic every 30 minutes
         if (settings.AutoCheckUpdatesOnStartup)
@@ -366,7 +374,7 @@ public partial class App : Application
             await Task.Delay(250);
         }
 
-        string[] pages = { "Dashboard", "Servers", "SmartConnect", "NetworkLab", "RobloxMode", "Optimizer", "WifiOptimizer", "Profiles", "History", "Settings", "About" };
+        string[] pages = { "Dashboard", "Servers", "SmartConnect", "NetworkLab", "RobloxMode", "Optimizer", "WifiOptimizer", "Performance", "Profiles", "History", "Settings", "About" };
 
         foreach (var theme in new[] { AppThemeMode.Dark, AppThemeMode.Light })
         {
@@ -378,7 +386,7 @@ public partial class App : Application
             foreach (string page in pages)
             {
                 mainVm.NavigateCommand.Execute(page);
-                await Task.Delay(350);
+                await Task.Delay(page == "Performance" ? 2200 : 350);
                 SaveVisualPng(_mainWindow, Path.Combine(outDir, $"{theme}_{page}.png"));
             }
         }
@@ -453,6 +461,9 @@ public partial class App : Application
                 var theme = _serviceProvider.GetService<ThemeService>();
                 theme?.Dispose();
 
+                var adaptive = _serviceProvider.GetService<AdaptiveRuntimeController>();
+                adaptive?.Dispose();
+
                 var roblox = _serviceProvider.GetService<IRobloxMonitorService>();
                 roblox?.StopMonitoring();
 
@@ -506,12 +517,14 @@ public partial class App : Application
         services.AddSingleton<IRobloxAccessibilityService, RobloxAccessibilityService>();
         services.AddSingleton<IWindowsOptimizerService, WindowsOptimizerService>();
         services.AddSingleton<IWifiOptimizerService, WifiOptimizerService>();
+        services.AddSingleton<IAdaptivePerformanceService, AdaptiveHardwareAndSystemService>();
         services.AddSingleton<IElevationService, WindowsElevationService>();
 
         // UI Services & ViewModels
         services.AddSingleton<ThemeService>();
         services.AddSingleton<LocalizationService>();
         services.AddSingleton<TrayIconService>();
+        services.AddSingleton<AdaptiveRuntimeController>();
         services.AddSingleton<IAppUpdateService, GitHubAppUpdateService>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<ServersViewModel>();
@@ -520,6 +533,7 @@ public partial class App : Application
         services.AddSingleton<RobloxModeViewModel>();
         services.AddSingleton<WindowsOptimizerViewModel>();
         services.AddSingleton<WifiOptimizerViewModel>();
+        services.AddSingleton<PerformanceDashboardViewModel>();
         services.AddSingleton<ProfilesViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();

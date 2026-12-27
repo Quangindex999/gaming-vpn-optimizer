@@ -305,3 +305,20 @@ public interface IAppUpdateService
     bool LaunchSilentInstallerAndRelaunch(string installerPath, string? targetInstallDir = null);
 }
 
+public interface IAdaptivePerformanceService
+{
+    Task<HardwareProfileSnapshot> DetectHardwareProfileAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<EnhancedStartupAppItem>> EnumerateStartupAppsAsync(CancellationToken ct = default);
+    Task<OptimizationExecutionResult> SetStartupAppEnabledAsync(EnhancedStartupAppItem item, bool enabled, CancellationToken ct = default);
+    Task<IReadOnlyList<OptimizationExecutionResult>> RestoreStartupAppsAsync(CancellationToken ct = default);
+    Task<MemoryDiagnosticsReport> CaptureMemoryDiagnosticsAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<StorageOptimizationDriveInfo>> InspectStorageDrivesAsync(CancellationToken ct = default);
+    Task<OptimizationExecutionResult> RunWindowsOptimizeDriveAsync(StorageOptimizationDriveInfo drive, CancellationToken ct = default);
+    Task<IReadOnlyList<PerformanceRecommendationItem>> BuildRecommendationsAsync(
+        HardwareProfileSnapshot hardware,
+        MemoryDiagnosticsReport memory,
+        IReadOnlyList<OptimizationItem> systemItems,
+        IReadOnlyList<EnhancedStartupAppItem> startupApps,
+        CancellationToken ct = default);
+}
+

@@ -515,13 +515,16 @@ public sealed partial class WindowsOptimizerService
             }
         }
 
-        // Explicit allowlist of safe Windows cache/temp roots
+        // Explicit allowlist of safe Windows cache/temp roots (never touches app SQLite databases or vault!)
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string[] allowedRoots =
         {
             Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\'),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrashDumps"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "WER"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "D3DSCache"),
+            Path.Combine(localAppData, "CrashDumps"),
+            Path.Combine(localAppData, "Microsoft", "Windows", "WER"),
+            Path.Combine(localAppData, "D3DSCache"),
+            Path.Combine(localAppData, "GamingVpnOptimizer", "logs"),
+            Path.Combine(localAppData, "GamingVpnOptimizer", "runtime"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp")
         };
 
@@ -574,6 +577,20 @@ public sealed partial class WindowsOptimizerService
                 new[] { Path.Combine(localAppData, "D3DSCache") },
                 MinAgeHours: 24,
                 DefaultSelected: false,
+                RequiresAdmin: false),
+
+            new CleanupTargetSpec(
+                "app_logs_and_cache",
+                "Gaming VPN Optimizer Rotated Logs & Runtime Cache (>24h)",
+                "Old diagnostic log files and stale temporary tunnel files inside Gaming VPN Optimizer. Databases, VPN configs, and settings are never touched.",
+                "%LOCALAPPDATA%\\GamingVpnOptimizer\\logs & runtime",
+                new[]
+                {
+                    Path.Combine(localAppData, "GamingVpnOptimizer", "logs"),
+                    Path.Combine(localAppData, "GamingVpnOptimizer", "runtime")
+                },
+                MinAgeHours: 24,
+                DefaultSelected: true,
                 RequiresAdmin: false),
 
             new CleanupTargetSpec(
