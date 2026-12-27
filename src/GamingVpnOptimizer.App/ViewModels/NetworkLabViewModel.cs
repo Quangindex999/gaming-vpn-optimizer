@@ -13,6 +13,8 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     private readonly ISpeedTestService _speedTest;
     private readonly ISessionHistoryRepository _historyRepo;
     private readonly IVpnEngine _vpnEngine;
+    private readonly IWorkloadScheduler _scheduler;
+    private readonly IRobloxMonitorService _robloxMonitor;
     private readonly LocalizationService _localization;
 
     private CancellationTokenSource? _labCts;
@@ -64,12 +66,16 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         ISpeedTestService speedTest,
         ISessionHistoryRepository historyRepo,
         IVpnEngine vpnEngine,
+        IWorkloadScheduler scheduler,
+        IRobloxMonitorService robloxMonitor,
         LocalizationService localization)
     {
         _diagnostics = diagnostics;
         _speedTest = speedTest;
         _historyRepo = historyRepo;
         _vpnEngine = vpnEngine;
+        _scheduler = scheduler;
+        _robloxMonitor = robloxMonitor;
         _localization = localization;
 
         _localization.LanguageChanged += _lang =>
@@ -120,15 +126,37 @@ public sealed partial class NetworkLabViewModel : ObservableObject
             {
                 PingSamples.Add(s);
                 PingChartSeries.Add(s.Success && s.RoundTripMs.HasValue ? s.RoundTripMs.Value : 0);
+                while (PingChartSeries.Count > 300) PingChartSeries.RemoveAt(0);
                 OnPropertyChanged(nameof(PingChartSeries));
             });
 
-            var summary = await _diagnostics.ProbeLatencyAsync(
-                PingTarget.Trim(), PingPort, null, Math.Clamp(PingCount, 1, 100), 1500, Math.Clamp(PingIntervalMs, 100, 3000), progress, _labCts.Token);
+            var scheduled = await _scheduler.EnqueueAsync(
+                new WorkloadTaskOptions
+                {
+                    TaskKey = "network-ping-test",
+                    DisplayName = $"Ping Test ({PingTarget.Trim()})",
+                    Priority = WorkloadPriority.InteractiveDiagnostics,
+                    Timeout = TimeSpan.FromMinutes(3)
+                },
+                token => _diagnostics.ProbeLatencyAsync(
+                    PingTarget.Trim(), PingPort, null, Math.Clamp(PingCount, 1, 100), 1500, Math.Clamp(PingIntervalMs, 100, 3000), progress, token),
+                _labCts.Token);
 
-            PingSummaryText = summary.Received > 0
+            if (scheduled.Status == WorkloadSubmissionStatus.RejectedDuplicate)
+            {
+                PingSummaryText = "A ping test is already running.";
+                return;
+            }
+            if (scheduled.Status == WorkloadSubmissionStatus.Cancelled)
+            {
+                PingSummaryText = "Ping test cancelled.";
+                return;
+            }
+
+            var summary = scheduled.Value;
+            PingSummaryText = summary is not null && summary.Received > 0
                 ? $"Method: {summary.ProbeMethod} | Avg: {summary.AverageMs:F1} ms | Median: {summary.MedianMs:F1} ms | Min: {summary.MinMs:F1} ms | Max: {summary.MaxMs:F1} ms | Jitter: {summary.JitterMs:F1} ms | Loss: {summary.PacketLossPercent:F1}%"
-                : $"Failed ({summary.PacketLossPercent:F0}% loss): {summary.Note}";
+                : $"Failed ({summary?.PacketLossPercent ?? 100:F0}% loss): {summary?.Note ?? scheduled.Message}";
         }
         catch (OperationCanceledException)
         {
@@ -146,6 +174,22 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     private async Task RunSpeedTestAsync()
     {
         if (IsSpeedTesting) return;
+
+        // Section 3 & 4: Protect active Roblox gaming sessions from bandwidth saturation
+        if (_robloxMonitor.CurrentStatus.IsRobloxRunning)
+        {
+            var confirm = System.Windows.MessageBox.Show(
+                "Roblox is currently running. Running a full Speed Test saturates upload/download bandwidth and may cause in-game ping spikes.\n\nDo you still want to run the Speed Test right now?",
+                "Active Gaming Load Protection",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning);
+            if (confirm != System.Windows.MessageBoxResult.Yes)
+            {
+                SpeedStage = "Paused (Roblox Active)";
+                return;
+            }
+        }
+
         _labCts = new CancellationTokenSource();
         IsSpeedTesting = true;
         SpeedChartSeries.Clear();
@@ -160,12 +204,36 @@ public sealed partial class NetworkLabViewModel : ObservableObject
                 if (p.CurrentMbps > 0)
                 {
                     SpeedChartSeries.Add(p.CurrentMbps);
+                    while (SpeedChartSeries.Count > 300) SpeedChartSeries.RemoveAt(0);
                     OnPropertyChanged(nameof(SpeedChartSeries));
                 }
             });
 
-            var res = await _speedTest.RunSpeedTestAsync(progress, _labCts.Token);
-            if (res.Success)
+            var scheduled = await _scheduler.EnqueueAsync(
+                new WorkloadTaskOptions
+                {
+                    TaskKey = "network-speed-test",
+                    DisplayName = "Cloudflare Speed Test",
+                    Priority = WorkloadPriority.BackgroundScan,
+                    Timeout = TimeSpan.FromMinutes(2),
+                    PauseDuringActiveGaming = false // User already explicitly confirmed if Roblox is running
+                },
+                token => _speedTest.RunSpeedTestAsync(progress, token),
+                _labCts.Token);
+
+            if (scheduled.Status == WorkloadSubmissionStatus.RejectedDuplicate)
+            {
+                SpeedStage = "Already Running";
+                return;
+            }
+            if (scheduled.Status == WorkloadSubmissionStatus.Cancelled)
+            {
+                SpeedStage = "Cancelled";
+                return;
+            }
+
+            var res = scheduled.Value;
+            if (res is not null && res.Success)
             {
                 DownloadResultText = $"{res.DownloadMbps:F2} Mbps";
                 UploadResultText = $"{res.UploadMbps:F2} Mbps";
@@ -176,7 +244,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
             else
             {
                 SpeedStage = "Failed";
-                SpeedEndpointNote = res.ErrorMessage ?? "Speed test failed.";
+                SpeedEndpointNote = res?.ErrorMessage ?? scheduled.Message ?? "Speed test failed.";
             }
         }
         catch (OperationCanceledException)

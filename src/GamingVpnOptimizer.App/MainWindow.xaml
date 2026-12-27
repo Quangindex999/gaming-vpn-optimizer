@@ -68,7 +68,7 @@
                     <!-- Bottom Version & Permission Footer -->
                     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="12,10" MinHeight="52">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="v2.3.0 · x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextMutedBrush}"
+                            <TextBlock Text="v2.4.0 · x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextMutedBrush}"
                                        Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}" ToolTip="{DynamicResource StatusAdmin}">
                                 <Ellipse Width="7" Height="7" Fill="{DynamicResource HealthExcellentBrush}" Margin="2,0,8,0" VerticalAlignment="Center" />

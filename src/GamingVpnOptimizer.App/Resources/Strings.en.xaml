@@ -383,4 +383,12 @@
     <sys:String x:Key="ProtonGuideBody">1. New to Proton VPN? Start with the Free Plan at account.protonvpn.com/downloads (no credit card required). Already have Proton Plus, Unlimited, or Secure Core? Sign in with your paid account — both Free and Paid configurations are fully supported without restriction.&#x0a;2. Select WireGuard (recommended for gaming) or OpenVPN, and download any servers your account is authorized to access (e.g. Singapore, Japan, Netherlands, US, or paid regional/Secure Core servers).&#x0a;3. Gaming VPN Optimizer automatically detects, validates, and imports your downloaded .conf / .ovpn files into encrypted storage and makes them available to Smart Connect — never asking for your Proton password.</sys:String>
     <sys:String x:Key="ProtonEmptyOnboarding">New users can start with the Proton VPN Free Plan (or use an existing Paid account). Click 'Download Configuration from Proton', download WireGuard (.conf) or OpenVPN (.ovpn) servers authorized for your account, and Gaming VPN Optimizer will detect and validate them automatically.</sys:String>
 
+    <!-- v2.4.0: Adaptive Load Management & Internal Stress Test -->
+    <sys:String x:Key="PerfTabLoadManagement">Load Management &amp; Stress Test</sys:String>
+    <sys:String x:Key="LoadSchedulerTitle">Centralized Bounded Workload Scheduler &amp; Graceful Degradation</sys:String>
+    <sys:String x:Key="LoadPriorityNote">Priority Policy: Highest priority is permanently reserved for VPN Tunnel, Kill Switch, Routing Integrity, Reconnection, and Active Roblox Gaming Connectivity. Background scans, speed tests, and updates automatically defer or throttle under pressure without ever terminating user apps.</sys:String>
+    <sys:String x:Key="StressTestTitle">Internal Opt-In Synthetic Load Stress Test</sys:String>
+    <sys:String x:Key="BtnRunStressTest">Run Internal Stress Test</sys:String>
+    <sys:String x:Key="BtnCancelStress">Cancel</sys:String>
+
 </ResourceDictionary>

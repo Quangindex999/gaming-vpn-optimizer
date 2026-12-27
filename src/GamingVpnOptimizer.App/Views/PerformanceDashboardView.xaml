@@ -394,6 +394,94 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+
+            <!-- TAB 6: ADAPTIVE LOAD MANAGEMENT & INTERNAL OPT-IN STRESS TEST (v2.4.0) -->
+            <TabItem Header="{DynamicResource PerfTabLoadManagement}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,12,0,16" MaxWidth="1240">
+                        <!-- Live Bounded Priority Task Scheduler & Graceful Degradation -->
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource LoadSchedulerTitle}" Style="{StaticResource SectionHeadingStyle}" />
+                                <UniformGrid Columns="4" Margin="0,0,0,10">
+                                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Bounded Task Queue" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="14.5" Margin="0,3,0,0">
+                                                <Run Text="{Binding SchedulerSnapshot.QueuedCount, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding SchedulerSnapshot.MaxQueueCapacity, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Active Workers (Non-Critical / VPN)" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="14.5" Margin="0,3,0,0">
+                                                <Run Text="{Binding SchedulerSnapshot.RunningNonCriticalCount, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding SchedulerSnapshot.MaxNonCriticalConcurrency, Mode=OneWay}" /><Run Text=" · VPN: " /><Run Text="{Binding SchedulerSnapshot.RunningCriticalCount, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Graceful Degradation &amp; Gaming Guard" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource AccentTextBrush}" Margin="0,3,0,0">
+                                                <Run Text="{Binding SchedulerSnapshot.DegradationLevel, Mode=OneWay}" /><Run Text=" · Gaming Guard: " /><Run Text="{Binding SchedulerSnapshot.IsGamingLoadGuardActive, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0">
+                                        <StackPanel>
+                                            <TextBlock Text="UI Latency · NIC Throughput" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="13.5" Margin="0,3,0,0">
+                                                <Run Text="{Binding SchedulerSnapshot.UiDispatcherLatencyMs, StringFormat='{}{0:F1} ms', Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SchedulerSnapshot.NetworkThroughputKbps, StringFormat='{}{0:F0} KB/s', Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap">
+                                    <Run Text="Completed: " /><Run Text="{Binding SchedulerSnapshot.CompletedCount, Mode=OneWay}" /><Run Text="  ·  Duplicates Blocked: " /><Run Text="{Binding SchedulerSnapshot.RejectedDuplicateCount, Mode=OneWay}" /><Run Text="  ·  Queue-Full Rejected: " /><Run Text="{Binding SchedulerSnapshot.RejectedCapacityCount, Mode=OneWay}" /><Run Text="  ·  Deferred for Roblox: " /><Run Text="{Binding SchedulerSnapshot.DeferredForGamingCount, Mode=OneWay}" /><Run Text="  ·  Retries: " /><Run Text="{Binding SchedulerSnapshot.RetriedCount, Mode=OneWay}" /><Run Text="  ·  Cancelled: " /><Run Text="{Binding SchedulerSnapshot.CancelledCount, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{DynamicResource LoadPriorityNote}" Style="{StaticResource CaptionTextStyle}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Internal Opt-In Synthetic Stress Test Module -->
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <TextBlock Text="{DynamicResource StressTestTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,2" />
+                                        <TextBlock Text="{Binding StressTestProgressText}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <Button Content="{DynamicResource BtnRunStressTest}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunInternalStressTestCommand}" Margin="0,0,8,0" />
+                                        <Button Content="{DynamicResource BtnCancelStress}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelInternalStressTestCommand}" IsEnabled="{Binding IsStressTestRunning}" />
+                                    </WrapPanel>
+                                </Grid>
+
+                                <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding StressTestSummaryText}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </Border>
+
+                                <DataGrid ItemsSource="{Binding StressTestScenarios}" Height="200"
+                                          VirtualizingPanel.IsVirtualizing="True" HorizontalScrollBarVisibility="Auto">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Status" Binding="{Binding StatusBadge}" Width="75" />
+                                        <DataGridTextColumn Header="Synthetic Scenario" Binding="{Binding ScenarioName}" Width="265" />
+                                        <DataGridTextColumn Header="Time (ms)" Binding="{Binding DurationMs, StringFormat='{}{0:F1}'}" Width="88" />
+                                        <DataGridTextColumn Header="Peak Q" Binding="{Binding PeakQueueDepth}" Width="72" />
+                                        <DataGridTextColumn Header="Measured Details" Binding="{Binding Details}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </Grid>
 </UserControl>

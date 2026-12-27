@@ -379,9 +379,30 @@ public sealed class VpnConnectionManager : IVpnEngine, IDisposable
                     {
                         if (settings.AutoReconnect)
                         {
-                            UpdateStatus(ConnectionState.Reconnecting, $"Connection to {server.Name} dropped. Auto-reconnecting...", server, CurrentStatus.PreConnectPingMs);
-                            await Task.Delay(TimeSpan.FromSeconds(3), token);
-                            await ConnectSpecificServerAsync(server, token);
+                            // Section 4: Bounded exponential backoff (3s -> 6s -> 12s -> 24s, max 4 attempts) prevents reconnect storms
+                            bool reconnected = false;
+                            for (int attempt = 1; attempt <= 4 && !token.IsCancellationRequested; attempt++)
+                            {
+                                int delayMs = GamingVpnOptimizer.Core.Services.AdaptiveWorkloadScheduler.ComputeExponentialBackoffMs(3000, attempt);
+                                UpdateStatus(
+                                    ConnectionState.Reconnecting,
+                                    $"Connection to {server.Name} dropped. Reconnect attempt {attempt}/4 in {delayMs / 1000.0:F0}s (backoff guard)...",
+                                    server,
+                                    CurrentStatus.PreConnectPingMs);
+
+                                await Task.Delay(delayMs, token);
+                                var retryRes = await ConnectSpecificServerAsync(server, token);
+                                if (retryRes.Success)
+                                {
+                                    reconnected = true;
+                                    break;
+                                }
+                            }
+
+                            if (!reconnected && !token.IsCancellationRequested)
+                            {
+                                UpdateStatus(ConnectionState.Failed, $"Auto-reconnect paused after 4 attempts to avoid repeated reconnect storms. Verify Internet connectivity and retry.", server);
+                            }
                             break;
                         }
                         else

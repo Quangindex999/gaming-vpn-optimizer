@@ -380,3 +380,38 @@ public interface IWireGuardEngineManager
     Task<WireGuardEngineStatus> RunRepairAndDiagnosticsAsync(AppSettings settings, CancellationToken ct = default);
 }
 
+public interface IWorkloadScheduler : IDisposable
+{
+    event Action<WorkloadSchedulerSnapshot>? SnapshotUpdated;
+
+    void ConfigureLimits(
+        int maxNonCriticalConcurrency,
+        GracefulDegradationLevel degradationLevel,
+        bool isGamingLoadGuardActive,
+        double uiDispatcherLatencyMs = 0,
+        double networkThroughputKbps = 0);
+
+    WorkloadSchedulerSnapshot GetSnapshot();
+
+    Task<WorkloadTaskResult<bool>> EnqueueAsync(
+        WorkloadTaskOptions options,
+        Func<CancellationToken, Task> work,
+        CancellationToken ct = default);
+
+    Task<WorkloadTaskResult<T>> EnqueueAsync<T>(
+        WorkloadTaskOptions options,
+        Func<CancellationToken, Task<T>> work,
+        CancellationToken ct = default);
+
+    bool CancelByKey(string taskKey);
+    Task ShutdownGracefullyAsync(TimeSpan? waitTimeout = null);
+}
+
+public interface IInternalLoadTestEngine
+{
+    Task<LoadStressTestReport> RunSyntheticStressTestAsync(
+        Func<Task<double>>? measureUiDispatcherLatencyMsAsync = null,
+        IProgress<string>? progress = null,
+        CancellationToken ct = default);
+}
+

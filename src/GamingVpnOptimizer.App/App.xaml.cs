@@ -293,8 +293,22 @@ public partial class App : Application
                 if ((DateTimeOffset.UtcNow - lastAutoUpdateCheck) < TimeSpan.FromMinutes(10)) return;
                 lastAutoUpdateCheck = DateTimeOffset.UtcNow;
 
-                var updateSvc = _serviceProvider.GetRequiredService<IAppUpdateService>();
-                var info = await updateSvc.CheckForUpdatesAsync();
+                var scheduler = _serviceProvider.GetRequiredService<IWorkloadScheduler>();
+                var scheduled = await scheduler.EnqueueAsync(
+                    new WorkloadTaskOptions
+                    {
+                        TaskKey = "auto-update-check",
+                        DisplayName = "Background Update Check",
+                        Priority = WorkloadPriority.LowBackground,
+                        PauseDuringActiveGaming = true,
+                        Timeout = TimeSpan.FromSeconds(20)
+                    },
+                    token => _serviceProvider.GetRequiredService<IAppUpdateService>().CheckForUpdatesAsync(token));
+
+                if (!scheduled.Succeeded || scheduled.Value is null || !scheduled.Value.IsUpdateAvailable)
+                    return;
+
+                var info = scheduled.Value;
                 if (info.IsUpdateAvailable)
                 {
                     Dispatcher.BeginInvoke(() =>
@@ -478,6 +492,13 @@ public partial class App : Application
                 var importMgr = _serviceProvider.GetService<IConfigurationImportManager>();
                 importMgr?.Dispose();
 
+                var scheduler = _serviceProvider.GetService<IWorkloadScheduler>();
+                if (scheduler is not null)
+                {
+                    await scheduler.ShutdownGracefullyAsync(TimeSpan.FromSeconds(1.5));
+                    scheduler.Dispose();
+                }
+
                 var roblox = _serviceProvider.GetService<IRobloxMonitorService>();
                 roblox?.StopMonitoring();
 
@@ -505,6 +526,8 @@ public partial class App : Application
         services.AddSingleton(redactor);
         services.AddSingleton<ISecretStore>(_ => new WindowsCredentialSecretStore(paths.VaultDirectory));
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
+        services.AddSingleton<IWorkloadScheduler>(_ => new GamingVpnOptimizer.Core.Services.AdaptiveWorkloadScheduler(maxQueueCapacity: 32, initialNonCriticalConcurrency: 4));
+        services.AddSingleton<IInternalLoadTestEngine, InternalLoadTestEngine>();
 
         // Data Layer
         services.AddSingleton<SqliteDatabaseContext>();

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -23,6 +24,7 @@ public sealed class AdaptiveRuntimeController : IDisposable
     private readonly ISettingsStore _settingsStore;
     private readonly IVpnEngine _vpnEngine;
     private readonly IRobloxMonitorService _robloxMonitor;
+    private readonly IWorkloadScheduler _scheduler;
     private readonly ResourcePressureHysteresisTracker _pressureTracker = new();
     private readonly DispatcherTimer _selfMonitorTimer;
 
@@ -31,6 +33,10 @@ public sealed class AdaptiveRuntimeController : IDisposable
     private long _prevSysIdle;
     private long _prevSysKernel;
     private long _prevSysUser;
+    private long _prevNetBytes;
+    private DateTimeOffset _prevNetSampleUtc;
+    private double _lastNetworkThroughputKbps;
+    private double _lastUiDispatcherLatencyMs;
     private double _peakAppMemoryMb;
     private int? _customScanConcurrency;
     private int? _customMonitorIntervalSec;
@@ -52,12 +58,14 @@ public sealed class AdaptiveRuntimeController : IDisposable
         IAdaptivePerformanceService perfService,
         ISettingsStore settingsStore,
         IVpnEngine vpnEngine,
-        IRobloxMonitorService robloxMonitor)
+        IRobloxMonitorService robloxMonitor,
+        IWorkloadScheduler scheduler)
     {
         _perfService = perfService;
         _settingsStore = settingsStore;
         _vpnEngine = vpnEngine;
         _robloxMonitor = robloxMonitor;
+        _scheduler = scheduler;
 
         EffectiveTuning = AdaptivePerformanceEngine.ComputeEffectiveTuning(
             ActiveProfile, isWindowHiddenOrMinimized: false, isPressureThrottled: false);
@@ -228,6 +236,8 @@ public sealed class AdaptiveRuntimeController : IDisposable
             var (availRamGb, memUsagePct) = ReadQuickSystemMemory();
             double sysCpuPct = ReadQuickSystemCpuPercent();
             double sysDiskUsedPct = ReadQuickSystemDiskUsedPercent();
+            double netKbps = ReadQuickNetworkThroughputKbps();
+            _lastNetworkThroughputKbps = netKbps;
 
             bool prevThrottle = _pressureTracker.IsPressureThrottleActive;
             var level = _pressureTracker.EvaluateSample(
@@ -244,11 +254,13 @@ public sealed class AdaptiveRuntimeController : IDisposable
                     _pressureTracker.IsPressureThrottleActive, _pressureTracker.StatusSummary);
             }
 
-            // Count active background loops honestly
-            int bgTasks = 2; // Theme kernel watcher + Adaptive self-monitor
-            if (_vpnEngine.CurrentStatus.State == ConnectionState.Connected) bgTasks++;
-            if (_robloxMonitor.CurrentStatus.IsRobloxRunning) bgTasks++;
-            if (!_isWindowHiddenOrMinimized && EffectiveTuning.PassiveNetworkMonitoringEnabled) bgTasks++;
+            // Compute Graceful Degradation Level (Section 2 & 7) and sync bounded Task Scheduler limits
+            bool robloxRunning = _robloxMonitor.CurrentStatus.IsRobloxRunning;
+            GracefulDegradationLevel degradation = _pressureTracker.IsPressureThrottleActive
+                ? GracefulDegradationLevel.StrictPreservation
+                : (robloxRunning || level == ResourcePressureLevel.Elevated || _isWindowHiddenOrMinimized
+                    ? GracefulDegradationLevel.ReducedBackground
+                    : GracefulDegradationLevel.None);
 
             var tuning = AdaptivePerformanceEngine.ComputeEffectiveTuning(
                 ActiveProfile,
@@ -256,6 +268,27 @@ public sealed class AdaptiveRuntimeController : IDisposable
                 _pressureTracker.IsPressureThrottleActive,
                 _customScanConcurrency,
                 _customMonitorIntervalSec);
+
+            int effectiveSchedulerConcurrency = degradation switch
+            {
+                GracefulDegradationLevel.StrictPreservation => 1,
+                GracefulDegradationLevel.ReducedBackground => Math.Min(2, tuning.MaxServerScanConcurrency),
+                _ => Math.Min(6, tuning.MaxServerScanConcurrency)
+            };
+
+            _scheduler.ConfigureLimits(
+                effectiveSchedulerConcurrency,
+                degradation,
+                isGamingLoadGuardActive: robloxRunning,
+                uiDispatcherLatencyMs: _lastUiDispatcherLatencyMs,
+                networkThroughputKbps: netKbps);
+
+            // Count active background loops + live scheduler workers honestly
+            var schedSnap = _scheduler.GetSnapshot();
+            int bgTasks = 2 + schedSnap.RunningNonCriticalCount + schedSnap.RunningCriticalCount;
+            if (_vpnEngine.CurrentStatus.State == ConnectionState.Connected) bgTasks++;
+            if (robloxRunning) bgTasks++;
+            if (!_isWindowHiddenOrMinimized && tuning.PassiveNetworkMonitoringEnabled) bgTasks++;
 
             return (new AppSelfTelemetrySnapshot
             {
@@ -276,6 +309,8 @@ public sealed class AdaptiveRuntimeController : IDisposable
         });
 
         LatestTelemetry = snapshot.Item1;
+        // Measure real UI Dispatcher round-trip responsiveness (non-blocking)
+        _ = MeasureUiDispatcherResponsivenessAsync();
         if (snapshot.throttleChanged)
         {
             RecomputeAndBroadcastTuning();
@@ -283,6 +318,54 @@ public sealed class AdaptiveRuntimeController : IDisposable
 
         TelemetryUpdated?.Invoke(LatestTelemetry);
         return LatestTelemetry;
+    }
+
+    public async Task<double> MeasureUiDispatcherResponsivenessAsync()
+    {
+        var app = Application.Current;
+        if (app is null) return 0;
+        var sw = Stopwatch.StartNew();
+        try
+        {
+            await app.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
+            sw.Stop();
+            _lastUiDispatcherLatencyMs = Math.Round(sw.Elapsed.TotalMilliseconds, 1);
+            return _lastUiDispatcherLatencyMs;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private double ReadQuickNetworkThroughputKbps()
+    {
+        try
+        {
+            long totalBytes = 0;
+            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+                    continue;
+                var stats = ni.GetIPv4Statistics();
+                totalBytes += stats.BytesReceived + stats.BytesSent;
+            }
+
+            var now = DateTimeOffset.UtcNow;
+            if (_prevNetBytes == 0)
+            {
+                _prevNetBytes = totalBytes;
+                _prevNetSampleUtc = now;
+                return 0;
+            }
+
+            double dtSec = Math.Max(0.25, (now - _prevNetSampleUtc).TotalSeconds);
+            long delta = Math.Max(0, totalBytes - _prevNetBytes);
+            _prevNetBytes = totalBytes;
+            _prevNetSampleUtc = now;
+            return Math.Round((delta / 1024.0) / dtSec, 1);
+        }
+        catch { return 0; }
     }
 
     /// <summary>

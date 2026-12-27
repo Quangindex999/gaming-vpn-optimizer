@@ -383,4 +383,12 @@
     <sys:String x:Key="ProtonGuideBody">1. Nếu bạn mới bắt đầu, hãy dùng Gói Miễn Phí (Free Plan) tại account.protonvpn.com/downloads. Nếu bạn đã có tài khoản Proton trả phí (Plus / Unlimited / Secure Core), ứng dụng hỗ trợ đầy đủ cả Free và Trả phí mà không hề giới hạn.&#x0a;2. Chọn WireGuard (khuyên dùng chơi game) hoặc OpenVPN, rồi tải xuống các máy chủ mà tài khoản của bạn được cấp quyền truy cập (ví dụ: Singapore, Nhật Bản, hoặc các máy chủ trả phí / Secure Core).&#x0a;3. Gaming VPN Optimizer sẽ tự động phát hiện, kiểm tra hợp lệ và nhập file .conf / .ovpn vào kho mã hóa DPAPI để Smart Connect sử dụng ngay — tuyệt đối không yêu cầu nhập mật khẩu Proton.</sys:String>
     <sys:String x:Key="ProtonEmptyOnboarding">Người dùng mới có thể bắt đầu với Gói Miễn Phí (Free Plan) của Proton VPN, đồng thời hỗ trợ đầy đủ tài khoản Trả phí. Nhấn 'Tải Cấu Hình Từ Proton' để tải file WireGuard (.conf) hoặc OpenVPN (.ovpn) thuộc quyền tài khoản của bạn — ứng dụng sẽ tự phát hiện và kiểm tra hợp lệ.</sys:String>
 
+    <!-- v2.4.0: Điều Phối Tải Thích Ứng & Stress Test Nội Bộ -->
+    <sys:String x:Key="PerfTabLoadManagement">Điều Phối Tải &amp; Stress Test</sys:String>
+    <sys:String x:Key="LoadSchedulerTitle">Bộ Lập Lịch Tác Vụ Có Giới Hạn &amp; Suy Giảm Êm Ái</sys:String>
+    <sys:String x:Key="LoadPriorityNote">Chính sách ưu tiên: Làn ưu tiên cao nhất luôn dành riêng cho VPN Tunnel, Kill Switch, Toàn vẹn định tuyến, Tự kết nối lại và Kết nối Roblox đang chơi. Quét máy chủ, Speed Test và kiểm tra cập nhật tự động hoãn hoặc giảm luồng khi quá tải mà không bao giờ tắt ứng dụng người dùng.</sys:String>
+    <sys:String x:Key="StressTestTitle">Kiểm Thử Chịu Tải Nội Bộ (Chỉ Chạy Khi Bạn Bấm)</sys:String>
+    <sys:String x:Key="BtnRunStressTest">Chạy Stress Test Nội Bộ</sys:String>
+    <sys:String x:Key="BtnCancelStress">Hủy</sys:String>
+
 </ResourceDictionary>

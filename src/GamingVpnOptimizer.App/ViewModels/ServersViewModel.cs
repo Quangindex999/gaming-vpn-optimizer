@@ -25,6 +25,8 @@ public sealed partial class ServersViewModel : ObservableObject
     private readonly IVpnProviderAdapter _providerAdapter;
     private readonly IConfigurationImportManager _importManager;
     private readonly IWireGuardEngineManager _wireGuardManager;
+    private readonly IWorkloadScheduler _scheduler;
+    private readonly AdaptiveRuntimeController _adaptiveController;
     private readonly LocalizationService _localization;
 
     private List<VpnServer> _allServers = new();
@@ -80,6 +82,8 @@ public sealed partial class ServersViewModel : ObservableObject
         IVpnProviderAdapter providerAdapter,
         IConfigurationImportManager importManager,
         IWireGuardEngineManager wireGuardManager,
+        IWorkloadScheduler scheduler,
+        AdaptiveRuntimeController adaptiveController,
         LocalizationService localization)
     {
         _serverRepo = serverRepo;
@@ -91,6 +95,8 @@ public sealed partial class ServersViewModel : ObservableObject
         _providerAdapter = providerAdapter;
         _importManager = importManager;
         _wireGuardManager = wireGuardManager;
+        _scheduler = scheduler;
+        _adaptiveController = adaptiveController;
         _localization = localization;
 
         _vpnEngine.StatusChanged += (_, st) =>
@@ -830,12 +836,30 @@ public sealed partial class ServersViewModel : ObservableObject
         try
         {
             var settings = await _settingsStore.LoadAsync();
+            settings.SmartConnect.MaxScanConcurrency = _adaptiveController.EffectiveTuning.MaxServerScanConcurrency;
             var progress = new Progress<SmartConnectProgress>(p =>
             {
                 StatusBanner = $"{p.Phase} ({p.TestedServers}/{p.TotalServers}) — {p.DetailMessage}";
             });
 
-            await _selector.ScanAndRankServersAsync(_allServers, settings.SmartConnect, progress);
+            var res = await _scheduler.EnqueueAsync(
+                new WorkloadTaskOptions
+                {
+                    TaskKey = "server-scan-all",
+                    DisplayName = $"Server Scan ({_allServers.Count} servers)",
+                    Priority = WorkloadPriority.BackgroundScan,
+                    CancelPreviousWithSameKey = true,
+                    PauseDuringActiveGaming = true,
+                    Timeout = TimeSpan.FromMinutes(2)
+                },
+                token => _selector.ScanAndRankServersAsync(_allServers, settings.SmartConnect, progress, token));
+
+            if (res.Status == WorkloadSubmissionStatus.DeferredForGaming)
+            {
+                StatusBanner = "Background server scan deferred while Roblox is actively running to protect gaming ping.";
+                return;
+            }
+
             await LoadAsync();
             StatusBanner = $"Live measurement completed for {_allServers.Count} server(s).";
         }

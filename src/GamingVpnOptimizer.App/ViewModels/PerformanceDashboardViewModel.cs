@@ -15,9 +15,12 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
     private readonly IAdaptivePerformanceService _perfService;
     private readonly IWindowsOptimizerService _winOptimizer;
     private readonly AdaptiveRuntimeController _adaptiveController;
+    private readonly IWorkloadScheduler _scheduler;
+    private readonly IInternalLoadTestEngine _loadTestEngine;
     private readonly LocalizationService _localization;
 
     private List<EnhancedStartupAppItem> _allStartupApps = new();
+    private CancellationTokenSource? _stressCts;
     private bool _suppressProfileSync;
 
     public IReadOnlyList<AdaptivePerformanceProfile> AvailableProfiles { get; } = Enum.GetValues<AdaptivePerformanceProfile>();
@@ -29,6 +32,14 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
     public ObservableCollection<string> MemorySuggestions { get; } = new();
     public ObservableCollection<StorageOptimizationDriveInfo> StorageDrives { get; } = new();
     public ObservableCollection<CleanupCategoryItem> CleanupCategories { get; } = new();
+    public ObservableCollection<LoadStressScenarioResult> StressTestScenarios { get; } = new();
+
+    // v2.4.0: Workload Scheduler & Opt-In Synthetic Stress Test
+    [ObservableProperty] private WorkloadSchedulerSnapshot _schedulerSnapshot = new();
+    [ObservableProperty] private bool _isStressTestRunning;
+    [ObservableProperty] private string _stressTestProgressText = "Opt-in only: never runs automatically on startup or in the background.";
+    [ObservableProperty] private string _stressTestSummaryText = "Click 'Run Internal Stress Test' to verify bounded queues, VPN priority, backoff recovery, and UI responsiveness using isolated synthetic workloads.";
+    [ObservableProperty] private LoadStressTestReport? _latestStressReport;
 
     // Profile & Hardware (Module 1)
     [ObservableProperty] private AdaptivePerformanceProfile _selectedProfile = AdaptivePerformanceProfile.Balanced;
@@ -62,15 +73,24 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
         IAdaptivePerformanceService perfService,
         IWindowsOptimizerService winOptimizer,
         AdaptiveRuntimeController adaptiveController,
+        IWorkloadScheduler scheduler,
+        IInternalLoadTestEngine loadTestEngine,
         LocalizationService localization)
     {
         _perfService = perfService;
         _winOptimizer = winOptimizer;
         _adaptiveController = adaptiveController;
+        _scheduler = scheduler;
+        _loadTestEngine = loadTestEngine;
         _localization = localization;
 
         _adaptiveController.TuningChanged += OnTuningChanged;
         _adaptiveController.TelemetryUpdated += OnTelemetryUpdated;
+        _scheduler.SnapshotUpdated += snap =>
+        {
+            Application.Current?.Dispatcher.BeginInvoke(() => SchedulerSnapshot = snap);
+        };
+        SchedulerSnapshot = _scheduler.GetSnapshot();
 
         _localization.LanguageChanged += _ =>
         {
@@ -478,5 +498,63 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    [RelayCommand]
+    private async Task RunInternalStressTestAsync()
+    {
+        if (IsStressTestRunning) return;
+
+        var confirm = MessageBox.Show(
+            "Run the internal SYNTHETIC Load Stress Test?\n\n" +
+            "• Tests concurrent server scans, 50-file batch config parsing, bounded queue saturation, disconnect backoff, high-CPU/low-RAM degradation, and UI Dispatcher responsiveness.\n" +
+            "• Strictly synthetic & isolated (does not flood external servers, does not disrupt active VPN tunnels, cleans up temporary test files automatically).\n" +
+            "• Never runs automatically — only runs when you confirm.",
+            "Confirm Internal Synthetic Stress Test",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        _stressCts = new CancellationTokenSource();
+        IsStressTestRunning = true;
+        StressTestScenarios.Clear();
+        StressTestProgressText = "Starting synthetic load stress test...";
+
+        try
+        {
+            var progress = new Progress<string>(msg => StressTestProgressText = msg);
+            var report = await Task.Run(() => _loadTestEngine.RunSyntheticStressTestAsync(
+                () => _adaptiveController.MeasureUiDispatcherResponsivenessAsync(),
+                progress,
+                _stressCts.Token));
+
+            LatestStressReport = report;
+            foreach (var sc in report.Scenarios)
+                StressTestScenarios.Add(sc);
+
+            StressTestProgressText = report.AllScenariosPassed
+                ? $"{report.ClassificationBanner} — ALL {report.Scenarios.Count}/{report.Scenarios.Count} SCENARIOS PASSED"
+                : $"{report.ClassificationBanner} — {report.Scenarios.Count(s => s.Passed)}/{report.Scenarios.Count} passed";
+
+            StressTestSummaryText =
+                $"CPU Peak: {report.CpuPeakPercent:F1}% · RAM Peak: {report.RamPeakMb:F1} MB · Peak Queue: {report.PeakQueueLength} · Total Time: {report.TotalCompletionTimeMs:F0} ms\n" +
+                $"UI Responsiveness: avg {report.UiResponsivenessAvgMs:F1} ms (max {report.UiResponsivenessMaxMs:F1} ms) · Throughput: {report.SyntheticThroughputOpsPerSec:F1} ops/s · VPN Priority Preserved: {report.VpnPriorityPreserved} · Graceful Degradation: {report.GracefulDegradationVerified}";
+
+            SchedulerSnapshot = _scheduler.GetSnapshot();
+        }
+        catch (OperationCanceledException)
+        {
+            StressTestProgressText = "Synthetic stress test cancelled by user.";
+        }
+        finally
+        {
+            IsStressTestRunning = false;
+            _stressCts?.Dispose();
+            _stressCts = null;
+        }
+    }
+
+    [RelayCommand]
+    private void CancelInternalStressTest() => _stressCts?.Cancel();
 }
 

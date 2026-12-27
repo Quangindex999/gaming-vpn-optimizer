@@ -1,6 +1,6 @@
 # Gaming VPN Optimizer — Feature Verification & QA Test Report
 
-**Build Version**: `2.3.0` (Release x64, Self-Contained .NET 10 WPF)
+**Build Version**: `2.4.0` (Release x64, Self-Contained .NET 10 WPF)
 **Host Test Environment**: Windows 11 26H2 (Build 26300) x64 · 12th Gen Intel(R) Core(TM) i5-12450H (8C/12T) · 15.7 GB RAM · NVIDIA GeForce RTX 3050 Laptop GPU (4.0 GB VRAM) + Intel UHD Graphics · NVMe SSD (284.8 GB) · MediaTek Wi-Fi 6 MT7921 (`Driver 3.6.0.1434`) · AC Power · Standard User Account · .NET SDK 10.0.404 · Inno Setup 6.7.3
 
 ---
@@ -22,6 +22,8 @@ Every feature is classified strictly using required statuses (`Tested`, `Impleme
 | **Module 3 (v2.2.0): Memory Diagnostics** | Native `GlobalMemoryStatusEx` + `GetPerformanceInfo` (Installed/Available/Used RAM, Page File status, System Commit, Top Memory Apps, App Self-Check & Leak Guard) | **Tested** | Verified live on host (`7.3 / 15.7 GB`, `Available 8.4 GB`, Windows-managed Page File preserved). No forced RAM cleaners or auto-termination. |
 | **Module 4 (v2.2.0): Storage Optimization** | Per-drive `HDD` / `SSD` / `NVMe` & Health Detection, Allowlisted Safe Temp & Rotated App Log/Cache Cleanup, Windows-native `Optimize-Volume` (`ReTrim` for SSD/NVMe; never indiscriminate SSD defrag) | **Tested (Read-Only/Scan) / Implemented (Optimize-Volume Write)** | Media-type parser & live NVMe detection verified on host; allowlist cleanup safety tested; `Optimize-Volume` requires interactive Admin UAC. |
 | **Modules 6–8 (v2.2.0): Adaptive Runtime Engine & Performance Overview** | Lazy Page Loading, Lite/Balanced/Performance Runtime Caps, Minimized/Tray Throttling, Hysteresis Resource Pressure Detector (3-tick trigger / 4-tick release), Dedicated Performance Overview Dashboard, Repeatable Local Overhead Benchmark | **Tested** | Verified by `AdaptiveRuntimeTuning` & `ResourcePressureTracker` unit tests, lazy navigation QA capture (25 pages), and live Performance Overview telemetry (`VPN Tunnel Priority: Protected`). |
+| **Module 1 (v2.4.0): Adaptive Load Management & Priority Scheduler** | Bounded Priority `AdaptiveWorkloadScheduler`, Dedicated `CriticalVpn` & `ActiveGaming` Fast-Lane, Duplicate Prevention, Obsolete Scan Cancellation, Timeout + Exponential Backoff Retries, Graceful Shutdown, NIC Throughput + UI Dispatcher Latency Monitoring, Roblox Gaming Load Guard, VPN Reconnect Backoff | **Tested** | Verified by 5 xUnit tests in `AdaptiveLoadManagementTests` (bounded queue overflow rejection while VPN fast-lane completes immediately, duplicate speed-test guard, obsolete scan cancellation, exponential backoff, active gaming deferral, and graceful shutdown). |
+| **Module 2 (v2.4.0): Internal Opt-In Synthetic Stress Test** | 6 Isolated Synthetic Stress Scenarios (Concurrent Scans, 50-Config Batch Parse, Bounded Queue Saturation, Disconnect Backoff, High CPU/Low RAM Degradation & VPN Priority, UI Responsiveness Burst), Strictly Opt-In with Confirmation & Synthetic Classification Banner | **Tested** | Verified by `InternalLoadTestEngine_ExecutesAllSyntheticStressScenariosCleanlyAndLabelsSynthetic` (6/6 synthetic scenarios pass; explicitly labeled distinct from real-world performance; never runs automatically). |
 | **Module 1 (v2.3.0): Proton VPN Assisted Integration & Automatic Import** | Dedicated `ProtonVpnProviderAdapter`, `ConfigurationImportManager` Downloads Watcher, Safe Preview (zero PrivateKey exposure), Duplicate Guard, Batch Folder Import, Re-import/Replace, Disable/Enable, Vault Validation, DPAPI Encrypted Backup/Restore & Current-User NTFS ACLs | **Tested** | Verified by `ProviderAndWireGuardTests` (new WG/OVPN import, duplicate block, invalid/missing files, live `FileSystemWatcher` detection, DPAPI backup with zero plaintext secrets, restore, restart persistence, and Smart Connect fallback). Live tunnel activation requires interactive Admin UAC. |
 | **Module 2 (v2.3.0): Automatic WireGuard Engine Management** | WireGuard Detection & Version Extraction, Official HTTPS Origin Allowlist (`download.wireguard.com`), Native `WinVerifyTrust` Authenticode + X.509 Publisher Check, UAC-Elevated Install (`runas`), Active VPN Preservation Guard, Update Check & Repair Diagnostics | **Tested (Detection/Security Guards) / Implemented (Interactive UAC Install)** | Verified live WireGuard detection (`C:\Program Files\WireGuard\wireguard.exe`) and URL/signature guards in `ProviderAndWireGuardTests`; actual installer execution requires interactive UAC approval. |
 | **Laptop Wi-Fi Optimizer & Admin UAC** | 14-Field Wi-Fi Diagnostics, Band & Channel Analysis, Dynamic Driver Properties, `asInvoker` + UAC Recommendation Dialog + Authenticated Elevated Helper | **Tested (Read-Only) / Implemented (UAC Write)** | Verified live on MediaTek MT7921 (`Driver 3.6.0.1434`); UAC write actions require interactive user consent. |
@@ -46,18 +48,19 @@ Per mandatory verification rules, no benchmark results are invented and physical
 ## 3. Automated Test Suite Results (`dotnet test`)
 
 - **Command**: `dotnet test d:\vpn_app\tests\GamingVpnOptimizer.Tests\GamingVpnOptimizer.Tests.csproj --configuration Release --no-build --verbosity normal`
-- **Result**: **44 Passed / 0 Failed / 0 Skipped**
+- **Result**: **49 Passed / 0 Failed / 0 Skipped**
 - **Covered Suites**:
   - `VpnCoreAndParsersTests` (9 tests)
   - `SecurityAndStorageTests` (4 tests)
   - `ScoringNetworkRobloxOptimizerTests` (6 tests)
   - `AdvancedWindowsWifiOptimizerTests` (13 tests)
   - `AdaptivePerformanceOptimizerTests` (7 tests)
-  - `ProviderAndWireGuardTests` (5 comprehensive multi-scenario tests covering Proton Free + Paid + Secure Core configs without restriction, WireGuard/OpenVPN import, duplicates, invalid/missing configs, Downloads `FileSystemWatcher`, DPAPI backup/restore, restart persistence, Smart Connect fallback, and WireGuard installation/origin checks)
+  - `ProviderAndWireGuardTests` (5 tests)
+  - `AdaptiveLoadManagementTests` (5 tests — bounded queue + VPN fast-lane, duplicate & obsolete cancellation, timeout/backoff/gaming guard, graceful shutdown, and 6-scenario synthetic stress test)
 
 ---
 
 ## 4. Release Build & Installer Artifact
 
 - **Standalone Publish**: `publish\win-x64\GamingVpnOptimizer.exe` (Self-contained `.NET 10` Windows x64)
-- **Installer Artifact**: `dist\GamingVpnOptimizer-Setup-2.3.0-x64.exe` (compiled with Inno Setup 6.7.3; older `2.2.0` installer automatically removed by `scripts\build-release.ps1`).
+- **Installer Artifact**: `dist\GamingVpnOptimizer-Setup-2.4.0-x64.exe` (compiled with Inno Setup 6.7.3; older `2.3.0` installer automatically removed by `scripts\build-release.ps1`).
