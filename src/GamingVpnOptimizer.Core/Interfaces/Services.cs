@@ -218,6 +218,80 @@ public interface IWindowsOptimizerService
     OptimizationExecutionResult SetUserStartupAppEnabled(string appName, bool enabled);
     Task<TcpIpDiagnosticsReport> CaptureTcpIpDiagnosticsAsync(CancellationToken ct = default);
     Task<OptimizationExecutionResult> ExecuteNetworkResetAsync(CancellationToken ct = default);
+
+    // Module 1: Advanced Windows Performance, Laptop Power, System Cleanup & Reports
+    Task<SystemResourceSnapshot> CaptureResourceSnapshotAsync(CancellationToken ct = default);
+    Task<PowerStatusSnapshot> GetPowerStatusAsync(CancellationToken ct = default);
+    Task<OptimizationExecutionResult> ApplyLaptopPowerProfileAsync(
+        LaptopPowerProfileType profile,
+        bool explicitBatteryConsent = false,
+        CancellationToken ct = default);
+    Task<OptimizationExecutionResult> RestorePreviousPowerPlanAsync(CancellationToken ct = default);
+    Task<CleanupScanResult> ScanSafeCleanupAsync(CancellationToken ct = default);
+    Task<CleanupExecutionReport> ExecuteSafeCleanupAsync(IEnumerable<string> selectedCategoryIds, CancellationToken ct = default);
+    IReadOnlyList<StorageDriveInfo> GetStorageDiagnostics();
+    Task<WindowsUpdateStatusInfo> GetWindowsUpdateStatusAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<DeviceDriverInfo>> GetKeyDeviceDriversAsync(CancellationToken ct = default);
+    Task<OptimizationReport> GenerateOptimizationReportAsync(
+        IReadOnlyList<OptimizationReportEntry> originalSnapshot,
+        IReadOnlyList<OptimizationReportEntry> appliedChanges,
+        IReadOnlyList<OptimizationReportEntry> rollbackResults,
+        string? wifiSummary = null,
+        CancellationToken ct = default);
+}
+
+public interface IWifiOptimizerService
+{
+    Task<WifiAdapterDiagnostics> GetWifiDiagnosticsAsync(CancellationToken ct = default);
+    Task<WifiMonitorSample> SampleWifiRealtimeAsync(
+        WifiAdapterDiagnostics? currentDiag = null,
+        bool isRobloxRunning = false,
+        CancellationToken ct = default);
+    Task<WifiChannelAnalysisReport> ScanAndAnalyzeChannelsAsync(
+        WifiAdapterDiagnostics? currentDiag = null,
+        CancellationToken ct = default);
+    WifiBandRecommendation ComputeBandRecommendation(
+        WifiAdapterDiagnostics diag,
+        WifiChannelAnalysisReport? channelReport = null);
+    Task<IReadOnlyList<WifiAdvancedSettingItem>> GetSupportedAdapterSettingsAsync(
+        string interfaceName,
+        CancellationToken ct = default);
+    Task<(OptimizationExecutionResult Result, RepeatedLatencyStats? PostChangeTest)> ApplyAdapterSettingAsync(
+        string interfaceName,
+        WifiAdvancedSettingItem setting,
+        string newDisplayValue,
+        CancellationToken ct = default);
+    Task<(OptimizationExecutionResult Result, RepeatedLatencyStats? PostChangeTest)> RestoreAdapterSettingAsync(
+        string interfaceName,
+        string registryKeyword,
+        CancellationToken ct = default);
+    Task<IReadOnlyList<OptimizationExecutionResult>> RestoreAllWifiAdapterDefaultsAsync(
+        string interfaceName,
+        CancellationToken ct = default);
+    Task<(IReadOnlyList<OptimizationExecutionResult> Results, RepeatedLatencyStats? PostChangeTest)> ApplyWifiGamingProfileAsync(
+        string interfaceName,
+        WifiGamingProfileType profile,
+        bool isOnAcPower,
+        bool explicitBatteryConsent = false,
+        CancellationToken ct = default);
+    Task<WifiGamingDiagnosticsReport> RunGamingNetworkDiagnosticsAsync(
+        WifiAdapterDiagnostics diag,
+        bool isVpnConnected,
+        string? activeVpnServerName,
+        string? vpnEndpointHost,
+        int vpnEndpointPort,
+        int probeCount = 8,
+        CancellationToken ct = default);
+}
+
+public interface IElevationService
+{
+    bool IsElevatedAdministrator { get; }
+    bool TryRelaunchElevated(string[]? preserveArgs = null, Action? beforeExitCleanup = null);
+    Task<ElevatedOperationResponse> ExecutePrivilegedOperationAsync(
+        string operation,
+        Dictionary<string, string> parameters,
+        CancellationToken ct = default);
 }
 
 public interface IAppUpdateService

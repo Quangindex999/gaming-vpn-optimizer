@@ -32,6 +32,15 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        // Headless single-operation Elevated Helper mode (--elevated-helper <pipeName> <tokenFile>)
+        if (e.Args.Length >= 3 && e.Args[0].Equals("--elevated-helper", StringComparison.OrdinalIgnoreCase))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            int code = await ElevatedHelperHost.RunAsync(e.Args[1], e.Args[2]);
+            Shutdown(code);
+            return;
+        }
+
         // Single-instance check: if already running (e.g. minimized in tray), wake existing window and exit cleanly
         _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out bool isFirstInstance);
         if (!isFirstInstance)
@@ -86,6 +95,47 @@ public partial class App : Application
 
         var settingsStore = _serviceProvider.GetRequiredService<ISettingsStore>();
         var settings = await settingsStore.LoadAsync();
+        var localization = _serviceProvider.GetRequiredService<LocalizationService>();
+        localization.ApplyLanguage(settings.Language);
+
+        // Module 3: Administrator Access Recommendation & UAC startup preference (never bypasses UAC)
+        var elevationService = _serviceProvider.GetRequiredService<IElevationService>();
+        bool isRelaunchAttempt = e.Args.Any(a => a.Equals("--elevated-relaunch", StringComparison.OrdinalIgnoreCase));
+        if (!elevationService.IsElevatedAdministrator && !isRelaunchAttempt)
+        {
+            bool shouldPromptElevation = settings.AlwaysRequestAdminOnStartup ||
+                (settings.RememberAdminPreference && settings.PreferredAdminChoice == AdminPermissionChoice.RunAsAdministrator);
+
+            if (!shouldPromptElevation && !settings.HasSeenAdminRecommendationDialog)
+            {
+                var adminDlg = new AdminRecommendationDialog();
+                adminDlg.ShowDialog();
+
+                settings.HasSeenAdminRecommendationDialog = true;
+                settings.RememberAdminPreference = adminDlg.RememberPreference;
+                settings.PreferredAdminChoice = adminDlg.RememberPreference
+                    ? adminDlg.SelectedChoice
+                    : AdminPermissionChoice.AskEveryTime;
+                await settingsStore.SaveAsync(settings);
+
+                shouldPromptElevation = adminDlg.SelectedChoice == AdminPermissionChoice.RunAsAdministrator;
+            }
+
+            if (shouldPromptElevation)
+            {
+                bool launched = elevationService.TryRelaunchElevated(e.Args, ReleaseSingleInstanceForRelaunch);
+                if (launched)
+                {
+                    Log.Information("Relaunching Gaming VPN Optimizer with Windows UAC elevation.");
+                    Shutdown(0);
+                    return;
+                }
+
+                // UAC cancelled or failed: re-acquire mutex and continue cleanly in limited-permission mode
+                _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out _);
+                Log.Information("Administrator UAC prompt cancelled; continuing in standard user mode.");
+            }
+        }
 
         var robloxMonitor = _serviceProvider.GetRequiredService<IRobloxMonitorService>();
         robloxMonitor.StartMonitoring();
@@ -142,6 +192,7 @@ public partial class App : Application
 
         mainVm.Settings.UpdateAvailablePrompt = openUpdateDialog;
         mainVm.About.UpdateAvailablePrompt = openUpdateDialog;
+        mainVm.Settings.ReleaseSingleInstanceBeforeRelaunch = ReleaseSingleInstanceForRelaunch;
 
         // If MinimizeToTrayOnClose is disabled and window closes normally, exit app
         _mainWindow.Closed += (_, _) => Shutdown(0);
@@ -183,6 +234,13 @@ public partial class App : Application
         }
 
         Log.Information("Gaming VPN Optimizer started cleanly (StartMinimized={StartMinimized}).", startMinimized);
+    }
+
+    private void ReleaseSingleInstanceForRelaunch()
+    {
+        try { _singleInstanceMutex?.ReleaseMutex(); } catch { }
+        try { _singleInstanceMutex?.Dispose(); } catch { }
+        _singleInstanceMutex = null;
     }
 
     private void StartWakeListener()
@@ -268,10 +326,12 @@ public partial class App : Application
         services.AddSingleton<ISmartServerSelector, SmartServerSelector>();
         services.AddSingleton<IVpnEngine, VpnConnectionManager>();
 
-        // Roblox & Optimizer Layers
+        // Roblox, Optimizer & Elevation Layers
         services.AddSingleton<IRobloxMonitorService, RobloxMonitorService>();
         services.AddSingleton<IRobloxAccessibilityService, RobloxAccessibilityService>();
         services.AddSingleton<IWindowsOptimizerService, WindowsOptimizerService>();
+        services.AddSingleton<IWifiOptimizerService, WifiOptimizerService>();
+        services.AddSingleton<IElevationService, WindowsElevationService>();
 
         // UI Services & ViewModels
         services.AddSingleton<LocalizationService>();
@@ -283,6 +343,7 @@ public partial class App : Application
         services.AddSingleton<NetworkLabViewModel>();
         services.AddSingleton<RobloxModeViewModel>();
         services.AddSingleton<WindowsOptimizerViewModel>();
+        services.AddSingleton<WifiOptimizerViewModel>();
         services.AddSingleton<ProfilesViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();

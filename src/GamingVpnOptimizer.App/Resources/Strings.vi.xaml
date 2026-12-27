@@ -244,4 +244,74 @@
     <sys:String x:Key="SetAutoCheckUpdates">Tự động kiểm tra cập nhật khi mở ứng dụng</sys:String>
     <sys:String x:Key="SetAutoCheckUpdatesDesc">Tự động kiểm tra bản mới trên GitHub Releases khi mở app và hiển thị danh sách thay đổi trước khi cập nhật.</sys:String>
 
+    <!-- v2.0.0: Tối Ưu Hiệu Năng Windows Nâng Cao -->
+    <sys:String x:Key="NavWifiOptimizer">Tối Ưu Wi-Fi Laptop</sys:String>
+    <sys:String x:Key="OptTabGaming">Hiệu Năng Gaming</sys:String>
+    <sys:String x:Key="OptTabPower">Pin &amp; Nguồn Laptop</sys:String>
+    <sys:String x:Key="OptTabCleanup">Dọn Rác &amp; Hệ Thống</sys:String>
+    <sys:String x:Key="OptTabResources">Giám Sát Tài Nguyên</sys:String>
+    <sys:String x:Key="OptTabReport">Báo Cáo Tối Ưu</sys:String>
+    <sys:String x:Key="OptDnsHonestyNote">Lưu ý: Đổi DNS chỉ giúp phân giải tên miền nhanh hơn và riêng tư hơn — KHÔNG làm giảm ping gói tin trong game.</sys:String>
+    <sys:String x:Key="OptPowerTitle">Quản Lý Nguồn Thông Minh Cho Laptop</sys:String>
+    <sys:String x:Key="OptPowerSource">Nguồn Điện &amp; Pin</sys:String>
+    <sys:String x:Key="OptActivePlan">Chế Độ Nguồn Đang Bật</sys:String>
+    <sys:String x:Key="OptPowerProfileLabel">Hồ Sơ Nguồn:</sys:String>
+    <sys:String x:Key="BtnApplyPowerProfile">Áp Dụng Hồ Sơ Nguồn</sys:String>
+    <sys:String x:Key="BtnRestorePowerPlan">Khôi Phục Nguồn Cũ</sys:String>
+    <sys:String x:Key="OptBatteryConsentLabel">Cho phép bật hiệu năng Gaming khi đang dùng Pin (tăng nhiệt độ và hao pin nhanh)</sys:String>
+    <sys:String x:Key="OptThermalWarningTitle">Cảnh Báo Điện Năng, Nhiệt Độ &amp; Pin</sys:String>
+    <sys:String x:Key="OptThermalWarningBody">Chế độ Gaming Performance giữ xung nhịp CPU cao hơn, làm tăng nhiệt độ, tiếng quạt và hao pin laptop. Khi dùng Pin, ứng dụng mặc định dùng Balanced và không ép Maximum Performance nếu bạn không xác nhận rõ ràng. Luôn sao lưu cấu hình nguồn cũ để khôi phục.</sys:String>
+    <sys:String x:Key="OptCleanupTitle">Dọn Dẹp Hệ Thống An Toàn (6 Bước)</sys:String>
+    <sys:String x:Key="BtnScanCleanup">Quét File Có Thể Dọn</sys:String>
+    <sys:String x:Key="BtnExecuteCleanup">Dọn Các Mục Đã Chọn</sys:String>
+    <sys:String x:Key="OptCleanupSafetyNote">Cam Kết An Toàn: Không bao giờ tự động xóa thư mục Downloads, Documents, Desktop, hồ sơ trình duyệt hay dữ liệu cá nhân.</sys:String>
+    <sys:String x:Key="OptStorageTitle">Chẩn Đoán Ổ Đĩa</sys:String>
+    <sys:String x:Key="OptUpdateDriversTitle">Trạng Thái Windows Update (Chỉ Đọc) &amp; Phiên Bản Driver</sys:String>
+    <sys:String x:Key="BtnInspectHealth">Kiểm Tra Update &amp; Driver</sys:String>
+    <sys:String x:Key="OptResourceMonitorTitle">Giám Sát CPU, RAM, GPU &amp; Ổ Đĩa Thời Gian Thực</sys:String>
+    <sys:String x:Key="BtnToggleLiveMonitor">Bật / Tắt Giám Sát Liên Tục</sys:String>
+    <sys:String x:Key="OptHeavyAppsTitle">Phát Hiện Ứng Dụng Chiếm Tài Nguyên</sys:String>
+    <sys:String x:Key="OptDetailedReportTitle">Báo Cáo Tối Ưu Chi Tiết (Gốc / Đã Áp Dụng / Sau Cùng / Hoàn Tác)</sys:String>
+    <sys:String x:Key="BtnGenerateReport">Tạo Báo Cáo</sys:String>
+    <sys:String x:Key="BtnExportReportJson">Xuất Báo Cáo JSON</sys:String>
+
+    <!-- v2.0.0: Tối Ưu Wi-Fi Gaming Cho Laptop -->
+    <sys:String x:Key="WifiSubtitle">Chẩn đoán card Wi-Fi thực tế, biểu đồ tín hiệu/độ trễ, gợi ý băng tần 2.4/5/6GHz, cài đặt driver động và phân tích kênh.</sys:String>
+    <sys:String x:Key="BtnRestoreWifiDefaults">Khôi Phục Mặc Định Wi-Fi</sys:String>
+    <sys:String x:Key="WifiTabDiagMonitor">Chẩn Đoán &amp; Giám Sát</sys:String>
+    <sys:String x:Key="WifiTabAdapterSettings">Băng Tần &amp; Cài Đặt Card</sys:String>
+    <sys:String x:Key="WifiTabChannels">Phân Tích Kênh Wi-Fi</sys:String>
+    <sys:String x:Key="WifiTabGamingDiag">Đo Mạng Gaming &amp; VPN</sys:String>
+    <sys:String x:Key="WifiAdapterCardTitle">Thông Số Card Mạng Không Dây &amp; Kết Nối Hiện Tại</sys:String>
+    <sys:String x:Key="WifiBandRecTitle">Gợi Ý Băng Tần Tự Động (2.4 GHz / 5 GHz / 6 GHz)</sys:String>
+    <sys:String x:Key="WifiLiveMonitorTitle">Giám Sát Tín Hiệu &amp; Độ Trễ Wi-Fi Thời Gian Thực</sys:String>
+    <sys:String x:Key="WifiMonitorRobloxToggle">Tự động theo dõi Wi-Fi liên tục khi Roblox đang chạy</sys:String>
+    <sys:String x:Key="BtnSampleNow">Đo Ngay</sys:String>
+    <sys:String x:Key="WifiProfilesTitle">Hồ Sơ Wi-Fi Gaming &amp; Ưu Tiên Băng Tần</sys:String>
+    <sys:String x:Key="BtnApplyWifiProfile">Áp Dụng Hồ Sơ Wi-Fi</sys:String>
+    <sys:String x:Key="WifiQuickBandTitle">Chọn Nhanh Băng Tần (Chỉ Giá Trị Driver Hỗ Trợ):</sys:String>
+    <sys:String x:Key="WifiDynamicPropsTitle">Thuộc Tính Nâng Cao Do Driver Wi-Fi Hỗ Trợ</sys:String>
+    <sys:String x:Key="WifiDynamicPropsSubtitle">Chỉ hiển thị những thiết lập thực sự được driver card Wi-Fi trên máy hỗ trợ. Roaming Aggressiveness và quản lý nguồn Wi-Fi luôn giữ mặc định trừ khi bạn chủ động thay đổi. Mọi thay đổi đều được sao lưu và tự đo lại ping gateway sau khi áp dụng.</sys:String>
+    <sys:String x:Key="WifiChannelsTitle">Các Điểm Phát Wi-Fi Lân Cận &amp; Chỉ Báo Nghẽn Kênh</sys:String>
+    <sys:String x:Key="BtnScanChannels">Quét Kênh Lân Cận</sys:String>
+    <sys:String x:Key="WifiGamingDiagTitle">Chẩn Đoán Mạng Gaming (Đo Lặp Avg/Med/Min/Max &amp; Trước/Sau VPN)</sys:String>
+    <sys:String x:Key="BtnCaptureBeforeVpn">Đo Trước Khi Bật VPN</sys:String>
+    <sys:String x:Key="BtnCaptureAfterVpn">Đo Sau Khi Bật VPN</sys:String>
+    <sys:String x:Key="BtnRunFullWifiDiag">Chạy Chẩn Đoán Đầy Đủ</sys:String>
+
+    <!-- v2.0.0: Quản Lý Quyền Administrator -->
+    <sys:String x:Key="AdminDlgTitle">Khuyến Nghị Chạy Với Quyền Administrator</sys:String>
+    <sys:String x:Key="AdminDlgDesc">Một số tính năng của Gaming VPN Optimizer cần quyền Administrator để cấu hình mạng VPN, định tuyến và các thiết lập hệ thống Windows.</sys:String>
+    <sys:String x:Key="AdminDlgAdminFeaturesTitle">Các tính năng cần quyền Administrator (UAC):</sys:String>
+    <sys:String x:Key="AdminDlgAdminFeaturesBody">• Dịch vụ tunnel WireGuard / OpenVPN và Kill Switch tường lửa&#x0a;• Cấu hình DNS card mạng, thuộc tính driver Wi-Fi, HAGS và Đặt lại mạng</sys:String>
+    <sys:String x:Key="AdminDlgStandardFeaturesTitle">Chạy được ở quyền thường (Standard User):</sys:String>
+    <sys:String x:Key="AdminDlgStandardFeaturesBody">• Quét máy chủ, đo Ping/Tốc độ/Traceroute/DNS, giám sát Wi-Fi và quét kênh&#x0a;• Chế độ Roblox, Game Mode, tắt Xbox DVR, Hiệu ứng giao diện, Startup và Dọn file tạm</sys:String>
+    <sys:String x:Key="AdminDlgRemember">Ghi nhớ lựa chọn của tôi</sys:String>
+    <sys:String x:Key="AdminDlgUacNote">Không bao giờ vượt qua UAC của Windows. Nếu chọn 'Chạy với quyền Administrator', Windows sẽ hiện hộp thoại UAC chính thức; nếu hủy UAC, ứng dụng vẫn tiếp tục chạy an toàn ở chế độ giới hạn quyền.</sys:String>
+    <sys:String x:Key="AdminDlgRunAsAdmin">Chạy Với Quyền Administrator</sys:String>
+    <sys:String x:Key="AdminDlgContinueStandard">Tiếp Tục Không Cần Administrator</sys:String>
+    <sys:String x:Key="SetAlwaysRequestAdmin">Luôn yêu cầu quyền Administrator khi khởi động (UAC)</sys:String>
+    <sys:String x:Key="SetAlwaysRequestAdminDesc">Kích hoạt hộp thoại UAC chính thức của Windows mỗi khi mở ứng dụng ở quyền thường. Không bao giờ vượt UAC hay lưu mật khẩu.</sys:String>
+    <sys:String x:Key="BtnResetAdminPref">Đặt Lại Hộp Thoại Hỏi Quyền Admin</sys:String>
+
 </ResourceDictionary>

@@ -244,4 +244,74 @@
     <sys:String x:Key="SetAutoCheckUpdates">Automatically check for updates on startup</sys:String>
     <sys:String x:Key="SetAutoCheckUpdatesDesc">Checks GitHub Releases quietly when the app opens and shows release notes before updating.</sys:String>
 
+    <!-- v2.0.0: Advanced Windows Performance Optimizer -->
+    <sys:String x:Key="NavWifiOptimizer">Wi-Fi Optimizer</sys:String>
+    <sys:String x:Key="OptTabGaming">Gaming Performance</sys:String>
+    <sys:String x:Key="OptTabPower">Power &amp; Laptop</sys:String>
+    <sys:String x:Key="OptTabCleanup">System Cleanup &amp; Health</sys:String>
+    <sys:String x:Key="OptTabResources">Resource Monitor</sys:String>
+    <sys:String x:Key="OptTabReport">Optimization Report</sys:String>
+    <sys:String x:Key="OptDnsHonestyNote">Note: Trusted DNS improves hostname lookup speed and privacy only — DNS changes do not reduce in-game packet ping.</sys:String>
+    <sys:String x:Key="OptPowerTitle">Laptop-Aware Power Optimization</sys:String>
+    <sys:String x:Key="OptPowerSource">Power Source &amp; Battery</sys:String>
+    <sys:String x:Key="OptActivePlan">Active Windows Power Plan</sys:String>
+    <sys:String x:Key="OptPowerProfileLabel">Power Profile:</sys:String>
+    <sys:String x:Key="BtnApplyPowerProfile">Apply Power Profile</sys:String>
+    <sys:String x:Key="BtnRestorePowerPlan">Restore Previous Plan</sys:String>
+    <sys:String x:Key="OptBatteryConsentLabel">Explicitly allow Gaming Performance settings while on Battery (increases heat &amp; drain)</sys:String>
+    <sys:String x:Key="OptThermalWarningTitle">Power, Heat &amp; Battery Advisory</sys:String>
+    <sys:String x:Key="OptThermalWarningBody">Gaming Performance power profiles raise sustained CPU boost clocks, which increases laptop heat, fan noise, and battery drain. On Battery, Balanced is enforced by default unless you explicitly consent. Previous power plans are always backed up for rollback.</sys:String>
+    <sys:String x:Key="OptCleanupTitle">Safe 6-Step System Cleanup</sys:String>
+    <sys:String x:Key="BtnScanCleanup">Scan Cleanable Files</sys:String>
+    <sys:String x:Key="BtnExecuteCleanup">Execute Selected Cleanup</sys:String>
+    <sys:String x:Key="OptCleanupSafetyNote">Safety Guarantee: Never automatically deletes Downloads, Documents, Desktop, Browser profiles, or important application data.</sys:String>
+    <sys:String x:Key="OptStorageTitle">Storage Diagnostics</sys:String>
+    <sys:String x:Key="OptUpdateDriversTitle">Windows Update Status (Read-Only) &amp; Device Drivers</sys:String>
+    <sys:String x:Key="BtnInspectHealth">Inspect Update &amp; Drivers</sys:String>
+    <sys:String x:Key="OptResourceMonitorTitle">Live CPU, RAM, GPU &amp; Disk Monitor</sys:String>
+    <sys:String x:Key="BtnToggleLiveMonitor">Start / Stop Live Monitor</sys:String>
+    <sys:String x:Key="OptHeavyAppsTitle">Resource-Heavy Applications Detector</sys:String>
+    <sys:String x:Key="OptDetailedReportTitle">Detailed Optimization Report (Original / Applied / Final / Rollback)</sys:String>
+    <sys:String x:Key="BtnGenerateReport">Generate Report</sys:String>
+    <sys:String x:Key="BtnExportReportJson">Export JSON Report</sys:String>
+
+    <!-- v2.0.0: Laptop Wi-Fi Gaming Optimizer -->
+    <sys:String x:Key="WifiSubtitle">Real-time Wi-Fi diagnostics, signal/latency monitoring, safe band recommendation, dynamic driver settings &amp; channel analysis.</sys:String>
+    <sys:String x:Key="BtnRestoreWifiDefaults">Restore Wi-Fi Defaults</sys:String>
+    <sys:String x:Key="WifiTabDiagMonitor">Diagnostics &amp; Live Monitor</sys:String>
+    <sys:String x:Key="WifiTabAdapterSettings">Band &amp; Adapter Settings</sys:String>
+    <sys:String x:Key="WifiTabChannels">Channel Analyzer</sys:String>
+    <sys:String x:Key="WifiTabGamingDiag">Gaming Network Diagnostics</sys:String>
+    <sys:String x:Key="WifiAdapterCardTitle">Wireless Adapter &amp; Active Connection Diagnostics</sys:String>
+    <sys:String x:Key="WifiBandRecTitle">Automatic Band Recommendation (2.4 GHz / 5 GHz / 6 GHz)</sys:String>
+    <sys:String x:Key="WifiLiveMonitorTitle">Real-Time Wi-Fi Signal &amp; Latency Monitor</sys:String>
+    <sys:String x:Key="WifiMonitorRobloxToggle">Automatically keep monitoring Wi-Fi while Roblox is running</sys:String>
+    <sys:String x:Key="BtnSampleNow">Sample Now</sys:String>
+    <sys:String x:Key="WifiProfilesTitle">Laptop Wi-Fi Gaming Profiles &amp; Band Preference</sys:String>
+    <sys:String x:Key="BtnApplyWifiProfile">Apply Wi-Fi Profile</sys:String>
+    <sys:String x:Key="WifiQuickBandTitle">Quick Band Preference (Driver-Supported Values Only):</sys:String>
+    <sys:String x:Key="WifiDynamicPropsTitle">Dynamically Detected Adapter Driver Properties</sys:String>
+    <sys:String x:Key="WifiDynamicPropsSubtitle">Only settings genuinely exposed by your installed Wi-Fi driver are shown. Roaming Aggressiveness and Wi-Fi Power Management remain at driver defaults unless you explicitly change them. Every change is backed up and followed by a post-change latency test.</sys:String>
+    <sys:String x:Key="WifiChannelsTitle">Nearby Wi-Fi Access Points &amp; Channel Congestion Analysis</sys:String>
+    <sys:String x:Key="BtnScanChannels">Scan Nearby Channels</sys:String>
+    <sys:String x:Key="WifiGamingDiagTitle">Gaming Network Diagnostics (Repeated Stats &amp; Before/After VPN)</sys:String>
+    <sys:String x:Key="BtnCaptureBeforeVpn">Capture Before VPN</sys:String>
+    <sys:String x:Key="BtnCaptureAfterVpn">Capture After VPN</sys:String>
+    <sys:String x:Key="BtnRunFullWifiDiag">Run Full Diagnostics</sys:String>
+
+    <!-- v2.0.0: Administrator Permission Management -->
+    <sys:String x:Key="AdminDlgTitle">Administrator Access Recommended</sys:String>
+    <sys:String x:Key="AdminDlgDesc">Some Gaming VPN Optimizer features require Administrator permissions to configure VPN networking, routing and Windows system settings.</sys:String>
+    <sys:String x:Key="AdminDlgAdminFeaturesTitle">Requires Administrator (via Windows UAC):</sys:String>
+    <sys:String x:Key="AdminDlgAdminFeaturesBody">• WireGuard / OpenVPN system tunnel services &amp; Firewall Kill Switch&#x0a;• Network Adapter DNS, Wi-Fi driver properties, HAGS &amp; Network Reset</sys:String>
+    <sys:String x:Key="AdminDlgStandardFeaturesTitle">Works Without Administrator (Standard User):</sys:String>
+    <sys:String x:Key="AdminDlgStandardFeaturesBody">• Server scanning, Ping/Speed/Traceroute/DNS diagnostics, Wi-Fi monitoring &amp; channel scan&#x0a;• Roblox Mode monitoring, Game Mode, Xbox DVR, Visual Effects, Startup apps &amp; User Temp cleanup</sys:String>
+    <sys:String x:Key="AdminDlgRemember">Remember My Preference</sys:String>
+    <sys:String x:Key="AdminDlgUacNote">Never bypasses Windows UAC. Choosing 'Run as Administrator' triggers the official Windows UAC prompt; cancelling UAC continues safely in limited-permission mode.</sys:String>
+    <sys:String x:Key="AdminDlgRunAsAdmin">Run as Administrator</sys:String>
+    <sys:String x:Key="AdminDlgContinueStandard">Continue Without Administrator</sys:String>
+    <sys:String x:Key="SetAlwaysRequestAdmin">Always Request Administrator on Startup (UAC)</sys:String>
+    <sys:String x:Key="SetAlwaysRequestAdminDesc">Triggers the official Windows UAC prompt on startup when launched as standard user. Never bypasses UAC or stores passwords.</sys:String>
+    <sys:String x:Key="BtnResetAdminPref">Reset Admin Prompt Preference</sys:String>
+
 </ResourceDictionary>

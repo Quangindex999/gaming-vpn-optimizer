@@ -19,6 +19,7 @@ public sealed partial class MainViewModel : ObservableObject
     public NetworkLabViewModel NetworkLab { get; }
     public RobloxModeViewModel RobloxMode { get; }
     public WindowsOptimizerViewModel Optimizer { get; }
+    public WifiOptimizerViewModel WifiOptimizer { get; }
     public ProfilesViewModel Profiles { get; }
     public HistoryViewModel History { get; }
     public SettingsViewModel Settings { get; }
@@ -42,6 +43,7 @@ public sealed partial class MainViewModel : ObservableObject
         NetworkLabViewModel networkLab,
         RobloxModeViewModel robloxMode,
         WindowsOptimizerViewModel optimizerVm,
+        WifiOptimizerViewModel wifiOptimizerVm,
         ProfilesViewModel profiles,
         HistoryViewModel history,
         SettingsViewModel settings,
@@ -58,6 +60,7 @@ public sealed partial class MainViewModel : ObservableObject
         NetworkLab = networkLab;
         RobloxMode = robloxMode;
         Optimizer = optimizerVm;
+        WifiOptimizer = wifiOptimizerVm;
         Profiles = profiles;
         History = history;
         Settings = settings;
@@ -111,6 +114,7 @@ public sealed partial class MainViewModel : ObservableObject
             SafeRunAsync(() => NetworkLab.LoadAsync()),
             SafeRunAsync(() => RobloxMode.LoadAsync()),
             SafeRunAsync(() => Optimizer.LoadAsync()),
+            SafeRunAsync(() => WifiOptimizer.LoadAsync()),
             SafeRunAsync(() => Profiles.LoadAsync()),
             SafeRunAsync(() => History.LoadAsync()),
             SafeRunAsync(() => Settings.LoadAsync()),
@@ -136,6 +140,7 @@ public sealed partial class MainViewModel : ObservableObject
             "NetworkLab" => NetworkLab,
             "RobloxMode" => RobloxMode,
             "Optimizer" => Optimizer,
+            "WifiOptimizer" => WifiOptimizer,
             "Profiles" => Profiles,
             "History" => History,
             "Settings" => Settings,

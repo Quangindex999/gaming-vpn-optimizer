@@ -184,10 +184,13 @@
                             <TextBlock Text="{DynamicResource SetPrivacyDesc}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,18" />
 
                             <TextBlock Text="{DynamicResource SetMaintenanceTitle}" Style="{StaticResource SectionHeadingStyle}" />
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetAlwaysRequestAdmin}" IsChecked="{Binding AlwaysRequestAdminOnStartup}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SetAlwaysRequestAdminDesc}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="48,0,0,14" />
                             <WrapPanel>
-                                <Button Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,10,0" />
-                                <Button Content="{DynamicResource BtnOpenLogs}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,10,0" />
-                                <Button Content="{DynamicResource BtnRestartAdmin}" Style="{StaticResource TonalButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" Padding="14,7" />
+                                <Button Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,10,6" />
+                                <Button Content="{DynamicResource BtnOpenLogs}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,10,6" />
+                                <Button Content="{DynamicResource BtnRestartAdmin}" Style="{StaticResource TonalButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" Padding="14,7" Margin="0,0,10,6" />
+                                <Button Content="{DynamicResource BtnResetAdminPref}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetAdminDialogPreferenceCommand}" Margin="0,0,0,6" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>

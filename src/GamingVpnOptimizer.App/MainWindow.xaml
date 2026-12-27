@@ -22,6 +22,7 @@
         <DataTemplate DataType="{x:Type vm:NetworkLabViewModel}"><views:NetworkLabView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:RobloxModeViewModel}"><views:RobloxModeView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:WindowsOptimizerViewModel}"><views:WindowsOptimizerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WifiOptimizerViewModel}"><views:WifiOptimizerView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProfilesViewModel}"><views:ProfilesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:HistoryViewModel}"><views:HistoryView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
@@ -57,7 +58,7 @@
                     <!-- Bottom Status Footer (Extra breathing room so maximized taskbar never clips it) -->
                     <Border DockPanel.Dock="Bottom" Background="#0A0C10" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="16,12,16,14" MinHeight="58">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="v1.4.1 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="v2.0.0 · Windows x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMutedBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}">
                                 <Ellipse Width="6" Height="6" Fill="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{DynamicResource StatusAdmin}" FontSize="11.5" FontWeight="Medium" Foreground="#34D399" />
@@ -93,6 +94,9 @@
                             <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
                                          Tag="M4 21V14 M4 10V3 M12 21V12 M12 8V3 M20 21V16 M20 12V3 M1 14H7 M9 8H15 M17 16H23"
                                          Content="{DynamicResource NavOptimizer}" Command="{Binding NavigateCommand}" CommandParameter="Optimizer" />
+                            <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"
+                                         Tag="M5 12.55A11 11 0 0 1 19 12.55 M8.53 16.11A6 6 0 0 1 15.47 16.11 M12 20H12.01 M1.42 9A16 16 0 0 1 22.58 9"
+                                         Content="{DynamicResource NavWifiOptimizer}" Command="{Binding NavigateCommand}" CommandParameter="WifiOptimizer" />
 
                             <TextBlock Text="{DynamicResource NavGroupWorkspace}" FontSize="10" FontWeight="SemiBold" Foreground="#525B6B" Margin="20,14,0,6" />
                             <RadioButton GroupName="Nav" Style="{StaticResource SidebarNavButtonStyle}"

@@ -17,9 +17,15 @@ namespace GamingVpnOptimizer.Optimizer;
 public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
 {
     private const string HighPerfGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
+    private const string BalancedPowerGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
+    private const string PowerSaverGuid = "a1841308-3541-4fab-bc81-f71556f20b4a";
     private const string GameBarRegPath = @"Software\Microsoft\GameBar";
+    private const string GameDvrRegPath = @"Software\Microsoft\Windows\CurrentVersion\GameDVR";
+    private const string GameConfigStoreRegPath = @"System\GameConfigStore";
+    private const string VisualEffectsRegPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects";
     private const string BackgroundAppsRegPath = @"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications";
     private const string GraphicsDriversRegPath = @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers";
+    private const string GraphicsDriversFeatureUsageRegPath = @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers\FeatureSetUsage";
     private const string UserRunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string UserRunDisabledRegPath = @"Software\GamingVpnOptimizer\DisabledStartupBackup";
 
@@ -106,23 +112,76 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             RiskLevel = "Safe"
         });
 
+        // 3b. Disable Xbox Game DVR / Background Recording (HKCU - safe user setting)
+        int? appCaptureVal = ReadDword(Registry.CurrentUser, GameDvrRegPath, "AppCaptureEnabled");
+        int? gameDvrStoreVal = ReadDword(Registry.CurrentUser, GameConfigStoreRegPath, "GameDVR_Enabled");
+        bool dvrDisabled = appCaptureVal == 0 || gameDvrStoreVal == 0;
+        items.Add(new OptimizationItem
+        {
+            Id = "xbox_game_dvr",
+            Name = "Disable Xbox Background Recording (Game DVR)",
+            Description = "Disables passive background gameplay capture in Windows Game DVR when you are not recording clips.",
+            ExpectedImpact = "May reduce GPU encoder and memory overhead during gaming; does not guarantee higher FPS on every PC.",
+            Category = OptimizationCategory.Gaming,
+            RequiresAdmin = false,
+            IsSupportedOnSystem = true,
+            IsCurrentlyEnabled = dvrDisabled,
+            CurrentStateSummary = dvrDisabled ? "Background Capture Disabled" : "Enabled / System Default",
+            IsSelected = true,
+            HasBackup = backups.ContainsKey("xbox_game_dvr"),
+            RiskLevel = "Safe"
+        });
+
+        // 3c. Configure Windows Visual Effects for Performance (HKCU - safe user setting)
+        int? visualFxVal = ReadDword(Registry.CurrentUser, VisualEffectsRegPath, "VisualFXSetting");
+        bool visualFxBestPerf = visualFxVal == 2;
+        items.Add(new OptimizationItem
+        {
+            Id = "visual_effects",
+            Name = "Windows Visual Effects (Performance Mode)",
+            Description = "Sets Windows visual effects preference to Adjust for Best Performance to reduce desktop animation overhead.",
+            ExpectedImpact = "May improve desktop responsiveness on lower-spec laptops; results vary and are fully reversible.",
+            Category = OptimizationCategory.Gaming,
+            RequiresAdmin = false,
+            IsSupportedOnSystem = true,
+            IsCurrentlyEnabled = visualFxBestPerf,
+            CurrentStateSummary = visualFxVal switch
+            {
+                0 => "Let Windows Choose",
+                1 => "Best Appearance",
+                2 => "Best Performance",
+                3 => "Custom",
+                _ => "System Default"
+            },
+            IsSelected = false,
+            HasBackup = backups.ContainsKey("visual_effects"),
+            RiskLevel = "Safe"
+        });
+
         // 4. Hardware-Accelerated GPU Scheduling (HAGS)
-        bool supportsHags = Environment.OSVersion.Version.Build >= 19041;
+        int? wddmMax = ReadDword(Registry.LocalMachine, GraphicsDriversFeatureUsageRegPath, "WddmVersion_Max");
+        bool supportsHags = Environment.OSVersion.Version.Build >= 19041 && (wddmMax is null or >= 2700);
         int? hagsVal = ReadDword(Registry.LocalMachine, GraphicsDriversRegPath, "HwSchMode");
-        bool hagsEnabled = hagsVal == 2;
+        bool win11DefaultEnabled = hagsVal is null && Environment.OSVersion.Version.Build >= 22000 && (wddmMax is >= 2700);
+        bool hagsEnabled = hagsVal == 2 || win11DefaultEnabled;
         items.Add(new OptimizationItem
         {
             Id = "hags",
             Name = "Hardware-Accelerated GPU Scheduling (HAGS)",
-            Description = "Allows supported WDDM 2.7+ GPUs to manage their own video memory scheduling. Requires a Windows reboot to take effect.",
-            ExpectedImpact = "May reduce frame-scheduling latency on supported GPUs; results vary by driver and game.",
+            Description = "Allows supported WDDM 2.7+ GPUs to manage their own video memory scheduling. Requires a Windows reboot if changed.",
+            ExpectedImpact = "May reduce frame-scheduling latency on supported GPUs; results vary by driver and game and are not guaranteed.",
             Category = OptimizationCategory.Gaming,
             RequiresAdmin = true,
             RequiresReboot = true,
             IsSupportedOnSystem = supportsHags,
             UnsupportedReason = supportsHags ? null : "Requires Windows 10 version 2004 (Build 19041) or Windows 11 with a WDDM 2.7+ GPU driver.",
             IsCurrentlyEnabled = hagsEnabled,
-            CurrentStateSummary = hagsVal switch { 2 => "Enabled", 1 => "Disabled", _ => "System Default" },
+            CurrentStateSummary = hagsVal switch
+            {
+                2 => "Enabled",
+                1 => "Disabled",
+                _ => win11DefaultEnabled ? $"Enabled (Win11 Default, WDDM {wddmMax / 1000.0:F1})" : "System Default"
+            },
             IsSelected = false,
             HasBackup = backups.ContainsKey("hags"),
             RiskLevel = "Low (Reboot required)"
@@ -188,8 +247,8 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
     public IReadOnlyList<string> GetProfileOptimizationIds(OptimizationProfileType profile) => profile switch
     {
         OptimizationProfileType.Balanced => new[] { "game_mode", "flush_dns" },
-        OptimizationProfileType.Gaming => new[] { "game_mode", "power_plan_high_perf", "background_apps", "flush_dns", "clear_temp" },
-        OptimizationProfileType.MaximumPerformance => new[] { "game_mode", "power_plan_high_perf", "background_apps", "hags", "nic_power_saving", "flush_dns", "clear_temp" },
+        OptimizationProfileType.Gaming => new[] { "game_mode", "background_apps", "xbox_game_dvr", "flush_dns", "clear_temp" },
+        OptimizationProfileType.MaximumPerformance => new[] { "game_mode", "power_plan_high_perf", "background_apps", "xbox_game_dvr", "visual_effects", "hags", "nic_power_saving", "flush_dns", "clear_temp" },
         _ => Array.Empty<string>()
     };
 
@@ -199,6 +258,8 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
         {
             "game_mode" => await ApplyRegistryDwordAsync("game_mode", "Windows Game Mode", Registry.CurrentUser, GameBarRegPath, "AutoGameModeEnabled", 1, requiresAdmin: false, requiresReboot: false, ct),
             "background_apps" => await ApplyRegistryDwordAsync("background_apps", "Limit Background Apps", Registry.CurrentUser, BackgroundAppsRegPath, "GlobalUserDisabled", 1, requiresAdmin: false, requiresReboot: false, ct),
+            "xbox_game_dvr" => await ApplyDisableXboxGameDvrAsync(ct),
+            "visual_effects" => await ApplyRegistryDwordAsync("visual_effects", "Windows Visual Effects (Performance)", Registry.CurrentUser, VisualEffectsRegPath, "VisualFXSetting", 2, requiresAdmin: false, requiresReboot: false, ct),
             "hags" => await ApplyRegistryDwordAsync("hags", "Hardware-Accelerated GPU Scheduling", Registry.LocalMachine, GraphicsDriversRegPath, "HwSchMode", 2, requiresAdmin: true, requiresReboot: true, ct),
             "power_plan_high_perf" => await ApplyHighPerformancePowerPlanAsync(ct),
             "nic_power_saving" => await ApplyDisableNicPowerSavingAsync(ct),
@@ -226,8 +287,11 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
         {
             "game_mode" => RestoreRegistryDword(optimizationId, "Windows Game Mode", Registry.CurrentUser, GameBarRegPath, "AutoGameModeEnabled", backup.OriginalValueJson, requiresAdmin: false),
             "background_apps" => RestoreRegistryDword(optimizationId, "Limit Background Apps", Registry.CurrentUser, BackgroundAppsRegPath, "GlobalUserDisabled", backup.OriginalValueJson, requiresAdmin: false),
+            "xbox_game_dvr" => RestoreXboxGameDvr(backup.OriginalValueJson),
+            "visual_effects" => RestoreRegistryDword(optimizationId, "Windows Visual Effects", Registry.CurrentUser, VisualEffectsRegPath, "VisualFXSetting", backup.OriginalValueJson, requiresAdmin: false),
             "hags" => RestoreRegistryDword(optimizationId, "Hardware-Accelerated GPU Scheduling", Registry.LocalMachine, GraphicsDriversRegPath, "HwSchMode", backup.OriginalValueJson, requiresAdmin: true),
             "power_plan_high_perf" => await RestorePowerPlanAsync(backup.OriginalValueJson, ct),
+            "laptop_power_plan" => await RestorePowerPlanAsync(backup.OriginalValueJson, ct),
             "nic_power_saving" => await RestoreNicPowerSavingAsync(backup.OriginalValueJson, ct),
             _ => new OptimizationExecutionResult { OptimizationId = optimizationId, OptimizationName = optimizationId, Outcome = OptimizationApplyOutcome.Unsupported, Message = "Restore not applicable." }
         };

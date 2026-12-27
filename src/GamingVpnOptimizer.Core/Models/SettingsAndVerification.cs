@@ -43,6 +43,18 @@ public sealed class AppSettings
     public bool EnableDesktopNotifications { get; set; } = true;
     public bool TelemetryEnabled { get; set; } = false; // Strictly OFF by default
     public string? ActiveProfileId { get; set; }
+
+    // Administrator Permission Management (never bypasses UAC)
+    public bool HasSeenAdminRecommendationDialog { get; set; } = false;
+    public bool RememberAdminPreference { get; set; } = false;
+    public AdminPermissionChoice PreferredAdminChoice { get; set; } = AdminPermissionChoice.AskEveryTime;
+    public bool AlwaysRequestAdminOnStartup { get; set; } = false;
+
+    // Power & Laptop Wi-Fi Optimizer Preferences
+    public LaptopPowerProfileType ActiveLaptopPowerProfile { get; set; } = LaptopPowerProfileType.Balanced;
+    public bool AllowGamingPowerOnBatteryConsent { get; set; } = false;
+    public WifiGamingProfileType ActiveWifiGamingProfile { get; set; } = WifiGamingProfileType.BalancedWifi;
+    public bool MonitorWifiWhileRobloxRunning { get; set; } = true;
 }
 
 public sealed class FeatureVerificationItem

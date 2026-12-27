@@ -17,7 +17,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IVpnEngine _vpnEngine;
     private readonly IKillSwitchService _killSwitch;
     private readonly IAppUpdateService _updateService;
+    private readonly IElevationService _elevationService;
     private readonly AppPaths _paths;
+
+    public Action? ReleaseSingleInstanceBeforeRelaunch { get; set; }
 
     public IReadOnlyList<AppLanguage> Languages { get; } = Enum.GetValues<AppLanguage>();
     public IReadOnlyList<ServerSelectionMode> SelectionModes { get; } = Enum.GetValues<ServerSelectionMode>();
@@ -28,6 +31,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _startMinimizedToTray;
     [ObservableProperty] private bool _launchOnWindowsStartup;
     [ObservableProperty] private bool _autoCheckUpdatesOnStartup = true;
+    [ObservableProperty] private bool _alwaysRequestAdminOnStartup;
     [ObservableProperty] private bool _isCheckingUpdates;
     [ObservableProperty] private string _accentTheme = "Emerald";
 
@@ -79,6 +83,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         IVpnEngine vpnEngine,
         IKillSwitchService killSwitch,
         IAppUpdateService updateService,
+        IElevationService elevationService,
         AppPaths paths)
     {
         _settingsStore = settingsStore;
@@ -86,6 +91,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _vpnEngine = vpnEngine;
         _killSwitch = killSwitch;
         _updateService = updateService;
+        _elevationService = elevationService;
         _paths = paths;
         _localization.LanguageChanged += _lang => { _ = RefreshProtocolReadinessAsync(); };
     }
@@ -99,6 +105,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         StartMinimizedToTray = s.StartMinimizedToTray;
         LaunchOnWindowsStartup = s.LaunchOnWindowsStartup;
         AutoCheckUpdatesOnStartup = s.AutoCheckUpdatesOnStartup;
+        AlwaysRequestAdminOnStartup = s.AlwaysRequestAdminOnStartup;
         AccentTheme = s.AccentTheme;
         TrayBehaviorChanged?.Invoke(MinimizeToTrayOnClose, MinimizeToTrayOnMinimize, s.EnableDesktopNotifications);
 
@@ -185,6 +192,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         current.StartMinimizedToTray = StartMinimizedToTray;
         current.LaunchOnWindowsStartup = LaunchOnWindowsStartup;
         current.AutoCheckUpdatesOnStartup = AutoCheckUpdatesOnStartup;
+        current.AlwaysRequestAdminOnStartup = AlwaysRequestAdminOnStartup;
         current.AccentTheme = AccentTheme;
 
         current.SmartConnect.AutoSelectLowestPing = AutoSelectLowestPing;
@@ -289,17 +297,28 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void RestartAsAdministrator()
     {
-        try
+        bool launched = _elevationService.TryRelaunchElevated(null, ReleaseSingleInstanceBeforeRelaunch);
+        if (launched)
         {
-            string? exe = Environment.ProcessPath;
-            if (string.IsNullOrWhiteSpace(exe)) return;
-            Process.Start(new ProcessStartInfo { FileName = exe, UseShellExecute = true, Verb = "runas" });
             Application.Current.Shutdown();
         }
-        catch (Exception ex)
+        else
         {
-            SaveStatusMessage = $"Elevation cancelled or failed: {ex.Message}";
+            SaveStatusMessage = "Administrator UAC prompt was cancelled; continuing in standard user mode.";
         }
+    }
+
+    [RelayCommand]
+    private async Task ResetAdminDialogPreferenceAsync()
+    {
+        var current = await _settingsStore.LoadAsync();
+        current.HasSeenAdminRecommendationDialog = false;
+        current.RememberAdminPreference = false;
+        current.PreferredAdminChoice = AdminPermissionChoice.AskEveryTime;
+        current.AlwaysRequestAdminOnStartup = false;
+        AlwaysRequestAdminOnStartup = false;
+        await _settingsStore.SaveAsync(current);
+        SaveStatusMessage = "Administrator prompt preference reset. The recommendation dialog will show again on next standard-user launch.";
     }
 }
 
@@ -316,7 +335,7 @@ public sealed partial class AboutViewModel : ObservableObject
     [ObservableProperty] private string _updateStatusText = string.Empty;
     [ObservableProperty] private bool _isCheckingUpdates;
 
-    public string AppVersion => "1.4.1 (Release x64 · .NET 10 WPF)";
+    public string AppVersion => "2.0.0 (Release x64 · .NET 10 WPF)";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
 
     public AboutViewModel(
@@ -380,7 +399,9 @@ public sealed partial class AboutViewModel : ObservableObject
             new FeatureVerificationItem { FeatureName = "Roblox Process Monitor & Auto Connect/Disconnect", Module = "Roblox Mode", Status = FeatureVerificationStatus.Tested, Notes = "Read-only Process detection & optional read-only log IP inspection. Zero DLL injection or memory modification." },
             new FeatureVerificationItem { FeatureName = "Roblox Experience Accessibility Checker", Module = "Roblox Mode", Status = FeatureVerificationStatus.Tested, Notes = "Read-only DNS/HTTPS public metadata check with clear network vs policy distinction." },
             new FeatureVerificationItem { FeatureName = "Dynamic Region Accessibility Database", Module = "Roblox Mode", Status = FeatureVerificationStatus.Tested, Notes = "SQLite + JSON import/export/URL sync. Hong Kong (HK) independent. Zero hardcoded blocks." },
-            new FeatureVerificationItem { FeatureName = "Windows Gaming & Network Optimizer", Module = "Optimizer", Status = FeatureVerificationStatus.Tested, Notes = "Safe, reversible settings with SQLite pre-change backups & Restore Defaults. Security features untouched." },
+            new FeatureVerificationItem { FeatureName = "Windows Performance & Laptop Power Optimizer", Module = "Optimizer", Status = FeatureVerificationStatus.Tested, Notes = "Game Mode, Xbox DVR, Visual Effects, HAGS (Win11 WDDM 2.7+), Laptop AC/Battery Power Guard, 6-Step Safe Cleanup, Resource Monitor, Storage/Update/Driver Diagnostics, Structured Reports." },
+            new FeatureVerificationItem { FeatureName = "Laptop Wi-Fi Gaming Optimizer", Module = "Wi-Fi", Status = FeatureVerificationStatus.Tested, Notes = "14-field WLAN Diagnostics, Live Signal/Latency Charts, Band Recommendation (2.4/5/6GHz), Dynamic Adapter Settings with Backup & Post-Change Test, Channel Analysis, Before/After VPN Diagnostics." },
+            new FeatureVerificationItem { FeatureName = "Administrator Permission Management & Elevated Helper", Module = "Security", Status = FeatureVerificationStatus.Tested, Notes = "asInvoker UI + First-launch UAC Recommendation Dialog + DPAPI/ACL Named-Pipe single-operation Elevated Helper. Never bypasses UAC." },
             new FeatureVerificationItem { FeatureName = "Windows Credential Manager & DPAPI Vault", Module = "Security", Status = FeatureVerificationStatus.Tested, Notes = "Zero plain-text credentials; automatic SensitiveDataRedactor on all logs." }
         };
 
