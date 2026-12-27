@@ -17,7 +17,10 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly INetworkDiagnosticsService _diagnostics;
     private readonly LocalizationService _localization;
     private readonly AdaptiveRuntimeController _adaptiveController;
+    private readonly UiModeService _uiMode;
     private readonly DispatcherTimer _durationTimer;
+
+    public UiModeService UiMode => _uiMode;
     private readonly DispatcherTimer _qualityMonitorTimer;
     private readonly List<ConnectionQualityPoint> _qualityHistoryBuffer = new();
     private CancellationTokenSource? _connectCts;
@@ -64,6 +67,8 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty] private string _copyIpLabel = "Copy";
     [ObservableProperty] private string _currentProtocol = "—";
     [ObservableProperty] private string _currentPingText = "—";
+    [ObservableProperty] private string _latencyMetricLabel = "Direct Internet Ping";
+    [ObservableProperty] private string _latencySubLabel = "Direct baseline (VPN off)";
     [ObservableProperty] private string _preConnectPingText = "—";
     [ObservableProperty] private string _jitterLossText = "—";
     [ObservableProperty] private string _speedText = "0.0 / 0.0 Mbps";
@@ -98,7 +103,8 @@ public sealed partial class DashboardViewModel : ObservableObject
         IWindowsOptimizerService optimizer,
         INetworkDiagnosticsService diagnostics,
         LocalizationService localization,
-        AdaptiveRuntimeController adaptiveController)
+        AdaptiveRuntimeController adaptiveController,
+        UiModeService uiMode)
     {
         _vpnEngine = vpnEngine;
         _settingsStore = settingsStore;
@@ -106,12 +112,23 @@ public sealed partial class DashboardViewModel : ObservableObject
         _diagnostics = diagnostics;
         _localization = localization;
         _adaptiveController = adaptiveController;
+        _uiMode = uiMode;
 
         _vpnEngine.StatusChanged += OnVpnStatusChanged;
+        _settingsStore.SettingsSaved += s =>
+        {
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                SelectionModeBadge = s.SmartConnect.AutoSelectLowestPing
+                    ? "AUTO LOWEST PING"
+                    : s.SmartConnect.SelectionMode.ToString().ToUpperInvariant();
+            });
+        };
         _localization.LanguageChanged += _lang =>
         {
             UpdateButtonLabel();
             UpdateMonitorToggleLabel();
+            UpdateLatencyLabels();
             CopyIpLabel = _localization.IsVietnamese ? "Chép" : "Copy";
             _ = RefreshEngineReadinessAsync();
             UpdateBeforeAfterVpnSummary();
@@ -330,6 +347,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         {
             CurrentPingText = $"{latencyMs:F1} ms";
             PreConnectPingText = $"{latencyMs:F1} ms";
+            UpdateLatencyLabels();
             JitterLossText = $"Jitter: {jitterMs:F1} ms · Loss: {packetLossPercent:F1}%";
             StabilityText = packetLossPercent <= 1.0 && jitterMs <= 10.0
                 ? (_localization.IsVietnamese ? "Trực tiếp · Ổn định" : "Direct · Stable")
@@ -423,24 +441,20 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public async Task RefreshEngineReadinessAsync()
     {
-        var (wg, wgPath, ovpn, ovpnPath) = await _vpnEngine.GetEngineReadinessAsync();
-        bool admin = _optimizer.IsElevatedAdministrator();
+        var (wg, _, ovpn, _) = await _vpnEngine.GetEngineReadinessAsync();
         bool vi = _localization.IsVietnamese;
 
         if (wg || ovpn)
         {
-            var parts = new List<string>();
-            if (wg) parts.Add(vi ? $"WireGuard: Đã phát hiện ({wgPath})" : $"WireGuard Detected ({wgPath})");
-            if (ovpn) parts.Add(vi ? $"OpenVPN: Đã phát hiện ({ovpnPath})" : $"OpenVPN Detected ({ovpnPath})");
-            if (!admin) parts.Add(vi ? "Đang chạy quyền thường (cần Admin khi bật tunnel VPN)" : "Standard User mode (Run as Admin to start VPN tunnels)");
-            EngineReadinessSummary = string.Join("  ·  ", parts);
-            HasEngineWarning = !admin;
+            // Keep Dashboard free of executable paths & redundant diagnostics (available in Settings > Protocol & DNS).
+            EngineReadinessSummary = string.Empty;
+            HasEngineWarning = false;
         }
         else
         {
             EngineReadinessSummary = vi
-                ? "Chưa phát hiện WireGuard hoặc OpenVPN. Phòng đo mạng, Quét máy chủ, Chế độ Roblox và Tối ưu Windows vẫn dùng được ngay; cài WireGuard hoặc OpenVPN để mở tunnel VPN."
-                : "No external VPN engine (WireGuard or OpenVPN) detected yet. Network Diagnostics, Smart Scanning, Roblox Checker & Windows Optimizer work immediately; install WireGuard/OpenVPN to open VPN tunnels.";
+                ? "Chưa cài WireGuard hoặc OpenVPN. Vào Máy Chủ VPN hoặc Cài Đặt > Giao Thức & DNS để cài đặt."
+                : "WireGuard or OpenVPN is not installed yet. Install it from VPN Servers or Settings > Protocol & DNS.";
             HasEngineWarning = true;
         }
     }
@@ -538,7 +552,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             StatusDetail = s.StatusMessage;
             CurrentServerName = s.ActiveServer?.Name ?? "—";
             CurrentLocation = s.ActiveServer is not null
-                ? $"{s.ActiveServer.Country} · {s.ActiveServer.City}"
+                ? (string.IsNullOrWhiteSpace(s.ActiveServer.City) ? s.ActiveServer.Country : $"{s.ActiveServer.Country} · {s.ActiveServer.City}")
                 : (_localization.IsVietnamese ? "Chưa kết nối" : "Not Connected");
             ActiveCountryCode = s.ActiveServer?.CountryCode ?? "VN";
             CurrentProtocol = s.ActiveServer?.Protocol.ToString() ?? "—";
@@ -548,6 +562,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
             PreConnectPingText = s.PreConnectPingMs.HasValue ? $"{s.PreConnectPingMs:F1} ms" : "—";
             CurrentPingText = s.CurrentLatencyMs.HasValue ? $"{s.CurrentLatencyMs:F1} ms" : "—";
+            UpdateLatencyLabels();
             JitterLossText = s.CurrentJitterMs.HasValue || s.CurrentPacketLossPercent.HasValue
                 ? $"Jitter: {s.CurrentJitterMs?.ToString("F1") ?? "—"} ms · Loss: {s.CurrentPacketLossPercent?.ToString("F1") ?? "0"}%"
                 : "—";
@@ -582,6 +597,23 @@ public sealed partial class DashboardViewModel : ObservableObject
 
             UpdateButtonLabel();
         });
+    }
+
+    private void UpdateLatencyLabels()
+    {
+        bool vi = _localization.IsVietnamese;
+        if (IsConnected)
+        {
+            LatencyMetricLabel = vi ? "Độ Trễ VPN" : "VPN Latency";
+            LatencySubLabel = PreConnectPingText != "—"
+                ? (vi ? $"Trước kết nối: {PreConnectPingText}" : $"Pre-connect: {PreConnectPingText}")
+                : (vi ? "Đang định tuyến qua VPN" : "Active VPN tunnel");
+        }
+        else
+        {
+            LatencyMetricLabel = vi ? "Độ Trễ Mạng Trực Tiếp" : "Direct Internet Ping";
+            LatencySubLabel = vi ? "Đo nền (Chưa bật VPN)" : "Direct baseline (VPN off)";
+        }
     }
 
     private void UpdateButtonLabel()

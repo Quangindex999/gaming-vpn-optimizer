@@ -15,6 +15,8 @@ public sealed class JsonSettingsStore : ISettingsStore
     private readonly AppPaths _paths;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
+    public event Action<AppSettings>? SettingsSaved;
+
     public JsonSettingsStore(AppPaths paths)
     {
         _paths = paths;
@@ -56,6 +58,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         {
             _lock.Release();
         }
+        SettingsSaved?.Invoke(settings);
     }
 
     public async Task<AppSettings> ResetToDefaultsAsync(CancellationToken ct = default)

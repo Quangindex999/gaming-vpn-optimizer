@@ -17,6 +17,7 @@ public interface ISensitiveDataRedactor
 
 public interface ISettingsStore
 {
+    event Action<AppSettings>? SettingsSaved;
     Task<AppSettings> LoadAsync(CancellationToken ct = default);
     Task SaveAsync(AppSettings settings, CancellationToken ct = default);
     Task<AppSettings> ResetToDefaultsAsync(CancellationToken ct = default);
@@ -37,6 +38,7 @@ public interface ISessionHistoryRepository
 {
     Task<IReadOnlyList<ConnectionSession>> GetConnectionSessionsAsync(int limit = 200, CancellationToken ct = default);
     Task SaveConnectionSessionAsync(ConnectionSession session, CancellationToken ct = default);
+    Task<int> ReconcileStaleActiveSessionsAsync(string? activeSessionId, CancellationToken ct = default);
     Task ClearConnectionSessionsAsync(CancellationToken ct = default);
 
     Task<IReadOnlyList<StabilityTestResult>> GetStabilityTestsAsync(int limit = 100, CancellationToken ct = default);
@@ -166,6 +168,7 @@ public interface ISmartServerSelector
 public interface IVpnEngine
 {
     VpnTunnelStatus CurrentStatus { get; }
+    string? ActiveSessionId { get; }
     event EventHandler<VpnTunnelStatus>? StatusChanged;
 
     Task<SmartConnectResult> ConnectSmartAsync(

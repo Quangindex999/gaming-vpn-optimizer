@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GamingVpnOptimizer.App.Services;
 using GamingVpnOptimizer.Core.Interfaces;
 using GamingVpnOptimizer.Core.Models;
 using Microsoft.Win32;
@@ -16,6 +17,9 @@ public sealed partial class RobloxModeViewModel : ObservableObject
     private readonly IRegionDatabaseRepository _regionRepo;
     private readonly ISessionHistoryRepository _historyRepo;
     private readonly ISettingsStore _settingsStore;
+    private readonly UiModeService _uiMode;
+
+    public UiModeService UiMode => _uiMode;
 
     // Live Dashboard
     [ObservableProperty] private string _processStatusText = "Not Running";
@@ -60,13 +64,15 @@ public sealed partial class RobloxModeViewModel : ObservableObject
         IRobloxAccessibilityService accessibility,
         IRegionDatabaseRepository regionRepo,
         ISessionHistoryRepository historyRepo,
-        ISettingsStore settingsStore)
+        ISettingsStore settingsStore,
+        UiModeService uiMode)
     {
         _monitor = monitor;
         _accessibility = accessibility;
         _regionRepo = regionRepo;
         _historyRepo = historyRepo;
         _settingsStore = settingsStore;
+        _uiMode = uiMode;
 
         _monitor.StatusUpdated += OnMonitorUpdated;
     }

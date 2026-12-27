@@ -125,3 +125,17 @@ public enum AppWindowStartupMode
     RememberLast = 2
 }
 
+public enum UiExperienceMode
+{
+    Standard = 0,
+    Advanced = 1
+}
+
+public enum SessionLifecycleStatus
+{
+    Active = 0,
+    Disconnected = 1,
+    Interrupted = 2,
+    Failed = 3
+}
+

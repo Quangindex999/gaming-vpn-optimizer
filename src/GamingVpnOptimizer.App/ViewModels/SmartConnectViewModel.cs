@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GamingVpnOptimizer.App.Services;
@@ -13,16 +14,26 @@ public sealed partial class SmartConnectViewModel : ObservableObject
     private readonly ISettingsStore _settingsStore;
     private readonly LocalizationService _localization;
     private readonly AdaptiveRuntimeController _adaptiveController;
+    private readonly UiModeService _uiMode;
+
+    private bool _isSyncing;
+
+    public UiModeService UiMode => _uiMode;
+    public Action? NavigateToSettings { get; set; }
 
     public ObservableCollection<VpnServer> RankedServers { get; } = new();
 
+    // Quick controls synced directly with authoritative AppSettings
     [ObservableProperty] private bool _autoSelectLowestPing = true;
     [ObservableProperty] private bool _automaticFallback = true;
     [ObservableProperty] private SmartConnectStrategy _strategy = SmartConnectStrategy.LowestVpnPing;
+
+    // Authoritative thresholds (configured in Settings > VPN & Connection; read-only summary here to prevent duplication)
     [ObservableProperty] private double _maxAcceptablePingMs = 180;
     [ObservableProperty] private double _maxAcceptablePacketLossPercent = 5;
     [ObservableProperty] private int _probesPerServer = 4;
     [ObservableProperty] private int _scanTimeoutMs = 1500;
+    [ObservableProperty] private string _configSummaryText = "Max Ping: 180 ms · Max Loss: 5% · Probes: 4 · Timeout: 1500 ms";
 
     // Adjustable composite scoring weights
     [ObservableProperty] private double _latencyWeight = 35;
@@ -44,15 +55,23 @@ public sealed partial class SmartConnectViewModel : ObservableObject
         IVpnEngine vpnEngine,
         ISettingsStore settingsStore,
         LocalizationService localization,
-        AdaptiveRuntimeController adaptiveController)
+        AdaptiveRuntimeController adaptiveController,
+        UiModeService uiMode)
     {
         _vpnEngine = vpnEngine;
         _settingsStore = settingsStore;
         _localization = localization;
         _adaptiveController = adaptiveController;
+        _uiMode = uiMode;
 
-        _localization.LanguageChanged += _lang =>
+        _settingsStore.SettingsSaved += settings =>
         {
+            Application.Current?.Dispatcher.BeginInvoke(() => ApplyFromSettings(settings.SmartConnect));
+        };
+
+        _localization.LanguageChanged += _ =>
+        {
+            UpdateConfigSummary();
             if (!IsScanning && RankedServers.Count == 0)
             {
                 StatusText = _localization.IsVietnamese
@@ -65,22 +84,72 @@ public sealed partial class SmartConnectViewModel : ObservableObject
     public async Task LoadAsync()
     {
         var s = (await _settingsStore.LoadAsync()).SmartConnect;
-        AutoSelectLowestPing = s.AutoSelectLowestPing;
-        AutomaticFallback = s.AutomaticFallback;
-        Strategy = s.Strategy;
-        MaxAcceptablePingMs = s.MaxAcceptablePingMs;
-        MaxAcceptablePacketLossPercent = s.MaxAcceptablePacketLossPercent;
-        ProbesPerServer = s.ProbesPerServer;
-        ScanTimeoutMs = s.ScanTimeoutMs;
-
-        LatencyWeight = Math.Round(s.Weights.LatencyWeight * 100);
-        JitterWeight = Math.Round(s.Weights.JitterWeight * 100);
-        PacketLossWeight = Math.Round(s.Weights.PacketLossWeight * 100);
-        DownloadWeight = Math.Round(s.Weights.DownloadSpeedWeight * 100);
-        UploadWeight = Math.Round(s.Weights.UploadSpeedWeight * 100);
-        ServerLoadWeight = Math.Round(s.Weights.ServerLoadWeight * 100);
-        ReliabilityWeight = Math.Round(s.Weights.ReliabilityWeight * 100);
+        ApplyFromSettings(s);
     }
+
+    private void ApplyFromSettings(SmartConnectOptions s)
+    {
+        _isSyncing = true;
+        try
+        {
+            AutoSelectLowestPing = s.AutoSelectLowestPing;
+            AutomaticFallback = s.AutomaticFallback;
+            Strategy = s.Strategy;
+            MaxAcceptablePingMs = s.MaxAcceptablePingMs;
+            MaxAcceptablePacketLossPercent = s.MaxAcceptablePacketLossPercent;
+            ProbesPerServer = s.ProbesPerServer;
+            ScanTimeoutMs = s.ScanTimeoutMs;
+
+            LatencyWeight = Math.Round(s.Weights.LatencyWeight * 100);
+            JitterWeight = Math.Round(s.Weights.JitterWeight * 100);
+            PacketLossWeight = Math.Round(s.Weights.PacketLossWeight * 100);
+            DownloadWeight = Math.Round(s.Weights.DownloadSpeedWeight * 100);
+            UploadWeight = Math.Round(s.Weights.UploadSpeedWeight * 100);
+            ServerLoadWeight = Math.Round(s.Weights.ServerLoadWeight * 100);
+            ReliabilityWeight = Math.Round(s.Weights.ReliabilityWeight * 100);
+            UpdateConfigSummary();
+        }
+        finally
+        {
+            _isSyncing = false;
+        }
+    }
+
+    private void UpdateConfigSummary()
+    {
+        ConfigSummaryText = _localization.IsVietnamese
+            ? $"Chiến lược: {Strategy} · Ping tối đa: {MaxAcceptablePingMs:F0} ms · Mất gói: {MaxAcceptablePacketLossPercent:F0}% · Đo: {ProbesPerServer} lần · Chờ: {ScanTimeoutMs} ms"
+            : $"Strategy: {Strategy} · Max Ping: {MaxAcceptablePingMs:F0} ms · Max Loss: {MaxAcceptablePacketLossPercent:F0}% · Probes: {ProbesPerServer} · Timeout: {ScanTimeoutMs} ms";
+    }
+
+    partial void OnAutoSelectLowestPingChanged(bool value)
+    {
+        if (!_isSyncing) _ = PersistQuickToggleAsync();
+    }
+
+    partial void OnAutomaticFallbackChanged(bool value)
+    {
+        if (!_isSyncing) _ = PersistQuickToggleAsync();
+    }
+
+    partial void OnStrategyChanged(SmartConnectStrategy value)
+    {
+        UpdateConfigSummary();
+        if (!_isSyncing) _ = PersistQuickToggleAsync();
+    }
+
+    private async Task PersistQuickToggleAsync()
+    {
+        var settings = await _settingsStore.LoadAsync();
+        settings.SmartConnect.AutoSelectLowestPing = AutoSelectLowestPing;
+        settings.SmartConnect.SelectionMode = AutoSelectLowestPing ? ServerSelectionMode.AutoLowestPing : ServerSelectionMode.AutoSmartScore;
+        settings.SmartConnect.AutomaticFallback = AutomaticFallback;
+        settings.SmartConnect.Strategy = Strategy;
+        await _settingsStore.SaveAsync(settings);
+    }
+
+    [RelayCommand]
+    private void OpenVpnSettings() => NavigateToSettings?.Invoke();
 
     private SmartConnectOptions BuildOptions() => new()
     {
@@ -111,7 +180,9 @@ public sealed partial class SmartConnectViewModel : ObservableObject
         var settings = await _settingsStore.LoadAsync();
         settings.SmartConnect = BuildOptions();
         await _settingsStore.SaveAsync(settings);
-        StatusText = "Smart Connect preferences and scoring weights saved.";
+        StatusText = _localization.IsVietnamese
+            ? "Đã lưu trọng số chấm điểm Smart Connect."
+            : "Smart Connect scoring weights saved.";
     }
 
     [RelayCommand]
@@ -170,4 +241,3 @@ public sealed partial class SmartConnectViewModel : ObservableObject
         }
     }
 }
-

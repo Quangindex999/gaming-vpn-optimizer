@@ -2,13 +2,12 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24,20,24,24" MaxWidth="1240">
-            <!-- Clean Page Header -->
-            <TextBlock Text="{DynamicResource NavDashboard}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="{DynamicResource DashSubtitle}" Style="{StaticResource PageSubtitleStyle}" />
+        <StackPanel Margin="24,18,24,20" MaxWidth="1240">
+            <!-- Clean Page Header (Concise) -->
+            <TextBlock Text="{DynamicResource NavDashboard}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,12" />
 
-            <!-- Primary Connection Status & Control Strip (Clean Fluent 2 / Proton VPN style — zero decorative radar or glowing orb) -->
-            <Border Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,16">
+            <!-- Primary Connection Status & Control Strip (Single source of truth for VPN Status) -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
                 <StackPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -16,21 +15,20 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Left: Clear Status Hierarchy -->
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <Ellipse Width="10" Height="10" Fill="{Binding ConnectionState, Converter={StaticResource ConnectionStateToBrush}}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                <TextBlock Text="{Binding StatusHeadline}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,12,0" />
-                                <Border Style="{StaticResource AccentBadgeStyle}" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectionModeBadge}" FontSize="11" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
+                                <TextBlock Text="{Binding StatusHeadline}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,10,0" />
+                                <Border Style="{StaticResource AccentBadgeStyle}" VerticalAlignment="Center"
+                                        Visibility="{Binding UiMode.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="{Binding SelectionModeBadge}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="{Binding StatusDetail}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding StatusDetail}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <!-- Right: Clear Primary & Secondary Actions -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Command="{Binding ToggleConnectCommand}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="136" Height="38" Padding="18,0" Margin="0,0,8,0">
+                            <Button Command="{Binding ToggleConnectCommand}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="132" Height="36" Padding="18,0" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path Data="M12 2V11 M6.3 6.3A8 8 0 1 0 17.7 6.3"
                                           Width="14" Height="14" Stretch="Uniform"
@@ -39,43 +37,35 @@
                                     <TextBlock Text="{Binding ConnectButtonText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentOnPrimaryBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                            <Button Content="{DynamicResource BtnFindBestServer}" Style="{StaticResource SecondaryButtonStyle}" Height="38" Command="{Binding FindBestServerCommand}" Margin="0,0,8,0" />
-                            <Button Content="{DynamicResource BtnQuickOptimize}" Style="{StaticResource SecondaryButtonStyle}" Height="38" Command="{Binding QuickOptimizeCommand}" />
+                            <Button Content="{DynamicResource BtnFindBestServer}" Style="{StaticResource SecondaryButtonStyle}" Height="36" Command="{Binding FindBestServerCommand}" Margin="0,0,8,0" />
+                            <Button Content="{DynamicResource BtnQuickOptimize}" Style="{StaticResource SecondaryButtonStyle}" Height="36" Command="{Binding QuickOptimizeCommand}" />
                         </StackPanel>
                     </Grid>
 
-                    <!-- Live Scan / Connection Progress (Visible only when active) -->
-                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,16,0,0"
+                    <!-- Live Scan / Connection Progress (Visible only when scanning/connecting) -->
+                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,12,0,0"
                             Visibility="{Binding IsScanningOrBusy, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{Binding ScanPhase}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
                                 <TextBlock Grid.Column="1" Text="{Binding ScanTestedSummary}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </Grid>
-                            <ProgressBar Value="{Binding ScanProgressPercent}" Maximum="100" Margin="0,0,0,8" />
+                            <ProgressBar Value="{Binding ScanProgressPercent}" Maximum="100" Margin="0,0,0,6" />
                             <TextBlock Text="{Binding ScanBestCandidate, StringFormat='Best: {0}'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </Border>
 
-            <!-- Compact Engine Readiness InfoBar -->
-            <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0,0,0,16">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource NeutralBadgeStyle}" Margin="0,0,12,0" VerticalAlignment="Center">
-                        <TextBlock Text="{DynamicResource DashEngineTag}" FontSize="11" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </Border>
-                    <TextBlock Grid.Column="1" Text="{Binding EngineReadinessSummary}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" FontSize="12.5" />
-                </Grid>
+            <!-- Actionable Engine Warning ONLY when missing (Full executable paths moved to Settings > Advanced > Diagnostics) -->
+            <Border Style="{StaticResource WarningBannerStyle}" Margin="0,0,0,12"
+                    Visibility="{Binding HasEngineWarning, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding EngineReadinessSummary}" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" FontSize="12" />
             </Border>
 
-            <!-- Structured Connection Telemetry Surface (Single clean grid surface — avoids excessive nested cards) -->
-            <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,0,16">
+            <!-- Unified Connection Telemetry Surface -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,0,12">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -83,81 +73,79 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- Row 1: Location, Public IP, Latency, Stability -->
+                    <!-- Row 1: Current Server, Public IP, Honest Latency (Direct vs VPN), Network Stability -->
                     <UniformGrid Grid.Row="0" Columns="4">
-                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource LblLocation}" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="{Binding CurrentLocation}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,2" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding CurrentServerName}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding CurrentServerName}" FontSize="14.5" FontWeight="SemiBold" Margin="0,5,0,2" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding CurrentLocation}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
-                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,12">
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="{DynamicResource LblPublicIp}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Content="{Binding CopyIpLabel}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="22" Padding="8,2" FontSize="11" Command="{Binding CopyIpCommand}" />
+                                    <Button Grid.Column="1" Content="{Binding CopyIpLabel}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="22" Padding="8,1" FontSize="11" Command="{Binding CopyIpCommand}" />
                                 </Grid>
-                                <TextBlock Text="{Binding CurrentIp}" Style="{StaticResource MonoMetricStyle}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,2" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding CurrentIp}" Style="{StaticResource MonoMetricStyle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,4,0,2" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding CurrentGeoTag}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
-                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,12">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource LblPing}" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="{Binding CurrentPingText}" Style="{StaticResource MonoMetricStyle}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,4,0,2" />
-                                <TextBlock Text="{Binding PreConnectPingText, StringFormat='Pre-connect: {0}'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <Canvas Height="20" Margin="0,6,0,0" ClipToBounds="True" Visibility="{Binding LatencySparkline.Count, Converter={StaticResource BoolToVisibility}}">
-                                    <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.5" Points="{Binding LatencySparkline, Converter={StaticResource SeriesToPoints}, ConverterParameter=Mini}" />
-                                </Canvas>
+                                <TextBlock Text="{Binding LatencyMetricLabel}" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="{Binding CurrentPingText}" Style="{StaticResource MonoMetricStyle}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,4,0,2" />
+                                <TextBlock Text="{Binding LatencySubLabel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
-                        <Border Padding="16">
+                        <Border Padding="14,12">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource LblStability}" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="{Binding StabilityText}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,2" />
-                                <TextBlock Text="{Binding JitterLossText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding StabilityText}" FontSize="14.5" FontWeight="SemiBold" Margin="0,5,0,2" />
+                                <TextBlock Text="{Binding JitterLossText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>
 
                     <Border Grid.Row="1" Background="{DynamicResource BorderSubtleBrush}" />
 
-                    <!-- Row 2: Throughput & Protocol | Session Duration -->
+                    <!-- Row 2: Download / Upload & Session Duration -->
                     <UniformGrid Grid.Row="2" Columns="2">
-                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,12">
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="{DynamicResource LblSpeed}" Style="{StaticResource CaptionTextStyle}" />
-                                    <TextBlock Text="{Binding SpeedText}" Style="{StaticResource MonoMetricStyle}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,2" />
-                                    <TextBlock Text="{Binding CurrentProtocol, StringFormat='Protocol: {0}'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{Binding SpeedText}" Style="{StaticResource MonoMetricStyle}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,2" />
+                                    <TextBlock Text="{Binding CurrentProtocol, StringFormat='Protocol: {0}'}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}" />
                                 </StackPanel>
-                                <Canvas Grid.Column="1" Height="34" VerticalAlignment="Center" ClipToBounds="True" Visibility="{Binding SpeedSparkline.Count, Converter={StaticResource BoolToVisibility}}">
+                                <Canvas Grid.Column="1" Height="30" VerticalAlignment="Center" ClipToBounds="True" Visibility="{Binding SpeedSparkline.Count, Converter={StaticResource BoolToVisibility}}">
                                     <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding SpeedSparkline, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter=Mini}" />
                                     <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.5" Points="{Binding SpeedSparkline, Converter={StaticResource SeriesToPoints}, ConverterParameter=Mini}" />
                                 </Canvas>
                             </Grid>
                         </Border>
 
-                        <Border Padding="16">
+                        <Border Padding="14,12">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource LblDuration}" Style="{StaticResource CaptionTextStyle}" />
-                                <TextBlock Text="{Binding DurationText}" Style="{StaticResource MonoMetricStyle}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding DurationText}" Style="{StaticResource MonoMetricStyle}" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,0" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>
                 </Grid>
             </Border>
 
-            <!-- LIVE CONNECTION QUALITY CHART (Real Latency, Jitter & Packet Loss + Time Range + Pause/Resume + Before/After VPN) -->
-            <Border Style="{StaticResource CardBorderStyle}" Padding="16">
+            <!-- COMPACT LIVE CONNECTION QUALITY CHART -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="14">
                 <StackPanel>
-                    <Grid Margin="0,0,0,10">
+                    <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -167,57 +155,52 @@
                             <TextBlock Text="{Binding ChartSummaryLine}" Style="{StaticResource CaptionTextStyle}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox Width="76" ItemsSource="{Binding ChartTimeRanges}" SelectedItem="{Binding SelectedChartTimeRange}" Margin="0,0,8,0" ToolTip="Time Window" />
-                            <Button Content="{Binding PauseResumeMonitorText}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleQualityMonitoringCommand}" Margin="0,0,8,0" />
-                            <Button Content="{DynamicResource BtnClear}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearQualityChartCommand}" />
+                            <ComboBox Width="72" ItemsSource="{Binding ChartTimeRanges}" SelectedItem="{Binding SelectedChartTimeRange}" Margin="0,0,6,0" ToolTip="Time Window" />
+                            <Button Content="{Binding PauseResumeMonitorText}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding ToggleQualityMonitoringCommand}" Margin="0,0,6,0" />
+                            <Button Content="{DynamicResource BtnClear}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" Command="{Binding ClearQualityChartCommand}" />
                         </StackPanel>
                     </Grid>
 
-                    <!-- Clear Color-Coded Legends -->
-                    <WrapPanel Margin="0,0,0,10">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
-                            <Border Width="12" Height="3" Background="{DynamicResource AccentPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
-                            <TextBlock Text="{Binding ChartLatencyLegend}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <WrapPanel Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,2">
+                            <Border Width="10" Height="3" Background="{DynamicResource AccentPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
+                            <TextBlock Text="{Binding ChartLatencyLegend}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextPrimaryBrush}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
-                            <Border Width="12" Height="3" Background="{DynamicResource InfoTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
-                            <TextBlock Text="{Binding ChartJitterLegend}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,2">
+                            <Border Width="10" Height="3" Background="{DynamicResource InfoTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
+                            <TextBlock Text="{Binding ChartJitterLegend}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <Border Width="12" Height="3" Background="{DynamicResource DangerTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
-                            <TextBlock Text="{Binding ChartLossLegend}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                            <Border Width="10" Height="3" Background="{DynamicResource DangerTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" CornerRadius="1" />
+                            <TextBlock Text="{Binding ChartLossLegend}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
                     </WrapPanel>
 
-                    <!-- Multi-Series Real-Time Chart Canvas -->
-                    <Border Style="{StaticResource ChartFrameStyle}" Margin="0,0,0,8">
-                        <Grid Height="132">
+                    <Border Style="{StaticResource ChartFrameStyle}" Margin="0,0,0,6">
+                        <Grid Height="116">
                             <Viewbox Stretch="Fill" Visibility="{Binding HasChartData, Converter={StaticResource BoolToVisibility}}">
-                                <Canvas Width="720" Height="132" ClipToBounds="True">
-                                    <Line X1="0" Y1="33" X2="720" Y2="33" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                    <Line X1="0" Y1="66" X2="720" Y2="66" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                    <Line X1="0" Y1="99" X2="720" Y2="99" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                    <!-- Latency Area & Line -->
-                                    <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding ChartLatencySeries, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='720,132'}" />
-                                    <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding ChartLatencySeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,132'}" />
-                                    <!-- Jitter Line -->
-                                    <Polyline Stroke="{DynamicResource InfoTextBrush}" StrokeThickness="1.75" Points="{Binding ChartJitterSeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,132'}" />
-                                    <!-- Packet Loss Line -->
-                                    <Polyline Stroke="{DynamicResource DangerTextBrush}" StrokeThickness="1.75" StrokeDashArray="4,2" Points="{Binding ChartLossSeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,132'}" />
+                                <Canvas Width="720" Height="116" ClipToBounds="True">
+                                    <Line X1="0" Y1="29" X2="720" Y2="29" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Line X1="0" Y1="58" X2="720" Y2="58" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Line X1="0" Y1="87" X2="720" Y2="87" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding ChartLatencySeries, Converter={StaticResource SeriesToAreaPoints}, ConverterParameter='720,116'}" />
+                                    <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding ChartLatencySeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,116'}" />
+                                    <Polyline Stroke="{DynamicResource InfoTextBrush}" StrokeThickness="1.75" Points="{Binding ChartJitterSeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,116'}" />
+                                    <Polyline Stroke="{DynamicResource DangerTextBrush}" StrokeThickness="1.75" StrokeDashArray="4,2" Points="{Binding ChartLossSeries, Converter={StaticResource SeriesToPoints}, ConverterParameter='720,116'}" />
                                 </Canvas>
                             </Viewbox>
 
-                            <!-- Honest Empty State before 2 real samples arrive -->
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                                         Visibility="{Binding HasChartData, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                                <TextBlock Text="{DynamicResource DashChartEmpty}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" HorizontalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource DashChartEmpty}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
                     </Border>
 
-                    <!-- Before VPN vs After VPN Real Comparison Strip -->
-                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0">
-                        <TextBlock Text="{Binding BeforeAfterVpnSummary}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    <!-- Before VPN vs After VPN Real Comparison (Shown when comparison exists or in Advanced Mode) -->
+                    <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0" Padding="10,6"
+                            Visibility="{Binding HasBeforeAfterComparison, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding BeforeAfterVpnSummary}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                     </Border>
                 </StackPanel>
             </Border>

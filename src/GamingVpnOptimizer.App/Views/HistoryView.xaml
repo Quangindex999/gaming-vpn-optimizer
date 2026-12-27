@@ -1,7 +1,7 @@
 <UserControl x:Class="GamingVpnOptimizer.App.Views.HistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="24,20,24,20">
+    <Grid Margin="24,18,24,18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -20,31 +20,103 @@
         </Grid>
 
         <TabControl Grid.Row="1">
+            <!-- VPN SESSIONS: Simplified 7 columns + Search/Filter/Pagination + Row Details -->
             <TabItem Header="{DynamicResource TabVpnSessions}">
-                <DataGrid ItemsSource="{Binding ConnectionSessions}" Margin="0,12,0,0" HorizontalScrollBarVisibility="Auto">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Started" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="140" />
-                        <DataGridTextColumn Header="Ended" Binding="{Binding EndedUtc.LocalDateTime, StringFormat=g, TargetNullValue=Active}" Width="140" />
-                        <DataGridTextColumn Header="Server" Binding="{Binding ServerName}" Width="160" />
-                        <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="110" />
-                        <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="100" />
-                        <DataGridTextColumn Header="Avg Ping" Binding="{Binding AverageLatencyMs, StringFormat={}{0:F1} ms, TargetNullValue=—}" Width="88" />
-                        <DataGridTextColumn Header="Public IP" Binding="{Binding AssignedPublicIp, TargetNullValue=—}" Width="125" />
-                        <DataGridTextColumn Header="Reason" Binding="{Binding EndReason}" Width="*" MinWidth="120" />
-                    </DataGrid.Columns>
-                </DataGrid>
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Search & Lifecycle Status Filter -->
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBox Width="260" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource HistSearchPlaceholder}" Margin="0,0,8,0" />
+                            <ComboBox Width="150" ItemsSource="{Binding StatusFilterOptions}" SelectedItem="{Binding SelectedStatusFilter}" />
+                        </WrapPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="‹" Style="{StaticResource SecondaryButtonStyle}" MinWidth="32" MinHeight="28" Padding="8,2" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoPrevious}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding PaginationSummary}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <Button Content="›" Style="{StaticResource SecondaryButtonStyle}" MinWidth="32" MinHeight="28" Padding="8,2" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoNext}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Simplified 7-Column Table (Started, Server, Region, Protocol, Average Ping, Duration, Status) -->
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding ConnectionSessions}" SelectedItem="{Binding SelectedSession}"
+                              HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource ColStarted}" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="145" />
+                            <DataGridTextColumn Header="{DynamicResource ColServer}" Binding="{Binding ServerName}" Width="*" MinWidth="150" />
+                            <DataGridTextColumn Header="{DynamicResource ColRegion}" Binding="{Binding Country}" Width="120" />
+                            <DataGridTextColumn Header="{DynamicResource ColProtocol}" Binding="{Binding Protocol}" Width="105" />
+                            <DataGridTextColumn Header="{DynamicResource ColAvgPing}" Binding="{Binding AverageLatencyMs, StringFormat={}{0:F1} ms, TargetNullValue=—}" Width="100" />
+                            <DataGridTextColumn Header="{DynamicResource ColDuration}" Binding="{Binding DurationDisplay}" Width="92" />
+                            <DataGridTemplateColumn Header="{DynamicResource ColStatus}" Width="125">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{Binding LifecycleStatus}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LifecycleStatus}" Value="Active">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LifecycleStatus}" Value="Interrupted">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LifecycleStatus}" Value="Failed">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Row Details Strip (Public IP, End Time Details, Disconnect Reason) -->
+                    <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="14,10" Margin="0,10,0,0"
+                            Visibility="{Binding SelectedSession, Converter={StaticResource BoolToVisibility}}">
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{DynamicResource LblPublicIp}" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="{Binding SelectedSession.AssignedPublicIp, TargetNullValue=—}" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" FontSize="12.5" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="{DynamicResource ColEnded}" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="{Binding SelectedSession.EndTimeDisplay}" FontWeight="SemiBold" FontSize="12.5" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource ColReason}" Style="{StaticResource CaptionTextStyle}" />
+                                <TextBlock Text="{Binding SelectedSession.EndReason}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedSession.EndReason}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+                </Grid>
             </TabItem>
+
             <TabItem Header="{DynamicResource TabRobloxSessions}">
                 <DataGrid ItemsSource="{Binding RobloxSessions}" Margin="0,12,0,0" HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Started" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="145" />
-                        <DataGridTextColumn Header="Ended" Binding="{Binding EndedUtc.LocalDateTime, StringFormat=g, TargetNullValue=Active}" Width="145" />
-                        <DataGridTextColumn Header="VPN Server" Binding="{Binding VpnServerName, TargetNullValue=Direct}" Width="160" />
-                        <DataGridTextColumn Header="Public IP" Binding="{Binding PublicIp, TargetNullValue=—}" Width="125" />
-                        <DataGridTextColumn Header="Avg VPN Ping" Binding="{Binding AverageVpnLatencyMs, StringFormat={}{0:F1} ms, TargetNullValue=—}" Width="108" />
+                        <DataGridTextColumn Header="{DynamicResource ColStarted}" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="145" />
+                        <DataGridTextColumn Header="{DynamicResource ColEnded}" Binding="{Binding EndedUtc.LocalDateTime, StringFormat=g, TargetNullValue=—}" Width="145" />
+                        <DataGridTextColumn Header="{DynamicResource ColServer}" Binding="{Binding VpnServerName, TargetNullValue=Direct}" Width="160" />
+                        <DataGridTextColumn Header="{DynamicResource LblPublicIp}" Binding="{Binding PublicIp, TargetNullValue=—}" Width="125" />
+                        <DataGridTextColumn Header="{DynamicResource ColAvgPing}" Binding="{Binding AverageVpnLatencyMs, StringFormat={}{0:F1} ms, TargetNullValue=—}" Width="108" />
                         <DataGridTextColumn Header="Loss %" Binding="{Binding AveragePacketLossPercent, StringFormat=F1, TargetNullValue=—}" Width="76" />
                         <DataGridTextColumn Header="Alerts" Binding="{Binding AnomalyAlertCount}" Width="66" />
-                        <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*" MinWidth="120" />
+                        <DataGridTextColumn Header="{DynamicResource ColReason}" Binding="{Binding Notes}" Width="*" MinWidth="120" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

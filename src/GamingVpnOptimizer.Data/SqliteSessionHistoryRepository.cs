@@ -73,6 +73,31 @@ public sealed class SqliteSessionHistoryRepository : ISessionHistoryRepository
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    public async Task<int> ReconcileStaleActiveSessionsAsync(string? activeSessionId, CancellationToken ct = default)
+    {
+        await using var conn = _db.CreateConnection();
+        await using var cmd = conn.CreateCommand();
+        if (string.IsNullOrWhiteSpace(activeSessionId))
+        {
+            // Never fabricate a fake ended_utc; preserve NULL and classify as Interrupted
+            cmd.CommandText = """
+                UPDATE connection_sessions
+                SET end_reason = 'Interrupted (App Terminated)'
+                WHERE ended_utc IS NULL AND end_reason = 'Active';
+                """;
+        }
+        else
+        {
+            cmd.CommandText = """
+                UPDATE connection_sessions
+                SET end_reason = 'Interrupted (App Terminated)'
+                WHERE ended_utc IS NULL AND end_reason = 'Active' AND id <> $aid;
+                """;
+            cmd.Parameters.AddWithValue("$aid", activeSessionId);
+        }
+        return await cmd.ExecuteNonQueryAsync(ct);
+    }
+
     public async Task ClearConnectionSessionsAsync(CancellationToken ct = default)
     {
         await using var conn = _db.CreateConnection();

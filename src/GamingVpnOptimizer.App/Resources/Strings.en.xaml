@@ -42,7 +42,7 @@
     <sys:String x:Key="BtnClear">Clear</sys:String>
 
     <!-- Dashboard -->
-    <sys:String x:Key="DashSubtitle">Real-time VPN telemetry, Auto Lowest Ping Smart Connect, and one-click gaming diagnostics.</sys:String>
+    <sys:String x:Key="DashSubtitle">VPN connection status, lowest-ping server selection, and live connection quality.</sys:String>
     <sys:String x:Key="DashEngineTag">ENGINE</sys:String>
     <sys:String x:Key="LblStatus">Connection Status</sys:String>
     <sys:String x:Key="LblLocation">Current VPN Location</sys:String>
@@ -54,7 +54,7 @@
     <sys:String x:Key="LblStability">Network Stability</sys:String>
 
     <!-- Servers -->
-    <sys:String x:Key="SrvSubtitle">Manage real WireGuard and OpenVPN servers across Vietnam, Singapore, Hong Kong, Japan, South Korea, and global regions.</sys:String>
+    <sys:String x:Key="SrvSubtitle">Manage your WireGuard and OpenVPN server profiles.</sys:String>
     <sys:String x:Key="SrvSearchPlaceholder">Search by server, country, city, or IP...</sys:String>
     <sys:String x:Key="BtnImportServer">+ Import WG / OVPN</sys:String>
     <sys:String x:Key="BtnAddProvider">+ Provider API</sys:String>
@@ -73,7 +73,7 @@
     <sys:String x:Key="SrvCompareTitle">Server Comparison (Up to 4 Servers)</sys:String>
 
     <!-- Smart Connect -->
-    <sys:String x:Key="SmartSubtitle">Auto Lowest Ping (Default ON) and multi-factor Composite Smart Server Selection. Always runs fresh probes rather than relying on stale latency.</sys:String>
+    <sys:String x:Key="SmartSubtitle">Automatically select the lowest-ping server with fresh live probes.</sys:String>
     <sys:String x:Key="SmartRulesTitle">Selection Rules</sys:String>
     <sys:String x:Key="SmartAutoLowest">Auto Select Lowest Ping (Default ON)</sys:String>
     <sys:String x:Key="SmartAutoFallback">Automatic Fallback on Failure</sys:String>
@@ -89,7 +89,7 @@
     <sys:String x:Key="BtnConnectBest">Connect Best</sys:String>
 
     <!-- Network Lab -->
-    <sys:String x:Key="LabSubtitle">Real-time Ping, Cloudflare Speed Test, Traceroute, DNS Resolution, Stability Monitoring, and IPv4/IPv6/DNS Leak Diagnostics.</sys:String>
+    <sys:String x:Key="LabSubtitle">Measure live ping, download/upload speed, and DNS/IPv6 leak protection.</sys:String>
     <sys:String x:Key="TabPingTest">Ping Test</sys:String>
     <sys:String x:Key="TabSpeedTest">Speed Test</sys:String>
     <sys:String x:Key="TabRouteDns">Route &amp; DNS</sys:String>
@@ -122,7 +122,7 @@
     <sys:String x:Key="LabSummaryWarnings">Summary &amp; Warnings:</sys:String>
 
     <!-- Roblox Mode -->
-    <sys:String x:Key="RbxSubtitle">Safe, read-only Roblox Process Monitor, Experience Accessibility Checker, and Dynamic Region Accessibility Database (Zero DLL injection or memory modification).</sys:String>
+    <sys:String x:Key="RbxSubtitle">Automatic VPN connection for Roblox and experience accessibility diagnostics.</sys:String>
     <sys:String x:Key="RbxMonitorTitle">Roblox Connection Monitor</sys:String>
     <sys:String x:Key="RbxProcess">Roblox Process</sys:String>
     <sys:String x:Key="RbxVpnStatus">VPN Status / Server</sys:String>
@@ -143,7 +143,7 @@
     <sys:String x:Key="BtnUpdateRegion">Update Region</sys:String>
 
     <!-- Windows Optimizer -->
-    <sys:String x:Key="OptSubtitle">Safe, verified, reversible Windows 10/11 gaming and network optimizations backed up automatically to SQLite.</sys:String>
+    <sys:String x:Key="OptSubtitle">Safe, reversible Windows gaming, power, and cleanup optimizations.</sys:String>
     <sys:String x:Key="OptChecklistTitle">Gaming &amp; System Optimizations</sys:String>
     <sys:String x:Key="OptNetTitle">Network Optimization &amp; Trusted DNS Provider</sys:String>
     <sys:String x:Key="OptActiveAdapter">Active Network Adapter</sys:String>
@@ -156,7 +156,7 @@
     <sys:String x:Key="OptReportTitle">Execution Report</sys:String>
 
     <!-- Profiles & History -->
-    <sys:String x:Key="ProfSubtitle">Switch between tailored VPN and gaming profiles (Roblox Gaming, Low Latency, General Browsing, Privacy Mode, or Custom).</sys:String>
+    <sys:String x:Key="ProfSubtitle">Switch between presets tailored for Roblox, low latency, browsing, or privacy.</sys:String>
     <sys:String x:Key="BtnActivate">Activate</sys:String>
     <sys:String x:Key="ProfCreateTitle">Create Custom Connection Profile</sys:String>
     <sys:String x:Key="BtnCreateProfile">Create Profile</sys:String>
@@ -218,7 +218,7 @@
     <sys:String x:Key="BtnRestartAdmin">Restart as Administrator (UAC)</sys:String>
 
     <!-- About -->
-    <sys:String x:Key="AboutSubtitle">Gaming VPN Optimizer — Native Windows Desktop VPN Client, Network Laboratory, Roblox Mode &amp; Safe Windows Gaming Optimizer.</sys:String>
+    <sys:String x:Key="AboutSubtitle">Native Windows VPN client and gaming network optimization suite.</sys:String>
     <sys:String x:Key="AboutAppInfo">Application Information</sys:String>
     <sys:String x:Key="AboutCommitment">Security &amp; Honesty Commitment: Zero fake servers, zero fabricated latency metrics, zero plain-text secrets, zero DLL injection or anti-cheat interference, and Windows security mechanisms (Defender, Firewall, Update, VBS) are never disabled.</sys:String>
     <sys:String x:Key="AboutMatrixTitle">Live Feature Verification &amp; System Readiness Matrix</sys:String>
@@ -280,7 +280,7 @@
     <sys:String x:Key="BtnExportReportJson">Export JSON Report</sys:String>
 
     <!-- v2.0.0: Laptop Wi-Fi Gaming Optimizer -->
-    <sys:String x:Key="WifiSubtitle">Real-time Wi-Fi diagnostics, signal/latency monitoring, safe band recommendation, dynamic driver settings &amp; channel analysis.</sys:String>
+    <sys:String x:Key="WifiSubtitle">Monitor Wi-Fi signal stability and choose optimal band profiles.</sys:String>
     <sys:String x:Key="BtnRestoreWifiDefaults">Restore Wi-Fi Defaults</sys:String>
     <sys:String x:Key="WifiTabDiagMonitor">Diagnostics &amp; Live Monitor</sys:String>
     <sys:String x:Key="WifiTabAdapterSettings">Band &amp; Adapter Settings</sys:String>
@@ -339,7 +339,7 @@
 
     <!-- v2.2.0: Adaptive Performance Optimizer & Low-End PC Support -->
     <sys:String x:Key="NavPerformance">Performance Overview</sys:String>
-    <sys:String x:Key="PerfSubtitle">Adaptive hardware classification (Lite / Balanced / Performance), safe startup/memory/storage optimizers, and low-overhead app self-tuning.</sys:String>
+    <sys:String x:Key="PerfSubtitle">Hardware-aware performance profiles, startup management, and storage health.</sys:String>
     <sys:String x:Key="BtnScanMyPc">SCAN MY PC</sys:String>
     <sys:String x:Key="BtnRestorePrevious">Restore Previous</sys:String>
     <sys:String x:Key="BtnResetAutoProfile">Auto Detect</sys:String>
@@ -390,5 +390,52 @@
     <sys:String x:Key="StressTestTitle">Internal Opt-In Synthetic Load Stress Test</sys:String>
     <sys:String x:Key="BtnRunStressTest">Run Internal Stress Test</sys:String>
     <sys:String x:Key="BtnCancelStress">Cancel</sys:String>
+
+    <!-- v2.5.0: UI Simplification & Standard / Advanced Experience Levels -->
+    <sys:String x:Key="BtnMoreActions">More ▾</sys:String>
+    <sys:String x:Key="LblAdvancedSettings">Advanced Settings</sys:String>
+    <sys:String x:Key="SetUiModeLabel">Interface Complexity</sys:String>
+    <sys:String x:Key="SetUiModeTooltip">Standard shows essential controls for everyday gaming. Advanced exposes technical diagnostics, scoring weights, driver properties, and load tools without changing any VPN or system settings.</sys:String>
+    <sys:String x:Key="TabAdvancedDiag">Advanced &amp; Diagnostics</sys:String>
+    <sys:String x:Key="BtnExportDiagReport">Export Diagnostic Report</sys:String>
+    <sys:String x:Key="AboutPrivacyTitle">Privacy &amp; Security</sys:String>
+    <sys:String x:Key="AboutPrivacyBody">Zero fake servers, zero fabricated latency metrics, and zero plain-text secrets. Imported keys and credentials are protected with Windows DPAPI and automatically redacted from logs. Windows Defender, Firewall, Update, and VBS are never disabled, and Roblox Mode never uses DLL injection or memory modification.</sys:String>
+    <sys:String x:Key="AboutCreditsTitle">License, Credits &amp; Support</sys:String>
+    <sys:String x:Key="AboutCreditsBody">Built natively for Windows 10/11 with .NET 10, WPF, WireGuard, OpenVPN, SQLite, and Serilog. Full Feature Verification Matrix and troubleshooting report exports are available in Settings &gt; Advanced &amp; Diagnostics.</sys:String>
+    <sys:String x:Key="BtnOpenSupport">Open GitHub / Support</sys:String>
+
+    <!-- v2.6.0: Final UI Cleanup — Remaining Screens & Authoritative Settings -->
+    <sys:String x:Key="BtnViewDetails">View Details</sys:String>
+    <sys:String x:Key="BtnOpenWindowsOptimizer">Open Windows Optimizer →</sys:String>
+    <sys:String x:Key="WifiAdapterDetailsHeader">Adapter Details (BSSID, Driver, IP, DNS, Link Speed)</sys:String>
+    <sys:String x:Key="LabAdvancedOptions">Advanced Measurement Options</sys:String>
+    <sys:String x:Key="LabPingEmptyTitle">No Ping Test Run Yet</sys:String>
+    <sys:String x:Key="LabSpeedEmptyTitle">No Speed Test Run Yet</sys:String>
+    <sys:String x:Key="LabSpeedEmptyDesc">Click Run Real Speed Test to measure live download, upload, and loaded latency via Cloudflare.</sys:String>
+    <sys:String x:Key="LblActive">Active</sys:String>
+    <sys:String x:Key="LblProfileName">Profile Name</sys:String>
+    <sys:String x:Key="LblDescription">Description</sys:String>
+    <sys:String x:Key="HistSearchPlaceholder">Search server, region, protocol, IP...</sys:String>
+    <sys:String x:Key="ColStarted">Started</sys:String>
+    <sys:String x:Key="ColEnded">Ended</sys:String>
+    <sys:String x:Key="ColServer">Server</sys:String>
+    <sys:String x:Key="ColRegion">Region</sys:String>
+    <sys:String x:Key="ColProtocol">Protocol</sys:String>
+    <sys:String x:Key="ColAvgPing">Avg Ping</sys:String>
+    <sys:String x:Key="ColDuration">Duration</sys:String>
+    <sys:String x:Key="ColStatus">Status</sys:String>
+    <sys:String x:Key="ColReason">Details / Reason</sys:String>
+    <sys:String x:Key="SmartCurrentConfigTitle">Active Smart Connect Configuration</sys:String>
+    <sys:String x:Key="BtnConfigureInSettings">Configure in Settings →</sys:String>
+    <sys:String x:Key="SetMinToTrayCloseShort">Minimize to Tray when closing window</sys:String>
+    <sys:String x:Key="SetMinToTrayMinShort">Hide to Tray when minimizing window</sys:String>
+    <sys:String x:Key="SetTrayBehaviorHint">Close and Minimize tray options work independently. When running in the tray, right-click the tray icon and choose Exit to quit completely.</sys:String>
+    <sys:String x:Key="SetGroupFrequentlyUsed">Frequently Used</sys:String>
+    <sys:String x:Key="SetGroupSecurityCritical">Security Critical</sys:String>
+    <sys:String x:Key="SetEnginesTitleShort">VPN Protocol Engines</sys:String>
+    <sys:String x:Key="SetEnginesOneNeededNote">You only need the protocol engine matching the configuration files you import (WireGuard for .conf or OpenVPN for .ovpn).</sys:String>
+    <sys:String x:Key="SetDnsStatusTitle">VPN DNS Configuration</sys:String>
+    <sys:String x:Key="SetCustomExePathsTitle">Custom Engine Executable Paths (Advanced)</sys:String>
+    <sys:String x:Key="SetDiagPathsTitle">Local Configuration &amp; Diagnostic Paths</sys:String>
 
 </ResourceDictionary>

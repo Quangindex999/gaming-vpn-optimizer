@@ -68,7 +68,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             IsSupportedOnSystem = true,
             IsCurrentlyEnabled = gameModeEnabled,
             CurrentStateSummary = gameModeEnabled ? "Enabled" : "Disabled",
-            IsSelected = true,
+            IsSelected = gameModeEnabled,
             HasBackup = backups.ContainsKey("game_mode"),
             RiskLevel = "Safe"
         });
@@ -88,7 +88,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             UnsupportedReason = hasHighPerf ? null : "This PC uses Modern Standby (S0ix) where Windows hides the legacy High Performance power scheme.",
             IsCurrentlyEnabled = highPerfActive,
             CurrentStateSummary = activeName ?? "Unknown",
-            IsSelected = hasHighPerf,
+            IsSelected = hasHighPerf && highPerfActive,
             HasBackup = backups.ContainsKey("power_plan_high_perf"),
             RiskLevel = "Safe"
         });
@@ -107,7 +107,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             IsSupportedOnSystem = true,
             IsCurrentlyEnabled = bgLimited,
             CurrentStateSummary = bgLimited ? "Background apps limited" : "Background apps allowed",
-            IsSelected = true,
+            IsSelected = bgLimited,
             HasBackup = backups.ContainsKey("background_apps"),
             RiskLevel = "Safe"
         });
@@ -127,7 +127,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             IsSupportedOnSystem = true,
             IsCurrentlyEnabled = dvrDisabled,
             CurrentStateSummary = dvrDisabled ? "Background Capture Disabled" : "Enabled / System Default",
-            IsSelected = true,
+            IsSelected = dvrDisabled,
             HasBackup = backups.ContainsKey("xbox_game_dvr"),
             RiskLevel = "Safe"
         });
@@ -153,7 +153,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
                 3 => "Custom",
                 _ => "System Default"
             },
-            IsSelected = false,
+            IsSelected = visualFxBestPerf,
             HasBackup = backups.ContainsKey("visual_effects"),
             RiskLevel = "Safe"
         });
@@ -182,7 +182,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
                 1 => "Disabled",
                 _ => win11DefaultEnabled ? $"Enabled (Win11 Default, WDDM {wddmMax / 1000.0:F1})" : "System Default"
             },
-            IsSelected = false,
+            IsSelected = supportsHags && hagsEnabled,
             HasBackup = backups.ContainsKey("hags"),
             RiskLevel = "Low (Reboot required)"
         });
@@ -201,7 +201,7 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             UnsupportedReason = primaryNic is null ? "No active physical Ethernet or Wi-Fi adapter detected." : null,
             IsCurrentlyEnabled = backups.ContainsKey("nic_power_saving"),
             CurrentStateSummary = primaryNic is not null ? $"Adapter: {primaryNic}" : "No active adapter",
-            IsSelected = false,
+            IsSelected = primaryNic is not null && backups.ContainsKey("nic_power_saving"),
             HasBackup = backups.ContainsKey("nic_power_saving"),
             RiskLevel = "Safe (Admin)"
         });
@@ -216,9 +216,10 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             Category = OptimizationCategory.Network,
             RequiresAdmin = false,
             IsSupportedOnSystem = true,
+            IsActionOnly = true,
             IsCurrentlyEnabled = false,
             CurrentStateSummary = "On-demand maintenance action",
-            IsSelected = true,
+            IsSelected = false,
             HasBackup = false,
             RiskLevel = "Safe"
         });
@@ -234,9 +235,10 @@ public sealed partial class WindowsOptimizerService : IWindowsOptimizerService
             Category = OptimizationCategory.Gaming,
             RequiresAdmin = false,
             IsSupportedOnSystem = true,
+            IsActionOnly = true,
             IsCurrentlyEnabled = false,
             CurrentStateSummary = $"{tempCount} cleanable file(s) (~{tempMb:F1} MB)",
-            IsSelected = true,
+            IsSelected = false,
             HasBackup = false,
             RiskLevel = "Safe"
         });

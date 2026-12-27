@@ -16,6 +16,9 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     private readonly IWorkloadScheduler _scheduler;
     private readonly IRobloxMonitorService _robloxMonitor;
     private readonly LocalizationService _localization;
+    private readonly UiModeService _uiMode;
+
+    public UiModeService UiMode => _uiMode;
 
     private CancellationTokenSource? _labCts;
 
@@ -24,13 +27,16 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     [ObservableProperty] private int _pingPort = 443;
     [ObservableProperty] private int _pingCount = 10;
     [ObservableProperty] private int _pingIntervalMs = 300;
+    [ObservableProperty] private int _pingTimeoutMs = 1500;
     [ObservableProperty] private string _pingSummaryText = "Ready to run multi-sample ICMP/TCP ping diagnostics.";
     [ObservableProperty] private bool _isPingRunning;
+    [ObservableProperty] private bool _hasPingResults;
     public ObservableCollection<LatencySample> PingSamples { get; } = new();
     public ObservableCollection<double> PingChartSeries { get; } = new();
 
     // 4.2 Speed Test
     [ObservableProperty] private bool _isSpeedTesting;
+    [ObservableProperty] private bool _hasSpeedResults;
     [ObservableProperty] private string _speedStage = "Idle";
     [ObservableProperty] private double _speedProgressPercent;
     [ObservableProperty] private string _downloadResultText = "— Mbps";
@@ -43,6 +49,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     // 4.3 Route & DNS Test
     [ObservableProperty] private string _routeTarget = "1.1.1.1";
     [ObservableProperty] private bool _isTracing;
+    [ObservableProperty] private bool _hasTracerouteResults;
     [ObservableProperty] private string _dnsHostname = "www.roblox.com";
     [ObservableProperty] private string _dnsCustomResolver = "1.1.1.1";
     [ObservableProperty] private string _dnsResultText = "Ready.";
@@ -53,12 +60,14 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     [ObservableProperty] private string _stabilityTarget = "1.1.1.1";
     [ObservableProperty] private int _stabilityDurationSeconds = 30;
     [ObservableProperty] private bool _isStabilityRunning;
+    [ObservableProperty] private bool _hasStabilityResults;
     [ObservableProperty] private string _stabilitySummaryText = "Run a sustained probe test to measure jitter, packet loss, and disconnections.";
     public ObservableCollection<StabilityTestResult> SavedStabilityTests { get; } = new();
     public ObservableCollection<double> StabilityChartSeries { get; } = new();
 
     // 4.5 DNS & Leak Test
     [ObservableProperty] private bool _isLeakTesting;
+    [ObservableProperty] private bool _hasLeakResults;
     [ObservableProperty] private DnsLeakReport? _leakReport;
 
     public NetworkLabViewModel(
@@ -68,7 +77,8 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         IVpnEngine vpnEngine,
         IWorkloadScheduler scheduler,
         IRobloxMonitorService robloxMonitor,
-        LocalizationService localization)
+        LocalizationService localization,
+        UiModeService uiMode)
     {
         _diagnostics = diagnostics;
         _speedTest = speedTest;
@@ -77,6 +87,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         _scheduler = scheduler;
         _robloxMonitor = robloxMonitor;
         _localization = localization;
+        _uiMode = uiMode;
 
         _localization.LanguageChanged += _lang =>
         {
@@ -116,6 +127,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         if (IsPingRunning) return;
         _labCts = new CancellationTokenSource();
         IsPingRunning = true;
+        HasPingResults = true;
         PingSamples.Clear();
         PingChartSeries.Clear();
         PingSummaryText = $"Probing {PingTarget}...";
@@ -139,7 +151,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
                     Timeout = TimeSpan.FromMinutes(3)
                 },
                 token => _diagnostics.ProbeLatencyAsync(
-                    PingTarget.Trim(), PingPort, null, Math.Clamp(PingCount, 1, 100), 1500, Math.Clamp(PingIntervalMs, 100, 3000), progress, token),
+                    PingTarget.Trim(), PingPort, null, Math.Clamp(PingCount, 1, 100), Math.Clamp(PingTimeoutMs, 300, 5000), Math.Clamp(PingIntervalMs, 100, 3000), progress, token),
                 _labCts.Token);
 
             if (scheduled.Status == WorkloadSubmissionStatus.RejectedDuplicate)
@@ -192,6 +204,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
 
         _labCts = new CancellationTokenSource();
         IsSpeedTesting = true;
+        HasSpeedResults = true;
         SpeedChartSeries.Clear();
         SpeedProgressPercent = 0;
 
@@ -265,6 +278,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         if (IsTracing) return;
         _labCts = new CancellationTokenSource();
         IsTracing = true;
+        HasTracerouteResults = true;
         TracerouteHops.Clear();
 
         try
@@ -309,6 +323,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
         if (IsStabilityRunning) return;
         _labCts = new CancellationTokenSource();
         IsStabilityRunning = true;
+        HasStabilityResults = true;
         StabilityChartSeries.Clear();
         StabilitySummaryText = $"Running {StabilityDurationSeconds}s stability test against {StabilityTarget}...";
 
@@ -345,6 +360,7 @@ public sealed partial class NetworkLabViewModel : ObservableObject
     private async Task RunLeakTestAsync()
     {
         IsLeakTesting = true;
+        HasLeakResults = true;
         try
         {
             var st = _vpnEngine.CurrentStatus;

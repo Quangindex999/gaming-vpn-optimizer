@@ -11,9 +11,11 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly ISettingsStore _settingsStore;
     private readonly LocalizationService _localization;
     private readonly ThemeService _themeService;
+    private readonly UiModeService _uiModeService;
     private readonly IWindowsOptimizerService _optimizer;
     private readonly IVpnEngine _vpnEngine;
 
+    public UiModeService UiMode => _uiModeService;
     public DashboardViewModel Dashboard { get; }
     public ServersViewModel Servers { get; }
     public SmartConnectViewModel SmartConnect { get; }
@@ -41,6 +43,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _languageChipText = "EN";
     [ObservableProperty] private ConnectionState _headerVpnState = ConnectionState.Disconnected;
     [ObservableProperty] private string _headerVpnLabel = "VPN Disconnected";
+    [ObservableProperty] private bool _showHeaderVpnStatus;
+    [ObservableProperty] private string _uiModeChipText = "Standard";
+    [ObservableProperty] private string _uiModeTooltipText = "Standard Mode — Click to switch to Advanced Mode";
     [ObservableProperty] private bool _isUpdateAvailable;
     [ObservableProperty] private string _updateAvailableButtonText = string.Empty;
     private readonly HashSet<string> _loadedPages = new(StringComparer.OrdinalIgnoreCase);
@@ -51,6 +56,7 @@ public sealed partial class MainViewModel : ObservableObject
         ISettingsStore settingsStore,
         LocalizationService localization,
         ThemeService themeService,
+        UiModeService uiModeService,
         IWindowsOptimizerService optimizer,
         IVpnEngine vpnEngine,
         DashboardViewModel dashboard,
@@ -69,6 +75,7 @@ public sealed partial class MainViewModel : ObservableObject
         _settingsStore = settingsStore;
         _localization = localization;
         _themeService = themeService;
+        _uiModeService = uiModeService;
         _optimizer = optimizer;
         _vpnEngine = vpnEngine;
 
@@ -87,6 +94,12 @@ public sealed partial class MainViewModel : ObservableObject
 
         Dashboard.NavigateToSmartConnect = () => Navigate("SmartConnect");
         Dashboard.NavigateToOptimizer = () => Navigate("Optimizer");
+        Performance.NavigateToOptimizer = () => Navigate("Optimizer");
+        SmartConnect.NavigateToSettings = () =>
+        {
+            Settings.SelectedTabIndex = 1;
+            Navigate("Settings");
+        };
 
         _vpnEngine.StatusChanged += (_, s) =>
         {
@@ -99,11 +112,15 @@ public sealed partial class MainViewModel : ObservableObject
             UpdateHeaderVpnLabel(_vpnEngine.CurrentStatus);
             RefreshUpdateButtonText();
             UpdateThemeChipText();
+            UpdateUiModeChipText();
         };
 
         _themeService.EffectiveThemeChanged += _ => UpdateThemeIndicators();
+        _uiModeService.ModeChanged += _ => UpdateUiModeChipText();
 
         CurrentViewModel = Dashboard;
+        ShowHeaderVpnStatus = false; // Avoid duplicating VPN status on Dashboard
+        UpdateUiModeChipText();
     }
 
     private void UpdateHeaderVpnLabel(VpnTunnelStatus s)
@@ -128,7 +145,9 @@ public sealed partial class MainViewModel : ObservableObject
         IsElevatedAdmin = _optimizer.IsElevatedAdministrator();
         var s = await _settingsStore.LoadAsync();
         _themeService.ApplyTheme(s.ThemeMode);
+        _uiModeService.SetMode(s.UiMode);
         UpdateThemeIndicators();
+        UpdateUiModeChipText();
         _localization.ApplyLanguage(s.Language);
         LanguageChipText = s.Language == AppLanguage.Vietnamese ? "VI" : "EN";
 
@@ -170,6 +189,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(key)) return;
         ActiveNavKey = key;
+        ShowHeaderVpnStatus = !string.Equals(key, "Dashboard", StringComparison.OrdinalIgnoreCase);
 
         CurrentViewModel = key switch
         {
@@ -261,6 +281,29 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private void UpdateThemeChipText() => UpdateThemeIndicators();
+
+    [RelayCommand]
+    private async Task ToggleUiModeAsync()
+    {
+        var next = _uiModeService.ToggleMode();
+        var s = await _settingsStore.LoadAsync();
+        s.UiMode = next;
+        await _settingsStore.SaveAsync(s);
+        Settings.UiMode = next;
+        UpdateUiModeChipText();
+    }
+
+    public void UpdateUiModeChipText()
+    {
+        bool vi = _localization.IsVietnamese;
+        bool adv = _uiModeService.IsAdvancedMode;
+        UiModeChipText = adv
+            ? (vi ? "Nâng cao" : "Advanced")
+            : (vi ? "Chuẩn" : "Standard");
+        UiModeTooltipText = adv
+            ? (vi ? "Đang ở Chế Độ Nâng Cao (hiển thị đầy đủ công cụ kỹ thuật). Nhấn để về Chế Độ Chuẩn." : "Advanced Mode active (showing technical diagnostics & controls). Click to switch to Standard Mode.")
+            : (vi ? "Đang ở Chế Độ Chuẩn (gọn gàng cho người dùng phổ thông). Nhấn để mở Chế Độ Nâng Cao." : "Standard Mode active (clean everyday interface). Click to reveal Advanced controls.");
+    }
 
     [RelayCommand]
     private async Task ToggleLanguageAsync()

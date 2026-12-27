@@ -18,6 +18,10 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
     private readonly IWorkloadScheduler _scheduler;
     private readonly IInternalLoadTestEngine _loadTestEngine;
     private readonly LocalizationService _localization;
+    private readonly UiModeService _uiMode;
+
+    public UiModeService UiMode => _uiMode;
+    public Action? NavigateToOptimizer { get; set; }
 
     private List<EnhancedStartupAppItem> _allStartupApps = new();
     private CancellationTokenSource? _stressCts;
@@ -46,7 +50,9 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
     [ObservableProperty] private string _profileBadgeText = "Balanced (Auto)";
     [ObservableProperty] private HardwareProfileSnapshot _hardware = new();
     [ObservableProperty] private string _classificationReason = "Click 'SCAN MY PC' to perform a lightweight local hardware assessment.";
+    [ObservableProperty] private string _compactHardwareSummary = "Detecting local hardware...";
     [ObservableProperty] private string _hardwareSummaryLine = "Detecting local hardware...";
+    [ObservableProperty] private string _windowsOptimizerSummary = "Manage Game Mode, Power Plan, Background Apps, and Game DVR in Windows Optimizer.";
 
     // Live Telemetry & Pressure (Modules 6, 7, 8)
     [ObservableProperty] private AppSelfTelemetrySnapshot _selfTelemetry = new();
@@ -75,7 +81,8 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
         AdaptiveRuntimeController adaptiveController,
         IWorkloadScheduler scheduler,
         IInternalLoadTestEngine loadTestEngine,
-        LocalizationService localization)
+        LocalizationService localization,
+        UiModeService uiMode)
     {
         _perfService = perfService;
         _winOptimizer = winOptimizer;
@@ -83,6 +90,7 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
         _scheduler = scheduler;
         _loadTestEngine = loadTestEngine;
         _localization = localization;
+        _uiMode = uiMode;
 
         _adaptiveController.TuningChanged += OnTuningChanged;
         _adaptiveController.TelemetryUpdated += OnTelemetryUpdated;
@@ -229,17 +237,42 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
             foreach (var d in await drivesTask) StorageDrives.Add(d);
             SelectedDrive ??= StorageDrives.FirstOrDefault();
 
-            var recs = await _perfService.BuildRecommendationsAsync(hw, mem, await sysItemsTask, _allStartupApps);
+            var sysItems = await sysItemsTask;
+            var allRecs = await _perfService.BuildRecommendationsAsync(hw, mem, sysItems, _allStartupApps);
             Recommendations.Clear();
-            foreach (var r in recs) Recommendations.Add(r);
+
+            // Separate System Diagnostics from Windows Optimization:
+            // Do NOT duplicate Game Mode, Power Plan, Background Apps, Visual Effects, or Game DVR checkboxes here.
+            int winSupported = sysItems.Count(i => i.IsSupportedOnSystem && !i.IsActionOnly);
+            int winEnabled = sysItems.Count(i => i.IsSupportedOnSystem && !i.IsActionOnly && i.IsCurrentlyEnabled);
+            WindowsOptimizerSummary = _localization.IsVietnamese
+                ? $"Windows Optimizer: {winEnabled}/{winSupported} tối ưu Windows đang bật thực tế. Mở Windows Optimizer để xem và áp dụng."
+                : $"Windows Optimizer: {winEnabled}/{winSupported} supported Windows gaming optimizations currently active. Open Windows Optimizer to manage them.";
+
+            foreach (var r in allRecs.Where(r => string.IsNullOrWhiteSpace(r.LinkedOptimizationId)))
+                Recommendations.Add(r);
+
+            if (Recommendations.Count == 0)
+            {
+                Recommendations.Add(new PerformanceRecommendationItem
+                {
+                    Id = "diag_healthy",
+                    Title = _localization.IsVietnamese ? "Tài nguyên hệ thống đang ở trạng thái tốt" : "System diagnostics look healthy",
+                    Description = _localization.IsVietnamese
+                        ? $"Hồ sơ {_adaptiveController.ActiveProfile} đang hoạt động ổn định với {mem.AvailableRamGb:F1} GB RAM trống và {hw.SystemDiskFreeGb:F1} GB ổ hệ thống trống."
+                        : $"{_adaptiveController.ActiveProfile} Mode is active with {mem.AvailableRamGb:F1} GB available RAM and {hw.SystemDiskFreeGb:F1} GB free system disk space.",
+                    Category = "Diagnostics",
+                    Status = RecommendationStatus.Applied,
+                    IsSelectable = false
+                });
+            }
 
             await _adaptiveController.SampleSelfTelemetryAsync();
 
-            int recCount = recs.Count(r => r.Status == RecommendationStatus.Recommended);
-            int appliedCount = recs.Count(r => r.Status == RecommendationStatus.Applied);
+            int recCount = Recommendations.Count(r => r.Status == RecommendationStatus.Recommended);
             StatusBanner = _localization.IsVietnamese
-                ? $"Quét hoàn tất ({hw.SystemDiskType} · {hw.TotalRamGb:F1} GB RAM · {hw.LogicalProcessorCount} luồng): {recCount} đề xuất an toàn, {appliedCount} mục đã bật."
-                : $"PC scan complete ({hw.SystemDiskType} · {hw.TotalRamGb:F1} GB RAM · {hw.LogicalProcessorCount} threads): {recCount} safe recommendation(s), {appliedCount} already applied.";
+                ? $"Quét hoàn tất ({hw.SystemDiskType} · {hw.TotalRamGb:F1} GB RAM · {hw.LogicalProcessorCount} luồng): {recCount} khuyến nghị hệ thống."
+                : $"PC scan complete ({hw.SystemDiskType} · {hw.TotalRamGb:F1} GB RAM · {hw.LogicalProcessorCount} threads): {recCount} system advisory item(s).";
         }
         catch (Exception ex)
         {
@@ -254,11 +287,23 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
     private void ApplyHardware(HardwareProfileSnapshot hw, HardwareClassificationResult? cls)
     {
         Hardware = hw;
+        string shortCpu = hw.CpuModel
+            .Replace("(R)", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("(TM)", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("CPU", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+        if (shortCpu.Length > 34) shortCpu = shortCpu[..34].TrimEnd() + "…";
+        string shortWin = hw.WindowsVersionSummary.Split('(')[0].Trim();
+        CompactHardwareSummary = $"{shortCpu} · {hw.TotalRamGb:F0} GB RAM · {hw.SystemDiskType} · {shortWin}";
+
         string vram = hw.GpuDedicatedMemoryGb.HasValue ? $" ({hw.GpuDedicatedMemoryGb:F1} GB VRAM)" : string.Empty;
         HardwareSummaryLine = $"{hw.CpuModel} ({hw.PhysicalCoreCount}C/{hw.LogicalProcessorCount}T) · {hw.TotalRamGb:F1} GB RAM · {hw.GpuModel}{vram} · {hw.SystemDiskType} ({hw.SystemDiskFreeGb:F1}/{hw.SystemDiskTotalGb:F1} GB free) · {hw.WindowsVersionSummary}";
         if (cls is not null)
             ClassificationReason = cls.ClassificationReason;
     }
+
+    [RelayCommand]
+    private void OpenWindowsOptimizer() => NavigateToOptimizer?.Invoke();
 
     private void ApplyMemoryReport(MemoryDiagnosticsReport mem)
     {

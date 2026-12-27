@@ -558,5 +558,176 @@ public sealed class AdvancedWindowsWifiOptimizerTests
         Assert.False(result.UsedFallback);
         Assert.True(result.Theme is WindowsAppsTheme.Light or WindowsAppsTheme.Dark);
     }
+
+    [Fact]
+    public async Task UiModeSetting_DefaultsToStandardAndPersistsWithoutAlteringVpnSettings()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_uimode_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new JsonSettingsStore(new AppPaths(tempDir));
+            var initial = await store.LoadAsync();
+            Assert.Equal(UiExperienceMode.Standard, initial.UiMode);
+            Assert.True(initial.SmartConnect.AutoSelectLowestPing);
+
+            // Switch to Advanced mode and verify VPN / Smart Connect settings remain untouched
+            initial.SmartConnect.MaxAcceptablePingMs = 145;
+            initial.AutoReconnect = true;
+            initial.UiMode = UiExperienceMode.Advanced;
+            await store.SaveAsync(initial);
+
+            var reloadedAdv = await store.LoadAsync();
+            Assert.Equal(UiExperienceMode.Advanced, reloadedAdv.UiMode);
+            Assert.Equal(145, reloadedAdv.SmartConnect.MaxAcceptablePingMs);
+            Assert.True(reloadedAdv.AutoReconnect);
+
+            // Switch back to Standard mode and verify VPN / Smart Connect settings remain preserved
+            reloadedAdv.UiMode = UiExperienceMode.Standard;
+            await store.SaveAsync(reloadedAdv);
+
+            var reloadedStd = await store.LoadAsync();
+            Assert.Equal(UiExperienceMode.Standard, reloadedStd.UiMode);
+            Assert.Equal(145, reloadedStd.SmartConnect.MaxAcceptablePingMs);
+            Assert.True(reloadedStd.AutoReconnect);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public async Task OptimizationItem_InitializesStagedSelectionToActualWindowsState_AndTracksPendingChanges()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_optstate_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var db = new SqliteDatabaseContext(new AppPaths(tempDir));
+            await db.InitializeSchemaAsync();
+            var optimizer = new WindowsOptimizerService(new SqliteOptimizationBackupRepository(db));
+
+            var items = await optimizer.InspectSystemAsync();
+            Assert.NotEmpty(items);
+
+            // On fresh inspection, every item's toggle MUST match actual verified Windows state -> zero pending changes!
+            foreach (var item in items)
+            {
+                Assert.False(item.HasPendingChange, $"Item '{item.Id}' contradicted actual Windows state on initial load.");
+                Assert.Equal(string.Empty, item.PendingActionText);
+                if (!item.IsSupportedOnSystem)
+                    Assert.False(item.IsSelected);
+                else
+                    Assert.Equal(item.IsCurrentlyEnabled, item.IsSelected);
+            }
+
+            // Flipping a supported item stages a pending change without claiming it is already applied
+            var supported = items.First(i => i.IsSupportedOnSystem && !i.IsActionOnly);
+            bool original = supported.IsCurrentlyEnabled;
+            supported.IsSelected = !original;
+            Assert.True(supported.HasPendingChange);
+            Assert.Equal(original ? "Pending Restore" : "Pending Enable", supported.PendingActionText);
+            Assert.Equal(original, supported.IsCurrentlyEnabled);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public async Task SessionHistory_ReconcilesStaleActiveSessionsToInterrupted_WithoutFabricatingEndTimes()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_hist_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var db = new SqliteDatabaseContext(new AppPaths(tempDir));
+            await db.InitializeSchemaAsync();
+            var repo = new SqliteSessionHistoryRepository(db);
+
+            var staleActive = new ConnectionSession
+            {
+                Id = "sess-stale",
+                ServerId = "srv1",
+                ServerName = "SG-FREE#1",
+                Country = "Singapore",
+                Protocol = VpnProtocol.WireGuard,
+                StartedUtc = DateTimeOffset.UtcNow.AddHours(-2),
+                EndedUtc = null,
+                EndReason = "Active"
+            };
+            var liveActive = new ConnectionSession
+            {
+                Id = "sess-live",
+                ServerId = "srv2",
+                ServerName = "SG-FREE#2",
+                Country = "Singapore",
+                Protocol = VpnProtocol.WireGuard,
+                StartedUtc = DateTimeOffset.UtcNow.AddMinutes(-5),
+                EndedUtc = null,
+                EndReason = "Active"
+            };
+            var failedSess = new ConnectionSession
+            {
+                Id = "sess-fail",
+                ServerId = "srv3",
+                ServerName = "JP-FREE#1",
+                Country = "Japan",
+                Protocol = VpnProtocol.WireGuard,
+                StartedUtc = DateTimeOffset.UtcNow.AddMinutes(-10),
+                EndedUtc = DateTimeOffset.UtcNow.AddMinutes(-10),
+                EndReason = "Failed: Handshake timeout"
+            };
+
+            await repo.SaveConnectionSessionAsync(staleActive);
+            await repo.SaveConnectionSessionAsync(liveActive);
+            await repo.SaveConnectionSessionAsync(failedSess);
+
+            // Reconcile while only sess-live is genuinely active
+            int reconciled = await repo.ReconcileStaleActiveSessionsAsync("sess-live");
+            Assert.Equal(1, reconciled);
+
+            var all = await repo.GetConnectionSessionsAsync();
+            var rStale = all.Single(s => s.Id == "sess-stale");
+            var rLive = all.Single(s => s.Id == "sess-live");
+            var rFail = all.Single(s => s.Id == "sess-fail");
+
+            Assert.Equal(SessionLifecycleStatus.Interrupted, rStale.LifecycleStatus);
+            Assert.Null(rStale.EndedUtc); // Must NEVER fabricate a fake end time!
+            Assert.Equal("—", rStale.DurationDisplay);
+            Assert.Equal("Not recorded", rStale.EndTimeDisplay);
+
+            Assert.Equal(SessionLifecycleStatus.Active, rLive.LifecycleStatus);
+            Assert.Equal(SessionLifecycleStatus.Failed, rFail.LifecycleStatus);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public async Task SettingsStore_FiresSettingsSavedEvent_KeepingSingleAuthoritativeSourceOfTruth()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_sync_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new JsonSettingsStore(new AppPaths(tempDir));
+            AppSettings? received = null;
+            store.SettingsSaved += s => received = s;
+
+            var loaded = await store.LoadAsync();
+            loaded.SmartConnect.MaxAcceptablePingMs = 125;
+            loaded.SmartConnect.AutomaticFallback = false;
+            await store.SaveAsync(loaded);
+
+            Assert.NotNull(received);
+            Assert.Equal(125, received!.SmartConnect.MaxAcceptablePingMs);
+            Assert.False(received.SmartConnect.AutomaticFallback);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
 }
 

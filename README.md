@@ -1,85 +1,129 @@
 # Gaming VPN Optimizer
 
-**Windows Gaming VPN Client, Network Laboratory, Roblox Mode & Safe Windows Gaming Optimizer**
+[![Release](https://img.shields.io/github/v/release/Quangindex999/gaming-vpn-optimizer?style=flat-square&color=10B981)](https://github.com/Quangindex999/gaming-vpn-optimizer/releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4?style=flat-square)](https://github.com/Quangindex999/gaming-vpn-optimizer/releases)
+[![Runtime](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat-square)](https://dotnet.microsoft.com/)
+[![Tests](https://img.shields.io/badge/xUnit%20Tests-53%2F53%20Passing-10B981?style=flat-square)](docs/TEST_AND_VERIFICATION_REPORT.md)
 
-Built natively for **Windows 10 & Windows 11 (x64)** using **C# / .NET 10 (LTS) WPF**, Clean Architecture, MVVM, Dependency Injection, SQLite, Windows Credential Manager, and DPAPI encryption.
+**Native Windows 10/11 Gaming VPN Client, Network Laboratory, Roblox Mode, Laptop Wi-Fi Optimizer & Safe Windows Performance Suite.**
 
----
-
-## Key Capabilities & Engineering Principles
-
-- **Zero Fake Features / Zero Mock Servers**: The application does not invent fake VPN servers, fake ping values, or fake speeds. All latency, jitter, packet loss, speed, DNS/leak, and Roblox checks execute real network/system operations.
-- **Auto Lowest Ping (Default ON)**: Pressing **CONNECT** runs fresh parallel multi-probe latency tests across configured servers (never relying on stale ping or geographic assumptions), computes Median/Average Ping, Jitter, and Packet Loss, connects to the lowest-latency stable server, verifies Public IP & DNS, and automatically falls back to the 2nd/3rd candidate on failure.
-- **Multi-Protocol & Multi-Provider Architecture**: Supports **WireGuard** (`.conf`) and **OpenVPN** (`.ovpn` UDP/TCP) via pluggable `IVpnProtocolAdapter`, plus a `CustomJsonApiProviderAdapter` for syncing official VPN provider server lists.
-- **Network Laboratory**: Continuous ICMP/TCP Ping Test with live chart, official Cloudflare Speed Test (Download, Upload, Unloaded & Loaded Latency), Hop-by-hop Traceroute, Direct UDP DNS Resolver benchmark, Stability Test with SQLite history comparison, and IPv4/IPv6/DNS Leak Test.
-- **Roblox Gaming Mode**: Safe, read-only process detection (`RobloxPlayerBeta` / UWP), optional Auto-Connect/Auto-Disconnect, Roblox Experience Accessibility Checker (URL or Place ID), and a **Dynamic Region Accessibility Database** (Hong Kong managed independently; zero hardcoded restrictions; JSON import/export & URL sync). Strictly **zero DLL injection or memory modification**.
-- **Safe Windows Gaming Optimizer**: Only verifiable, reversible settings with automatic SQLite pre-change backups and one-click **Restore Defaults**. Never disables Windows Defender, Windows Firewall, Windows Update, or VBS.
-- **Bilingual UI**: English (default) and Vietnamese (`Lang: EN / VI` top-bar switcher and Settings).
+Built natively for **Windows 10 & Windows 11 (x64)** with **C# / .NET 10 WPF**, Clean Architecture, MVVM, Dependency Injection, SQLite (WAL), Windows Credential Manager, DPAPI encryption, and a Microsoft Fluent 2 design system (**Light / Dark / System** themes + **Standard / Advanced** UI modes).
 
 ---
 
-## Project Structure
+## Core Engineering Principles
+
+- **Zero Fake Data or Mock Servers**: Never fabricates VPN servers, latency, jitter, packet loss, throughput, or session end times. Every metric comes from real network probes and verified Windows APIs.
+- **Security & System Safety First**: Private keys, credentials, and API tokens are encrypted via Windows Credential Manager / DPAPI with current-user NTFS ACLs and automatic log redaction. Never disables Windows Defender, Windows Firewall, Windows Update, VBS, or Page File, and never uses DLL injection or memory modification on Roblox.
+- **Standard vs. Advanced Experience Levels**: Defaults to a clean **Standard Mode** for everyday gaming while letting power users switch to **Advanced Mode** anytime (persisted across restarts without altering any VPN or system settings).
+- **Single Authoritative Source of Truth**: Settings, Smart Connect, Profiles, Dashboard, and System Tray synchronize live through a single configuration store (`ISettingsStore.SettingsSaved`).
+
+---
+
+## Key Features
+
+### 1. VPN Core, Auto Lowest Ping & Multi-Provider Management
+- **Auto Lowest Ping (Default ON)**: Clicking **CONNECT** performs fresh parallel multi-probe measurements (never trusting stale latency or geography), ranks by Median Ping, Jitter, and Packet Loss, verifies Public IP & DNS, and automatically falls back through the next-best servers on failure.
+- **Proton VPN Assisted Import (Free & Paid)**: Opens the official [Proton VPN Downloads Portal](https://account.protonvpn.com/downloads) (never asking for your Proton password), automatically detects downloaded `.conf` / `.ovpn` files via Downloads Watcher, validates syntax, prevents silent duplicate overwrites, and supports DPAPI-encrypted backup/restore.
+- **Signed WireGuard Engine Management**: Detects installed WireGuard version, downloads only from the official `download.wireguard.com` origin, verifies Authenticode + X.509 publisher signatures via `WinVerifyTrust`, and installs with official Windows UAC elevation.
+- **OpenVPN & Custom Provider API**: Supports WireGuard (`.conf`), OpenVPN (`.ovpn` UDP/TCP), and custom provider JSON APIs.
+- **Kill Switch & Split Tunneling**: Scoped Windows Firewall Kill Switch (with explicit confirmation and conditional emergency disable) plus WireGuard CIDR/LAN subnet split routing (with transparent disclosure that per-app split tunneling requires a signed WFP kernel driver).
+
+### 2. Network Laboratory
+- **Ping Test**: Continuous ICMP/TCP multi-sample ping with live graph, summary stats, and expandable advanced options (`Count`, `Interval`, `TCP Port`, `Timeout`).
+- **Speed Test**: Official Cloudflare Speed Test (`speed.cloudflare.com`) measuring Download, Upload, Unloaded Latency, and Loaded Latency (with active Roblox bandwidth guard).
+- **DNS & Leak Test**: Live IPv4/IPv6 egress inspection, active DNS resolver check, and VPN routing verification.
+- **Route, DNS & Stability (Advanced)**: Hop-by-hop Traceroute, direct UDP DNS benchmark, and sustained Stability Testing with SQLite history comparison.
+
+### 3. Roblox Gaming Mode
+- Safe, read-only `RobloxPlayerBeta` / UWP process monitor with optional **Auto-Connect on Launch** and **Auto-Disconnect on Exit**.
+- **Roblox Experience Accessibility Checker**: Inspects platform reachability and public experience metadata via URL or Place ID.
+- **Dynamic Region Accessibility Database (Advanced)**: SQLite-backed database with independent Hong Kong (`HK`) tracking, zero hardcoded blocks, and JSON import/export/URL sync.
+
+### 4. Laptop Wi-Fi Gaming Optimizer
+- **Unified 8-Metric Overview**: Signal Strength, Frequency Band (`2.4 / 5 / 6 GHz`), Channel, Connection Stability, Gateway Ping, Internet Ping, Jitter, and Packet Loss — with collapsible **Adapter Details** (`BSSID`, `Driver`, `IP`, `DNS`, `Security`, `Rx/Tx Link Speed`).
+- **Safe Band Recommendation & Wi-Fi Profiles**: Recommends 5 GHz only when signal quality supports it; offers 6 GHz only when hardware supports Wi-Fi 6E/7; protects laptop battery life.
+- **Advanced Diagnostics**: Dynamically discovered driver properties (with backup & automatic post-change gateway verification), nearby channel congestion analyzer, and Before vs. After VPN gaming diagnostics.
+
+### 5. Safe Windows Optimizer & Adaptive PC Performance
+- **Windows Optimizer**: Toggle switches strictly match verified actual Windows state (`Game Mode`, `Power Plan`, `Background Apps`, `Xbox Game DVR`, `Visual Effects`, `HAGS`, `NIC Power Saving`, `Flush DNS`, `Safe Temp Cleanup`) with staged pending indicators, global **Apply Changes**, **One-Click Optimize**, and **Restore Defaults** via SQLite backups.
+- **PC Performance Overview**: Local-only hardware detection (`Lite` / `Balanced` / `Performance`), safe **Startup Manager** (never deletes entries; locks security/AV/VPN/drivers), **Memory Diagnostics**, **SSD/NVMe TRIM-aware Storage Optimization**, and **Adaptive Runtime Self-Tuning**.
+- **Adaptive Load Management (v2.4.0)**: Bounded priority task scheduler with permanent fast-lane priority for VPN Tunnel, Kill Switch, Reconnection, and active Roblox gaming, plus an opt-in 6-scenario synthetic stress test.
+
+### 6. Native Windows Experience
+- **Fluent 2 Light / Dark / System Themes** with real-time zero-polling Windows theme auto-detection.
+- **Bilingual EN / VI** localization across every screen, table, dialog, and tray item.
+- **Neutral Light-Gray System Tray Menu**, single-instance window wake, Maximized-by-default DPI-clamped startup, and built-in **GitHub Releases Auto-Updater**.
+- **Administrator Permission Management**: Runs UI as `asInvoker` with a first-launch UAC Recommendation Dialog and an authenticated DPAPI/ACL Named-Pipe Elevated Helper for privileged operations.
+
+---
+
+## Installation (Windows 10 / 11 x64)
+
+1. Download the latest **`GamingVpnOptimizer-Setup-2.6.0-x64.exe`** from [GitHub Releases](https://github.com/Quangindex999/gaming-vpn-optimizer/releases/latest).
+2. Run the installer and launch **Gaming VPN Optimizer**.
+3. Open **VPN Servers** → click **Download Configuration from Proton** (Free or Paid account) or **+ Import WG / OVPN** to add your real WireGuard (`.conf`) or OpenVPN (`.ovpn`) server configurations.
+4. Click **CONNECT** on the Dashboard to automatically scan and connect to the lowest-ping server.
+
+> **Updating from an older version:** Open the app and click **Update Now** in the top bar (or **Settings → Advanced & Diagnostics → Check for Updates**) to download and install the latest release automatically while preserving all imported servers and settings.
+
+---
+
+## Architecture & Project Structure
 
 ```text
 GamingVpnOptimizer.sln
 ├── src/
-│   ├── GamingVpnOptimizer.Core/        # Domain models, interfaces, ServerScoringEngine
+│   ├── GamingVpnOptimizer.Core/        # Domain models, interfaces, ServerScoringEngine, AdaptiveWorkloadScheduler
 │   ├── GamingVpnOptimizer.Security/    # Windows Credential Manager, DPAPI vault, SensitiveDataRedactor
-│   ├── GamingVpnOptimizer.Data/        # SQLite WAL repositories & JSON settings store
+│   ├── GamingVpnOptimizer.Data/        # SQLite WAL repositories, session lifecycle reconciliation, JSON settings store
 │   ├── GamingVpnOptimizer.Network/     # ICMP/TCP Probe, Traceroute, UDP DNS, Leak Test, Cloudflare Speed Test
-│   ├── GamingVpnOptimizer.VpnCore/     # WireGuard & OpenVPN adapters, SmartServerSelector, VpnConnectionManager, KillSwitch, Provider API
+│   ├── GamingVpnOptimizer.VpnCore/     # WireGuard & OpenVPN adapters, SmartServerSelector, VpnConnectionManager, KillSwitch, Proton Assisted Import, WireGuard Manager, InternalLoadTestEngine
 │   ├── GamingVpnOptimizer.Roblox/      # Read-only Roblox process monitor & Experience Accessibility Checker
-│   ├── GamingVpnOptimizer.Optimizer/   # Safe, reversible Windows 10/11 Gaming & Network Optimizer
-│   └── GamingVpnOptimizer.App/         # WPF Desktop UI (Dark Gaming Theme, EN/VI, 10 Sidebar Modules)
+│   ├── GamingVpnOptimizer.Optimizer/   # Safe Windows Optimizer, Laptop Wi-Fi Optimizer, Adaptive Hardware/System Service, Elevated Helper
+│   └── GamingVpnOptimizer.App/         # Fluent 2 WPF Desktop UI (12 modules, Light/Dark/System, Standard/Advanced, EN/VI, Tray, Auto-Updater)
 ├── tests/
-│   └── GamingVpnOptimizer.Tests/       # Automated xUnit test suite
-├── samples/                            # Credential-free WireGuard, OpenVPN & Region DB templates
+│   └── GamingVpnOptimizer.Tests/       # 53 automated xUnit tests
+├── samples/                            # Secret-free WireGuard, OpenVPN & Region DB templates
 ├── installer/                          # Inno Setup 6 script (GamingVpnOptimizer.iss)
-├── docs/                               # Architecture, Optimizer & QA Test Verification docs
-└── dist/                               # Compiled Windows x64 Installer (.exe)
+├── scripts/                            # Release build automation (build-release.ps1)
+├── docs/                               # Architecture, User Guide, Windows Optimizer & QA Verification Report
+└── .github/workflows/                  # Automated CI/CD Release build & GitHub Release publishing
 ```
 
 ---
 
-## Installation Guide
-
-### End Users (Windows 10 / 11 x64)
-
-1. Download and run `dist\GamingVpnOptimizer-Setup-1.0.0-x64.exe`.
-2. Choose your installation directory and optional Desktop / Start Menu shortcuts.
-3. Launch **Gaming VPN Optimizer**.
-4. **Optional VPN Tunnel Engines** (only required when opening live VPN tunnels; Network Lab, Smart Scanner, Roblox Checker, and Windows Optimizer work out of the box):
-   - **WireGuard**: Install the official [WireGuard for Windows](https://www.wireguard.com/install/).
-   - **OpenVPN**: Install [OpenVPN Community Client](https://openvpn.net/community-downloads/).
-   - The app automatically detects both engines (or lets you configure custom paths in **Settings → Protocol & DNS**).
-   - Opening a WireGuard/OpenVPN tunnel or modifying system-level DNS/Kill Switch requires Administrator elevation (**Settings → Advanced → Restart as Administrator**).
-
----
-
-## How to Add VPN Servers
-
-### Method 1: Import WireGuard (`.conf`) or OpenVPN (`.ovpn`)
-
-1. Export a real `.conf` or `.ovpn` profile from your VPN provider (e.g., Mullvad, Proton VPN, Surfshark, NordVPN manual WireGuard/OpenVPN, or your own VPS WireGuard/OpenVPN server). See `samples/wireguard-sample.conf` and `samples/openvpn-sample.ovpn` for format examples (containing no secrets).
-2. Open **VPN Servers** → click **+ Import WG / OVPN**.
-3. Browse for the file (or paste its contents). The app automatically validates the syntax and parses Endpoint Host, Port, and Protocol.
-4. Choose Country (priority Asia regions: VN, SG, TH, MY, HK, TW, JP, KR, PH + global), City, and Server Name.
-5. Click **Validate & Import Server**. Private keys and OpenVPN credentials are encrypted immediately into Windows Credential Manager / DPAPI.
-
-### Method 2: Sync from Provider JSON API
-
-1. Open **VPN Servers** → click **+ Provider API**.
-2. Enter your official provider or self-hosted controller HTTPS API endpoint and optional Bearer token (encrypted in Windows Credential Manager).
-3. Click **Sync Providers** to synchronize servers into the local SQLite database.
-
----
-
-## Building from Source
+## Building & Testing from Source
 
 ```powershell
+# Restore, build Release, and run all 53 automated tests
 dotnet restore GamingVpnOptimizer.sln --configfile nuget.config -r win-x64
 dotnet build GamingVpnOptimizer.sln -c Release --no-restore
-dotnet test tests\GamingVpnOptimizer.Tests\GamingVpnOptimizer.Tests.csproj -c Release --no-restore
-dotnet publish src\GamingVpnOptimizer.App\GamingVpnOptimizer.App.csproj -c Release -r win-x64 --self-contained false -o publish\win-x64
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\GamingVpnOptimizer.iss
+dotnet test tests\GamingVpnOptimizer.Tests\GamingVpnOptimizer.Tests.csproj -c Release --no-build --verbosity normal
+
+# Build self-contained x64 publish + Inno Setup Installer (.exe)
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1 -SkipRestore
 ```
+
+See [`docs/TEST_AND_VERIFICATION_REPORT.md`](docs/TEST_AND_VERIFICATION_REPORT.md) for the complete Feature Verification Matrix, hardware compatibility matrix, and test results (**53/53 passing**).
+
+---
+
+## Release History
+
+| Version | Highlights |
+| :--- | :--- |
+| **[v2.6.0](CHANGELOG.md#v260--final-ui-cleanup-single-source-of-truth--session-lifecycle-audit)** | Final UI cleanup across all 12 pages & 5 Settings tabs, Standard/Advanced UI modes, Windows Optimizer actual-state toggle sync + staged Apply Changes, Wi-Fi 8-metric overview, PC Performance separation, Network Lab compact empty states, Connection History search/filter/pagination + stale-session lifecycle audit, single authoritative settings sync (`53/53` tests) |
+| **[v2.4.0](CHANGELOG.md#v240--adaptive-load-management--internal-stress-testing)** | Bounded priority `AdaptiveWorkloadScheduler`, VPN & active Roblox fast-lane protection, graceful degradation, and opt-in 6-scenario synthetic stress test |
+| **[v2.3.0](CHANGELOG.md#v230--proton-vpn-assisted-import--signed-wireguard-manager)** | Proton VPN Assisted Import (Free & Paid), automatic Downloads `.conf`/`.ovpn` watcher, DPAPI encrypted backup/restore, and Authenticode-verified WireGuard Engine Manager |
+| **[v2.2.0](CHANGELOG.md#v220--adaptive-performance-optimizer--low-end-pc-support)** | Automatic hardware classification (`Lite` / `Balanced` / `Performance`), safe Startup Manager, native Memory Diagnostics, SSD/NVMe TRIM-aware Storage Optimization, and adaptive runtime self-tuning |
+| **[v2.1.1](CHANGELOG.md#v211--live-dashboard-chart-real-time-windows-theme-detection--neutral-tray)** | Live Dashboard Connection Quality Chart, icon-only theme switcher with zero-polling Windows theme auto-detection, maximized DPI-clamped startup, and neutral light-gray System Tray menu |
+| **[v2.1.0](CHANGELOG.md#v210--microsoft-fluent-2-complete-ui-redesign)** | Complete Microsoft Fluent 2 redesign across all 17 surfaces with Light / Dark / System themes |
+| **[v2.0.1](CHANGELOG.md#v201--wi-fi-driver-discovery--persistent-update-cta-fix)** | Fixed dynamic Wi-Fi driver property discovery, active NIC IP/Gateway matching, layout clipping, and persistent Update Now CTA |
+| **[v2.0.0](CHANGELOG.md#v200--advanced-windows-performance-laptop-wi-fi-optimizer--uac-management)** | Laptop Wi-Fi Gaming Optimizer, Laptop-aware Power Optimization, 6-step Safe System Cleanup, Live Resource Monitor, and Administrator UAC Permission Management |
+| **[v1.4.0 – v1.4.1](CHANGELOG.md#v141--clean-native-light-system-tray-menu)** | Native light System Tray menu, animated controls, area charts, and smooth page transitions |
+| **[v1.3.0](CHANGELOG.md#v130--built-in-github-releases-auto-updater)** | Built-in GitHub Releases Auto-Updater with changelog preview, live download progress, and automatic relaunch |
+| **[v1.2.0 – v1.2.1](CHANGELOG.md#v121--bilingual-envi-consistency--engine-readiness-cards)** | Discord-style System Tray, single-instance wake, Windows Startup toggle, and full EN/VI consistency |
+| **[v1.0.0 – v1.1.0](CHANGELOG.md#v100--initial-release)** | Initial native Windows x64 release, WireGuard/OpenVPN engines, Auto Lowest Ping Smart Connect, Network Lab, Roblox Mode, Safe Windows Optimizer, and startup deadlock fix |
+
+Full release notes for every version are maintained in [`CHANGELOG.md`](CHANGELOG.md).

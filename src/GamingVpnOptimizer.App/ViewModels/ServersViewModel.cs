@@ -27,7 +27,10 @@ public sealed partial class ServersViewModel : ObservableObject
     private readonly IWireGuardEngineManager _wireGuardManager;
     private readonly IWorkloadScheduler _scheduler;
     private readonly AdaptiveRuntimeController _adaptiveController;
+    private readonly UiModeService _uiMode;
     private readonly LocalizationService _localization;
+
+    public UiModeService UiMode => _uiMode;
 
     private List<VpnServer> _allServers = new();
     private bool _suppressWatcherSettingsSave;
@@ -59,6 +62,7 @@ public sealed partial class ServersViewModel : ObservableObject
     [ObservableProperty] private ProviderDashboardSummary _protonSummary = new();
     [ObservableProperty] private bool _isManagePanelExpanded;
     [ObservableProperty] private bool _isOnboardingGuideExpanded;
+    [ObservableProperty] private bool _isMoreMenuOpen;
     [ObservableProperty] private string _watchedDownloadsFolder = string.Empty;
     [ObservableProperty] private bool _monitorDownloadsForVpnConfigs = true;
     [ObservableProperty] private bool _autoImportDetectedConfigs;
@@ -84,6 +88,7 @@ public sealed partial class ServersViewModel : ObservableObject
         IWireGuardEngineManager wireGuardManager,
         IWorkloadScheduler scheduler,
         AdaptiveRuntimeController adaptiveController,
+        UiModeService uiMode,
         LocalizationService localization)
     {
         _serverRepo = serverRepo;
@@ -97,6 +102,7 @@ public sealed partial class ServersViewModel : ObservableObject
         _wireGuardManager = wireGuardManager;
         _scheduler = scheduler;
         _adaptiveController = adaptiveController;
+        _uiMode = uiMode;
         _localization = localization;
 
         _vpnEngine.StatusChanged += (_, st) =>
@@ -480,10 +486,21 @@ public sealed partial class ServersViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleManagePanel() => IsManagePanelExpanded = !IsManagePanelExpanded;
+    private void ToggleManagePanel()
+    {
+        IsMoreMenuOpen = false;
+        IsManagePanelExpanded = !IsManagePanelExpanded;
+    }
 
     [RelayCommand]
-    private void ToggleOnboardingGuide() => IsOnboardingGuideExpanded = !IsOnboardingGuideExpanded;
+    private void ToggleOnboardingGuide()
+    {
+        IsMoreMenuOpen = false;
+        IsOnboardingGuideExpanded = !IsOnboardingGuideExpanded;
+    }
+
+    [RelayCommand]
+    private void CloseMoreMenu() => IsMoreMenuOpen = false;
 
     // =========================================================================
     // CONFIGURATION MAINTENANCE (SECTION 6)

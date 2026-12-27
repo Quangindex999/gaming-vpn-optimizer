@@ -18,49 +18,94 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1240">
                         <Border Style="{StaticResource CardBorderStyle}" Padding="14" Margin="0,0,0,12">
-                            <WrapPanel VerticalAlignment="Bottom">
-                                <StackPanel Margin="0,0,8,0"><TextBlock Text="{DynamicResource LabTargetHost}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="180" Text="{Binding PingTarget}" /></StackPanel>
-                                <StackPanel Margin="0,0,8,0"><TextBlock Text="{DynamicResource LabTcpPort}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="84" Text="{Binding PingPort}" /></StackPanel>
-                                <StackPanel Margin="0,0,8,0"><TextBlock Text="{DynamicResource LabCount}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="68" Text="{Binding PingCount}" /></StackPanel>
-                                <StackPanel Margin="0,0,12,0"><TextBlock Text="{DynamicResource LabInterval}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="80" Text="{Binding PingIntervalMs}" /></StackPanel>
-                                <Button Content="{DynamicResource BtnStartPing}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunPingTestCommand}" Margin="0,0,8,0" />
-                                <Button Content="{DynamicResource BtnStop}" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
-                            </WrapPanel>
-                        </Border>
-
-                        <TextBlock Text="{Binding PingSummaryText}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
-
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource LabPingGraph}" Style="{StaticResource FieldLabelStyle}" Margin="0" />
-                                    <TextBlock Grid.Column="1" Text="{Binding PingChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=ms}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
-                                </Grid>
-                                <Border Style="{StaticResource ChartFrameStyle}">
-                                    <Viewbox Stretch="Fill" Height="120">
-                                        <Canvas Width="620" Height="120" ClipToBounds="True">
-                                            <Line X1="0" Y1="30" X2="620" Y2="30" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Line X1="0" Y1="60" X2="620" Y2="60" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Line X1="0" Y1="90" X2="620" Y2="90" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding PingChartSeries, Converter={StaticResource SeriesToAreaPoints}}" />
-                                            <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding PingChartSeries, Converter={StaticResource SeriesToPoints}}" />
-                                        </Canvas>
-                                    </Viewbox>
-                                </Border>
+                                <WrapPanel VerticalAlignment="Bottom">
+                                    <StackPanel Margin="0,0,10,0">
+                                        <TextBlock Text="{DynamicResource LabTargetHost}" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Width="220" Text="{Binding PingTarget}" />
+                                    </StackPanel>
+                                    <Button Content="{DynamicResource BtnStartPing}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunPingTestCommand}" Margin="0,0,8,0" />
+                                    <Button Content="{DynamicResource BtnStop}" Style="{StaticResource DangerButtonStyle}" Command="{Binding CancelActiveTestCommand}"
+                                            Visibility="{Binding IsPingRunning, Converter={StaticResource BoolToVisibility}}" />
+                                </WrapPanel>
+
+                                <!-- Expandable Advanced Measurement Options (Probe Count, Interval, TCP Port, Timeout) -->
+                                <Expander Header="{DynamicResource LabAdvancedOptions}" IsExpanded="{Binding UiMode.IsAdvancedMode, Mode=OneWay}" Margin="0,10,0,0">
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabCount}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="76" Text="{Binding PingCount}" /></StackPanel>
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabInterval}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="86" Text="{Binding PingIntervalMs}" /></StackPanel>
+                                        <StackPanel Margin="0,0,10,0"><TextBlock Text="{DynamicResource LabTcpPort}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="92" Text="{Binding PingPort}" /></StackPanel>
+                                        <StackPanel><TextBlock Text="{DynamicResource SmartTimeout}" Style="{StaticResource FieldLabelStyle}" /><TextBox Width="92" Text="{Binding PingTimeoutMs}" /></StackPanel>
+                                    </WrapPanel>
+                                </Expander>
                             </StackPanel>
                         </Border>
 
-                        <DataGrid ItemsSource="{Binding PingSamples}" Height="220" HorizontalScrollBarVisibility="Auto">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="#" Binding="{Binding Sequence}" Width="52" />
-                                <DataGridTextColumn Header="Time" Binding="{Binding TimestampUtc.LocalDateTime, StringFormat=HH:mm:ss.fff}" Width="120" />
-                                <DataGridTextColumn Header="Method" Binding="{Binding Method}" Width="110" />
-                                <DataGridTextColumn Header="RTT (ms)" Binding="{Binding RoundTripMs, StringFormat=F2, TargetNullValue=Timeout}" Width="96" />
-                                <DataGridTextColumn Header="Status" Binding="{Binding Success}" Width="80" />
-                                <DataGridTextColumn Header="Detail" Binding="{Binding ErrorMessage}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <!-- Compact Empty State when idle & no measurements yet -->
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="24,20"
+                                Visibility="{Binding HasPingResults, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                            <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                                <TextBlock Text="{DynamicResource LabPingEmptyTitle}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding PingSummaryText}" Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                <Button Content="{DynamicResource BtnStartPing}" Style="{StaticResource TonalButtonStyle}" HorizontalAlignment="Center" Command="{Binding RunPingTestCommand}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Live Results, Chart & Recent Measurements (only shown during/after a real test) -->
+                        <StackPanel Visibility="{Binding HasPingResults, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding PingSummaryText}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource LabPingGraph}" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding PingChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=ms}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
+                                    </Grid>
+                                    <Border Style="{StaticResource ChartFrameStyle}">
+                                        <Viewbox Stretch="Fill" Height="116">
+                                            <Canvas Width="620" Height="116" ClipToBounds="True">
+                                                <Line X1="0" Y1="29" X2="620" Y2="29" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                                <Line X1="0" Y1="58" X2="620" Y2="58" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                                <Line X1="0" Y1="87" X2="620" Y2="87" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                                <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding PingChartSeries, Converter={StaticResource SeriesToAreaPoints}}" />
+                                                <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding PingChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <DataGrid ItemsSource="{Binding PingSamples}" MaxHeight="220" HorizontalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="#" Binding="{Binding Sequence}" Width="52" />
+                                    <DataGridTextColumn Header="Time" Binding="{Binding TimestampUtc.LocalDateTime, StringFormat=HH:mm:ss.fff}" Width="120" />
+                                    <DataGridTextColumn Header="Method" Binding="{Binding Method}" Width="110" />
+                                    <DataGridTextColumn Header="RTT (ms)" Binding="{Binding RoundTripMs, StringFormat=F2, TargetNullValue=Timeout}" Width="96" />
+                                    <DataGridTemplateColumn Header="Status" Width="88">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="Timeout" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Success}" Value="True">
+                                                                    <Setter Property="Text" Value="OK" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Detail" Binding="{Binding ErrorMessage}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -78,58 +123,69 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="{DynamicResource BtnRunSpeedTest}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RunSpeedTestCommand}" Margin="0,0,8,0" />
-                                    <Button Content="{DynamicResource BtnCancel}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}" />
+                                    <Button Content="{DynamicResource BtnCancel}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelActiveTestCommand}"
+                                            Visibility="{Binding IsSpeedTesting, Converter={StaticResource BoolToVisibility}}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
 
-                        <TextBlock Text="{Binding SpeedStage}" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,6" />
-                        <ProgressBar Value="{Binding SpeedProgressPercent}" Maximum="100" Margin="0,0,0,12" />
-
-                        <!-- Unified Metric Bar (Avoids 4 redundant nested cards) -->
-                        <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,0,12">
-                            <UniformGrid Columns="4">
-                                <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
-                                    <StackPanel><TextBlock Text="{DynamicResource LabDownload}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding DownloadResultText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,6,0,0" /></StackPanel>
-                                </Border>
-                                <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
-                                    <StackPanel><TextBlock Text="{DynamicResource LabUpload}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding UploadResultText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource InfoTextBrush}" Margin="0,6,0,0" /></StackPanel>
-                                </Border>
-                                <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
-                                    <StackPanel><TextBlock Text="{DynamicResource LabUnloadedLatency}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding UnloadedLatencyText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" /></StackPanel>
-                                </Border>
-                                <Border Padding="16">
-                                    <StackPanel><TextBlock Text="{DynamicResource LabLoadedLatency}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LoadedLatencyText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" /></StackPanel>
-                                </Border>
-                            </UniformGrid>
-                        </Border>
-
-                        <Border Style="{StaticResource CardBorderStyle}">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource LabSpeedCurve}" Style="{StaticResource FieldLabelStyle}" Margin="0" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SpeedChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=Mbps}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
-                                </Grid>
-                                <Border Style="{StaticResource ChartFrameStyle}">
-                                    <Viewbox Stretch="Fill" Height="120">
-                                        <Canvas Width="620" Height="120" ClipToBounds="True">
-                                            <Line X1="0" Y1="30" X2="620" Y2="30" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Line X1="0" Y1="60" X2="620" Y2="60" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Line X1="0" Y1="90" X2="620" Y2="90" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToAreaPoints}}" />
-                                            <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToPoints}}" />
-                                        </Canvas>
-                                    </Viewbox>
-                                </Border>
+                        <!-- Compact Empty State before first run -->
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="24,20"
+                                Visibility="{Binding HasSpeedResults, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                            <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                                <TextBlock Text="{DynamicResource LabSpeedEmptyTitle}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="{DynamicResource LabSpeedEmptyDesc}" Style="{StaticResource CaptionTextStyle}" TextAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
+
+                        <StackPanel Visibility="{Binding HasSpeedResults, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding SpeedStage}" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,6" />
+                            <ProgressBar Value="{Binding SpeedProgressPercent}" Maximum="100" Margin="0,0,0,12" />
+
+                            <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,0,12">
+                                <UniformGrid Columns="4">
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                                        <StackPanel><TextBlock Text="{DynamicResource LabDownload}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding DownloadResultText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,6,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                                        <StackPanel><TextBlock Text="{DynamicResource LabUpload}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding UploadResultText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource InfoTextBrush}" Margin="0,6,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="16">
+                                        <StackPanel><TextBlock Text="{DynamicResource LabUnloadedLatency}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding UnloadedLatencyText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border Padding="16">
+                                        <StackPanel><TextBlock Text="{DynamicResource LabLoadedLatency}" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LoadedLatencyText}" Style="{StaticResource MonoMetricStyle}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" /></StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource LabSpeedCurve}" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding SpeedChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=Mbps}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
+                                    </Grid>
+                                    <Border Style="{StaticResource ChartFrameStyle}">
+                                        <Viewbox Stretch="Fill" Height="116">
+                                            <Canvas Width="620" Height="116" ClipToBounds="True">
+                                                <Line X1="0" Y1="29" X2="620" Y2="29" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                                <Line X1="0" Y1="58" X2="620" Y2="58" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                                <Line X1="0" Y1="87" X2="620" Y2="87" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                                <Polygon Fill="{DynamicResource ChartFillBrush}" Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToAreaPoints}}" />
+                                                <Polyline Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="2" Points="{Binding SpeedChartSeries, Converter={StaticResource SeriesToPoints}}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- 4.3 ROUTE & DNS TEST -->
-            <TabItem Header="{DynamicResource TabRouteDns}">
+            <!-- 4.3 ROUTE & DNS TEST (Advanced Mode) -->
+            <TabItem Header="{DynamicResource TabRouteDns}" Visibility="{Binding UiMode.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1240">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
@@ -177,7 +233,27 @@
                                         <DataGridTextColumn Header="Type" Binding="{Binding InterfaceType}" Width="115" />
                                         <DataGridTextColumn Header="Status" Binding="{Binding OperationalStatus}" Width="84" />
                                         <DataGridTextColumn Header="Speed (Mbps)" Binding="{Binding SpeedMbps}" Width="100" />
-                                        <DataGridTextColumn Header="VPN?" Binding="{Binding IsVpnTunnel}" Width="64" />
+                                        <DataGridTemplateColumn Header="Tunnel" Width="76">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock FontSize="12" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="Direct" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsVpnTunnel}" Value="True">
+                                                                        <Setter Property="Text" Value="VPN" />
+                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -187,8 +263,8 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- 4.4 STABILITY TEST -->
-            <TabItem Header="{DynamicResource TabStabilityTest}">
+            <!-- 4.4 STABILITY TEST (Advanced Mode) -->
+            <TabItem Header="{DynamicResource TabStabilityTest}" Visibility="{Binding UiMode.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1240">
                         <Border Style="{StaticResource CardBorderStyle}" Padding="14" Margin="0,0,0,12">
@@ -202,7 +278,8 @@
 
                         <TextBlock Text="{Binding StabilitySummaryText}" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12"
+                                Visibility="{Binding HasStabilityResults, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -210,11 +287,11 @@
                                     <TextBlock Grid.Column="1" Text="{Binding StabilityChartSeries, Converter={StaticResource SeriesMaxLabel}, ConverterParameter=ms}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource InfoTextBrush}" />
                                 </Grid>
                                 <Border Style="{StaticResource ChartFrameStyle}">
-                                    <Viewbox Stretch="Fill" Height="120">
-                                        <Canvas Width="620" Height="120" ClipToBounds="True">
-                                            <Line X1="0" Y1="30" X2="620" Y2="30" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Line X1="0" Y1="60" X2="620" Y2="60" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
-                                            <Line X1="0" Y1="90" X2="620" Y2="90" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                    <Viewbox Stretch="Fill" Height="116">
+                                        <Canvas Width="620" Height="116" ClipToBounds="True">
+                                            <Line X1="0" Y1="29" X2="620" Y2="29" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                            <Line X1="0" Y1="58" X2="620" Y2="58" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
+                                            <Line X1="0" Y1="87" X2="620" Y2="87" Stroke="{DynamicResource ChartGridBrush}" StrokeThickness="1" StrokeDashArray="3,4" />
                                             <Polygon Fill="{DynamicResource ChartBlueFillBrush}" Points="{Binding StabilityChartSeries, Converter={StaticResource SeriesToAreaPoints}}" />
                                             <Polyline Stroke="{DynamicResource InfoTextBrush}" StrokeThickness="2" Points="{Binding StabilityChartSeries, Converter={StaticResource SeriesToPoints}}" />
                                         </Canvas>
@@ -223,20 +300,21 @@
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="{DynamicResource LabStabilityHistory}" Style="{StaticResource SectionHeadingStyle}" />
-                        <DataGrid ItemsSource="{Binding SavedStabilityTests}" Height="210" HorizontalScrollBarVisibility="Auto">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Server / Route" Binding="{Binding ServerName}" Width="140" />
-                                <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="120" />
-                                <DataGridTextColumn Header="Duration (s)" Binding="{Binding DurationSeconds}" Width="90" />
-                                <DataGridTextColumn Header="Avg Ping" Binding="{Binding AveragePingMs, StringFormat=F1}" Width="82" />
-                                <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs, StringFormat=F1}" Width="74" />
-                                <DataGridTextColumn Header="Loss %" Binding="{Binding PacketLossPercent, StringFormat=F1}" Width="74" />
-                                <DataGridTextColumn Header="Drops" Binding="{Binding DisconnectionEvents}" Width="64" />
-                                <DataGridTextColumn Header="Score %" Binding="{Binding StabilityScorePercent, StringFormat=F1}" Width="76" />
-                                <DataGridTextColumn Header="Date" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <Expander Header="{DynamicResource LabStabilityHistory}" IsExpanded="False">
+                            <DataGrid ItemsSource="{Binding SavedStabilityTests}" Height="210" Margin="0,8,0,0" HorizontalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Server / Route" Binding="{Binding ServerName}" Width="140" />
+                                    <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="120" />
+                                    <DataGridTextColumn Header="Duration (s)" Binding="{Binding DurationSeconds}" Width="90" />
+                                    <DataGridTextColumn Header="Avg Ping" Binding="{Binding AveragePingMs, StringFormat=F1}" Width="82" />
+                                    <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs, StringFormat=F1}" Width="74" />
+                                    <DataGridTextColumn Header="Loss %" Binding="{Binding PacketLossPercent, StringFormat=F1}" Width="74" />
+                                    <DataGridTextColumn Header="Drops" Binding="{Binding DisconnectionEvents}" Width="64" />
+                                    <DataGridTextColumn Header="Score %" Binding="{Binding StabilityScorePercent, StringFormat=F1}" Width="76" />
+                                    <DataGridTextColumn Header="Date" Binding="{Binding StartedUtc.LocalDateTime, StringFormat=g}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Expander>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -264,9 +342,68 @@
                                     <StackPanel><TextBlock Text="Detected Edge / Geo" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LeakReport.GeoLocationHint, TargetNullValue=—}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" /></StackPanel>
                                 </UniformGrid>
                                 <UniformGrid Columns="3" Margin="0,0,0,14">
-                                    <StackPanel><TextBlock Text="Routed via VPN" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LeakReport.IsRoutedThroughVpn}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" /></StackPanel>
-                                    <StackPanel><TextBlock Text="Potential DNS Leak" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LeakReport.PotentialDnsLeakDetected}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" /></StackPanel>
-                                    <StackPanel><TextBlock Text="Potential IPv6 Leak" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LeakReport.PotentialIpv6LeakDetected}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" /></StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Routed via VPN" Style="{StaticResource CaptionTextStyle}" />
+                                        <TextBlock FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Direct" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LeakReport.IsRoutedThroughVpn}" Value="True">
+                                                            <Setter Property="Text" Value="Protected (VPN)" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LeakReport}" Value="{x:Null}">
+                                                            <Setter Property="Text" Value="—" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="DNS Leak Check" Style="{StaticResource CaptionTextStyle}" />
+                                        <TextBlock FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="None Detected" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LeakReport.PotentialDnsLeakDetected}" Value="True">
+                                                            <Setter Property="Text" Value="Potential Leak" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LeakReport}" Value="{x:Null}">
+                                                            <Setter Property="Text" Value="—" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="IPv6 Leak Check" Style="{StaticResource CaptionTextStyle}" />
+                                        <TextBlock FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="None Detected" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LeakReport.PotentialIpv6LeakDetected}" Value="True">
+                                                            <Setter Property="Text" Value="Potential Leak" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LeakReport}" Value="{x:Null}">
+                                                            <Setter Property="Text" Value="—" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
                                 </UniformGrid>
                                 <Border Style="{StaticResource SettingRowBorderStyle}" Margin="0">
                                     <StackPanel>

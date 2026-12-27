@@ -18,7 +18,10 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
     private readonly IWindowsOptimizerService _optimizer;
     private readonly IElevationService _elevation;
     private readonly LocalizationService _localization;
+    private readonly UiModeService _uiMode;
     private readonly AppPaths _paths;
+
+    public UiModeService UiMode => _uiMode;
 
     private readonly List<OptimizationReportEntry> _originalSnapshot = new();
     private readonly List<OptimizationReportEntry> _appliedHistory = new();
@@ -62,6 +65,9 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
     [ObservableProperty] private NetworkAdapterInfo? _selectedAdapter;
     [ObservableProperty] private bool _isAdmin;
     [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private int _pendingChangesCount;
+    [ObservableProperty] private bool _hasPendingChanges;
+    [ObservableProperty] private string _applyChangesLabel = "Apply Changes";
     [ObservableProperty] private string _statusBanner = "Safe, reversible Windows optimizations. Windows Defender, Firewall, Update, and VBS are never disabled.";
     [ObservableProperty] private string _tcpDiagnosticsText = "Click 'Refresh' to capture read-only TCP/IP and adapter diagnostics.";
 
@@ -69,11 +75,13 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
         IWindowsOptimizerService optimizer,
         IElevationService elevation,
         LocalizationService localization,
+        UiModeService uiMode,
         AppPaths paths)
     {
         _optimizer = optimizer;
         _elevation = elevation;
         _localization = localization;
+        _uiMode = uiMode;
         _paths = paths;
 
         foreach (var preset in _optimizer.GetTrustedDnsPresets())
@@ -82,6 +90,7 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
 
         _localization.LanguageChanged += _ =>
         {
+            UpdatePendingSummary();
             StatusBanner = _localization.IsVietnamese
                 ? "Các tối ưu Windows an toàn và có thể hoàn tác. Windows Defender, Tường lửa, Windows Update và VBS không bao giờ bị tắt."
                 : "Safe, reversible Windows optimizations. Windows Defender, Firewall, Update, and VBS are never disabled.";
@@ -95,8 +104,16 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
         {
             IsAdmin = _optimizer.IsElevatedAdministrator();
             var items = await Task.Run(() => _optimizer.InspectSystemAsync());
+            foreach (var old in OptimizationItems) old.PropertyChanged -= OnOptimizationItemPropertyChanged;
             OptimizationItems.Clear();
-            foreach (var it in items) OptimizationItems.Add(it);
+            foreach (var it in items)
+            {
+                // Strictly reflect verified Windows state on load (zero contradiction between toggle and badge)
+                it.IsSelected = it.IsSupportedOnSystem && it.IsCurrentlyEnabled;
+                it.PropertyChanged += OnOptimizationItemPropertyChanged;
+                OptimizationItems.Add(it);
+            }
+            UpdatePendingSummary();
 
             if (_originalSnapshot.Count == 0)
             {
@@ -113,8 +130,6 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
                     });
                 }
             }
-
-            ApplyProfileSelection(SelectedProfile);
 
             var powerTask = Task.Run(() => _optimizer.GetPowerStatusAsync());
             var diagTask = Task.Run(() => _optimizer.CaptureTcpIpDiagnosticsAsync());
@@ -145,9 +160,25 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
         }
     }
 
+    private void OnOptimizationItemPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(OptimizationItem.IsSelected) or nameof(OptimizationItem.HasPendingChange))
+            UpdatePendingSummary();
+    }
+
+    private void UpdatePendingSummary()
+    {
+        int pending = OptimizationItems.Count(i => i.HasPendingChange);
+        PendingChangesCount = pending;
+        HasPendingChanges = pending > 0;
+        ApplyChangesLabel = _localization.IsVietnamese
+            ? (pending > 0 ? $"Áp Dụng Thay Đổi ({pending})" : "Áp Dụng Thay Đổi")
+            : (pending > 0 ? $"Apply Changes ({pending})" : "Apply Changes");
+    }
+
     partial void OnSelectedProfileChanged(OptimizationProfileType value)
     {
-        if (value != OptimizationProfileType.Custom)
+        if (value != OptimizationProfileType.Custom && OptimizationItems.Count > 0)
             ApplyProfileSelection(value);
     }
 
@@ -155,11 +186,80 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
     {
         var ids = _optimizer.GetProfileOptimizationIds(profile).ToHashSet();
         foreach (var item in OptimizationItems)
-            item.IsSelected = item.IsSupportedOnSystem && ids.Contains(item.Id);
+        {
+            if (!item.IsSupportedOnSystem)
+            {
+                item.IsSelected = false;
+                continue;
+            }
+            item.IsSelected = ids.Contains(item.Id);
+        }
+        UpdatePendingSummary();
+    }
 
-        var snapshot = OptimizationItems.ToList();
-        OptimizationItems.Clear();
-        foreach (var s in snapshot) OptimizationItems.Add(s);
+    [RelayCommand]
+    private void ShowItemDetails(OptimizationItem? item)
+    {
+        if (item is null) return;
+        MessageBox.Show(item.TooltipDetails, item.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    [RelayCommand]
+    private async Task ApplyPendingChangesAsync()
+    {
+        var pending = OptimizationItems.Where(i => i.HasPendingChange).ToList();
+        if (pending.Count == 0)
+        {
+            StatusBanner = _localization.IsVietnamese
+                ? "Không có thay đổi nào đang chờ áp dụng. Hãy gạt công tắc để chọn thay đổi cần thực hiện."
+                : "No pending changes staged. Toggle any supported option to stage changes.";
+            return;
+        }
+
+        string preview = "Review staged Windows configuration changes (backed up automatically for rollback):\n\n" +
+                         string.Join("\n", pending.Select(i => $"• {i.Name}: {i.PendingActionText}{(i.RequiresAdmin ? " [Admin UAC]" : "")}")) +
+                         "\n\nProceed and verify actual Windows state?";
+
+        if (MessageBox.Show(preview, "Confirm Apply Changes", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        IsBusy = true;
+        LastExecutionReport.Clear();
+        try
+        {
+            foreach (var item in pending)
+            {
+                bool enableAction = item.IsSelected;
+                OptimizationExecutionResult r;
+                if (item.RequiresAdmin && !IsAdmin)
+                {
+                    var elev = await _elevation.ExecutePrivilegedOperationAsync(
+                        enableAction ? "apply_optimization" : "restore_optimization",
+                        new Dictionary<string, string> { ["id"] = item.Id });
+                    r = new OptimizationExecutionResult { OptimizationId = item.Id, OptimizationName = item.Name, Outcome = elev.Outcome, Message = elev.Message };
+                }
+                else
+                {
+                    r = enableAction
+                        ? await _optimizer.ApplySingleAsync(item.Id)
+                        : await _optimizer.RestoreSingleAsync(item.Id);
+                }
+
+                LastExecutionReport.Add(r);
+                if (enableAction)
+                    RecordAppliedChange(item.Id, item.Name, item.Category.ToString(), item.CurrentStateSummary, "Staged Apply", r);
+                else
+                    _rollbackHistory.Add(new OptimizationReportEntry { SettingId = item.Id, SettingName = item.Name, Category = item.Category.ToString(), AppliedAction = "Staged Restore", Outcome = r.Outcome, Details = r.Message });
+            }
+
+            int okCount = LastExecutionReport.Count(r => r.Outcome is OptimizationApplyOutcome.Success or OptimizationApplyOutcome.RebootRequired);
+            StatusBanner = $"Applied {okCount}/{LastExecutionReport.Count} staged change(s) and re-verified actual Windows state.";
+            await LoadAsync();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -248,15 +348,20 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
     [RelayCommand]
     private async Task OneClickOptimizeAsync()
     {
-        var selected = OptimizationItems.Where(i => i.IsSelected && i.IsSupportedOnSystem).ToList();
-        if (selected.Count == 0)
+        var profileIds = _optimizer.GetProfileOptimizationIds(SelectedProfile).ToHashSet();
+        var targets = OptimizationItems
+            .Where(i => i.IsSupportedOnSystem && profileIds.Contains(i.Id) && !i.IsCurrentlyEnabled)
+            .ToList();
+        if (targets.Count == 0)
         {
-            StatusBanner = "Select at least one supported optimization item first.";
+            StatusBanner = _localization.IsVietnamese
+                ? $"Tất cả tối ưu an toàn trong hồ sơ '{SelectedProfile}' đã được áp dụng trên Windows."
+                : $"All supported optimizations in the '{SelectedProfile}' profile are already applied on Windows.";
             return;
         }
 
-        string preview = "The following safe, reversible settings will be backed up and applied:\n\n" +
-                         string.Join("\n", selected.Select(i => $"• {i.Name} ({(i.RequiresAdmin ? "Requires Admin" : "User-scope")})")) +
+        string preview = $"One-Click Optimize ({SelectedProfile} Profile) will back up and apply:\n\n" +
+                         string.Join("\n", targets.Select(i => $"• {i.Name} ({(i.RequiresAdmin ? "Requires Admin" : "User-scope")})")) +
                          "\n\nNote: FPS or latency gains vary by hardware and are not guaranteed.\nProceed?";
 
         if (MessageBox.Show(preview, "Confirm One-Click Optimize", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
@@ -266,7 +371,7 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
         LastExecutionReport.Clear();
         try
         {
-            foreach (var item in selected)
+            foreach (var item in targets)
             {
                 OptimizationExecutionResult r;
                 if (item.RequiresAdmin && !IsAdmin)
@@ -280,11 +385,11 @@ public sealed partial class WindowsOptimizerViewModel : ObservableObject
                 }
 
                 LastExecutionReport.Add(r);
-                RecordAppliedChange(item.Id, item.Name, item.Category.ToString(), item.CurrentStateSummary, "Batch Apply", r);
+                RecordAppliedChange(item.Id, item.Name, item.Category.ToString(), item.CurrentStateSummary, "One-Click Optimize", r);
             }
 
             int okCount = LastExecutionReport.Count(r => r.Outcome is OptimizationApplyOutcome.Success or OptimizationApplyOutcome.RebootRequired);
-            StatusBanner = $"One-Click Optimize finished: {okCount}/{LastExecutionReport.Count} applied successfully. Backups saved for Restore Defaults.";
+            StatusBanner = $"One-Click Optimize finished: {okCount}/{LastExecutionReport.Count} verified applied. Backups saved for Restore Defaults.";
             await LoadAsync();
         }
         finally

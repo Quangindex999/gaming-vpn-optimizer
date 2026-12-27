@@ -11,6 +11,7 @@ public sealed class AppSettings
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public string UpdateRepositorySlug { get; set; } = "Quangindex999/gaming-vpn-optimizer";
     public AppThemeMode ThemeMode { get; set; } = AppThemeMode.Dark;
+    public UiExperienceMode UiMode { get; set; } = UiExperienceMode.Standard;
     public string AccentTheme { get; set; } = "Emerald";
 
     // Window Size & Startup Behavior (Maximized by default on first run, remembers user state)

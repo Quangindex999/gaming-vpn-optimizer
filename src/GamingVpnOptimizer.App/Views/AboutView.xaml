@@ -2,46 +2,43 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24,20,24,24" MaxWidth="1240">
-            <TextBlock Text="{DynamicResource NavAbout}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="{DynamicResource AboutSubtitle}" Style="{StaticResource PageSubtitleStyle}" />
+        <StackPanel Margin="24,20,24,24" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="{DynamicResource NavAbout}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,14" />
 
-            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+            <!-- Application Identity, Version & Update Check -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                 <StackPanel>
-                    <Grid Margin="0,0,0,8">
+                    <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{DynamicResource AboutAppInfo}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" />
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Gaming VPN Optimizer" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="0,2,0,0">
+                                <Run Text="Version " /><Run Text="{Binding AppVersion, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding BuildInfo, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" VerticalAlignment="Center" />
                     </Grid>
-                    <TextBlock Text="{Binding AppVersion, StringFormat='Version: {0}'}" FontWeight="Medium" Margin="0,0,0,4" />
-                    <TextBlock Text="{Binding RuntimeInfo, StringFormat='Runtime: {0}'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
-                    <TextBlock Text="{Binding UpdateStatusText}" Foreground="{DynamicResource AccentTextBrush}" FontSize="12.5" Margin="0,0,0,8" />
-                    <Border Style="{StaticResource InfoBannerStyle}">
-                        <TextBlock Text="{DynamicResource AboutCommitment}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="12.5" />
-                    </Border>
+                    <TextBlock Text="{Binding UpdateStatusText}" Foreground="{DynamicResource AccentTextBrush}" FontSize="12.5"
+                               Visibility="{Binding UpdateStatusText, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
             </Border>
 
+            <!-- Privacy & Safety Summary -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource AboutPrivacyTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,6" />
+                    <TextBlock Text="{DynamicResource AboutPrivacyBody}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- License, Credits & Support -->
             <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource AboutMatrixTitle}" Style="{StaticResource SectionHeadingStyle}" />
-                    <DataGrid ItemsSource="{Binding VerificationMatrix}" Height="390" HorizontalScrollBarVisibility="Auto">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="105" />
-                            <DataGridTextColumn Header="Feature" Binding="{Binding FeatureName}" Width="245" />
-                            <DataGridTemplateColumn Header="Status" Width="220">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="8" Height="8" Fill="{Binding Status, Converter={StaticResource VerificationStatusToBrush}}" Margin="0,0,8,0" />
-                                            <TextBlock Text="{Binding Status}" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Verification &amp; External Requirements" Binding="{Binding Notes}" Width="*" MinWidth="240" />
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    <TextBlock Text="{DynamicResource AboutCreditsTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,6" />
+                    <TextBlock Text="{DynamicResource AboutCreditsBody}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <WrapPanel>
+                        <Button Content="{DynamicResource BtnOpenSupport}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSupportPortalCommand}" Margin="0,0,8,0" />
+                    </WrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

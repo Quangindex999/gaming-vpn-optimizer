@@ -17,6 +17,9 @@ public sealed partial class WifiOptimizerViewModel : ObservableObject
     private readonly IVpnEngine _vpnEngine;
     private readonly IRobloxMonitorService _robloxMonitor;
     private readonly LocalizationService _localization;
+    private readonly UiModeService _uiMode;
+
+    public UiModeService UiMode => _uiMode;
 
     private DispatcherTimer? _monitorTimer;
 
@@ -63,7 +66,8 @@ public sealed partial class WifiOptimizerViewModel : ObservableObject
         IElevationService elevation,
         IVpnEngine vpnEngine,
         IRobloxMonitorService robloxMonitor,
-        LocalizationService localization)
+        LocalizationService localization,
+        UiModeService uiMode)
     {
         _wifi = wifi;
         _windowsOptimizer = windowsOptimizer;
@@ -71,6 +75,7 @@ public sealed partial class WifiOptimizerViewModel : ObservableObject
         _vpnEngine = vpnEngine;
         _robloxMonitor = robloxMonitor;
         _localization = localization;
+        _uiMode = uiMode;
 
         _robloxMonitor.StatusUpdated += (_, status) =>
         {

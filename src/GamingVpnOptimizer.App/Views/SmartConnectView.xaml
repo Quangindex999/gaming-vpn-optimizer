@@ -2,80 +2,69 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24,20,24,24" MaxWidth="1240">
-            <TextBlock Text="{DynamicResource NavSmartConnect}" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="{DynamicResource SmartSubtitle}" Style="{StaticResource PageSubtitleStyle}" />
+        <StackPanel Margin="24,18,24,20" MaxWidth="1240">
+            <TextBlock Text="{DynamicResource NavSmartConnect}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,12" />
 
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="368" />
+                    <ColumnDefinition Width="340" />
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: Rules & Scoring Weights -->
-                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <!-- Left: Simple Quick Controls + Authoritative Config Summary (Thresholds configured in Settings > VPN & Connection) -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource SmartRulesTitle}" Style="{StaticResource SectionHeadingStyle}" />
                         <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SmartAutoLowest}" IsChecked="{Binding AutoSelectLowestPing}" Margin="0,0,0,10" />
                         <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SmartAutoFallback}" IsChecked="{Binding AutomaticFallback}" Margin="0,0,0,14" />
 
                         <TextBlock Text="{DynamicResource SmartRoutingStrategy}" Style="{StaticResource FieldLabelStyle}" />
-                        <ComboBox ItemsSource="{Binding Strategies}" SelectedItem="{Binding Strategy}" Margin="0,0,0,6" />
-                        <TextBlock Text="{DynamicResource SmartStrategyNote}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                        <ComboBox ItemsSource="{Binding Strategies}" SelectedItem="{Binding Strategy}" Margin="0,0,0,12"
+                                  ToolTip="{DynamicResource SmartStrategyNote}" />
 
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="{DynamicResource SmartMaxPing}" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding MaxAcceptablePingMs}" />
+                        <!-- Authoritative Threshold Summary + Link to Settings (Zero duplicate threshold inputs) -->
+                        <Border Style="{StaticResource SettingRowBorderStyle}" Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource SmartCurrentConfigTitle}" FontWeight="SemiBold" FontSize="11.5" Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding ConfigSummaryText}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <Button Content="{DynamicResource BtnConfigureInSettings}" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" MinHeight="28" Padding="10,4" Command="{Binding OpenVpnSettingsCommand}" />
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{DynamicResource SmartMaxLoss}" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding MaxAcceptablePacketLossPercent}" />
+                        </Border>
+
+                        <!-- Advanced Scoring Weights (Composite ranking only; thresholds stay authoritative in Settings) -->
+                        <Expander Header="{DynamicResource SmartWeightsTitle}" IsExpanded="{Binding UiMode.IsAdvancedMode, Mode=OneWay}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0">
+                            <StackPanel Margin="0,10,0,0">
+                                <TextBlock Text="{Binding LatencyWeight, StringFormat='Latency: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding LatencyWeight}" Margin="0,0,0,6" />
+
+                                <TextBlock Text="{Binding JitterWeight, StringFormat='Jitter: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding JitterWeight}" Margin="0,0,0,6" />
+
+                                <TextBlock Text="{Binding PacketLossWeight, StringFormat='Packet Loss: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding PacketLossWeight}" Margin="0,0,0,6" />
+
+                                <TextBlock Text="{Binding DownloadWeight, StringFormat='Download Speed: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding DownloadWeight}" Margin="0,0,0,6" />
+
+                                <TextBlock Text="{Binding UploadWeight, StringFormat='Upload Speed: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding UploadWeight}" Margin="0,0,0,6" />
+
+                                <TextBlock Text="{Binding ServerLoadWeight, StringFormat='Server Load: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding ServerLoadWeight}" Margin="0,0,0,6" />
+
+                                <TextBlock Text="{Binding ReliabilityWeight, StringFormat='Reliability: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding ReliabilityWeight}" Margin="0,0,0,12" />
+
+                                <Button Content="{DynamicResource BtnSaveWeights}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveWeightsCommand}" />
                             </StackPanel>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="{DynamicResource SmartProbes}" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding ProbesPerServer}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{DynamicResource SmartTimeout}" Style="{StaticResource FieldLabelStyle}" />
-                                <TextBox Text="{Binding ScanTimeoutMs}" />
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Text="{DynamicResource SmartWeightsTitle}" Style="{StaticResource SectionHeadingStyle}" />
-                        <TextBlock Text="{Binding LatencyWeight, StringFormat='Latency: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding LatencyWeight}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="{Binding JitterWeight, StringFormat='Jitter: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding JitterWeight}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="{Binding PacketLossWeight, StringFormat='Packet Loss: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding PacketLossWeight}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="{Binding DownloadWeight, StringFormat='Download Speed: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding DownloadWeight}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="{Binding UploadWeight, StringFormat='Upload Speed: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding UploadWeight}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="{Binding ServerLoadWeight, StringFormat='Server Load: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding ServerLoadWeight}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="{Binding ReliabilityWeight, StringFormat='Reliability: {0:F0}%'}" Style="{StaticResource FieldLabelStyle}" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding ReliabilityWeight}" Margin="0,0,0,14" />
-
-                        <Button Content="{DynamicResource BtnSaveWeights}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveWeightsCommand}" />
+                        </Expander>
                     </StackPanel>
                 </Border>
 
-                <!-- Right: Live Scan Progress & Ranked Results with Purposeful Empty State -->
-                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <!-- Right: Live Scan Progress & Compact Ranked Results -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -84,7 +73,7 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{DynamicResource SmartRankingTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -93,34 +82,27 @@
                             </StackPanel>
                         </Grid>
 
-                        <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Margin="0,0,0,8" />
-                        <TextBlock Grid.Row="2" Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Margin="0,0,0,6" />
+                        <TextBlock Grid.Row="2" Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
 
-                        <!-- Ranked Table (Visible when scan results exist) -->
-                        <DataGrid Grid.Row="3" ItemsSource="{Binding RankedServers}" MinHeight="420" HorizontalScrollBarVisibility="Auto"
+                        <DataGrid Grid.Row="3" ItemsSource="{Binding RankedServers}" MinHeight="320" HorizontalScrollBarVisibility="Auto"
                                   Visibility="{Binding RankedServers.Count, Converter={StaticResource BoolToVisibility}}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="140" />
+                                <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="145" />
                                 <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="95" />
-                                <DataGridTextColumn Header="Median (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1}" Width="96" />
-                                <DataGridTextColumn Header="Avg (ms)" Binding="{Binding LastMetrics.AveragePingMs, StringFormat=F1}" Width="86" />
-                                <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1}" Width="88" />
-                                <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1}" Width="78" />
-                                <DataGridTextColumn Header="Probe" Binding="{Binding LastMetrics.ProbeMethod}" Width="88" />
+                                <DataGridTextColumn Header="Ping (ms)" Binding="{Binding LastMetrics.MedianPingMs, StringFormat=F1}" Width="86" />
+                                <DataGridTextColumn Header="Jitter (ms)" Binding="{Binding LastMetrics.JitterMs, StringFormat=F1}" Width="84" />
+                                <DataGridTextColumn Header="Loss (%)" Binding="{Binding LastMetrics.PacketLossPercent, StringFormat=F1}" Width="76" />
                                 <DataGridTextColumn Header="Score" Binding="{Binding LastMetrics.CompositeScore, StringFormat=F1}" Width="*" MinWidth="70" />
                             </DataGrid.Columns>
                         </DataGrid>
 
-                        <!-- Purposeful Empty State when no scan has been run yet -->
-                        <Border Grid.Row="3" Background="{DynamicResource BgSurfaceSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" MinHeight="380"
+                        <!-- Compact, informative Empty State -->
+                        <Border Grid.Row="3" Background="{DynamicResource BgSurfaceSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" MinHeight="240"
                                 Visibility="{Binding RankedServers.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380" Margin="20">
-                                <Border Width="42" Height="42" CornerRadius="8" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,12">
-                                    <Path Data="M13 2L4.5 13H11.5L10.5 22L19.5 11H12.5L13 2Z" Width="18" Height="18" Stretch="Uniform"
-                                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" Fill="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <TextBlock Text="{DynamicResource SmartEmptyTitle}" FontSize="14.5" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
-                                <TextBlock Text="{DynamicResource SmartEmptyDesc}" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16" />
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360" Margin="20">
+                                <TextBlock Text="{DynamicResource SmartEmptyTitle}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <TextBlock Text="{DynamicResource SmartEmptyDesc}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,14" />
                                 <Button Content="{DynamicResource BtnFindBestServer}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Command="{Binding FindBestServerCommand}" />
                             </StackPanel>
                         </Border>

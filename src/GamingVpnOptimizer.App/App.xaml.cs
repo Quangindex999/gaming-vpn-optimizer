@@ -106,6 +106,8 @@ public partial class App : Application
         var settings = await settingsStore.LoadAsync();
         var themeService = _serviceProvider.GetRequiredService<ThemeService>();
         themeService.ApplyTheme(settings.ThemeMode);
+        var uiModeService = _serviceProvider.GetRequiredService<UiModeService>();
+        uiModeService.SetMode(settings.UiMode);
         var localization = _serviceProvider.GetRequiredService<LocalizationService>();
         localization.ApplyLanguage(settings.Language);
 
@@ -381,6 +383,7 @@ public partial class App : Application
         await serverRepo.InitializeAsync();
 
         var themeSvc = _serviceProvider.GetRequiredService<ThemeService>();
+        var uiModeSvc = _serviceProvider.GetRequiredService<UiModeService>();
         var locSvc = _serviceProvider.GetRequiredService<LocalizationService>();
         var mainVm = _serviceProvider.GetRequiredService<MainViewModel>();
         _mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
@@ -401,6 +404,8 @@ public partial class App : Application
 
         string[] pages = { "Dashboard", "Servers", "SmartConnect", "NetworkLab", "RobloxMode", "Optimizer", "WifiOptimizer", "Performance", "Profiles", "History", "Settings", "About" };
 
+        // 1. Standard Mode (Default) in Dark & Light themes across all 12 pages
+        uiModeSvc.SetMode(UiExperienceMode.Standard);
         foreach (var theme in new[] { AppThemeMode.Dark, AppThemeMode.Light })
         {
             themeSvc.ApplyTheme(theme);
@@ -411,12 +416,37 @@ public partial class App : Application
             foreach (string page in pages)
             {
                 mainVm.NavigateCommand.Execute(page);
-                await Task.Delay(page == "Performance" ? 2200 : 350);
-                SaveVisualPng(_mainWindow, Path.Combine(outDir, $"{theme}_{page}.png"));
+                await Task.Delay(page == "Performance" ? 2000 : 350);
+                SaveVisualPng(_mainWindow, Path.Combine(outDir, $"Standard_{theme}_{page}.png"));
             }
         }
 
-        // Also capture System icon state on Dashboard in Maximized state to verify zero clipping
+        // 2. Advanced Mode in Dark theme on key progressive-disclosure pages + all 5 Settings tabs
+        uiModeSvc.SetMode(UiExperienceMode.Advanced);
+        themeSvc.ApplyTheme(AppThemeMode.Dark);
+        mainVm.UpdateThemeIndicators();
+        await Task.Delay(250);
+        foreach (string page in new[] { "Servers", "SmartConnect", "RobloxMode", "NetworkLab", "Optimizer", "WifiOptimizer", "Performance", "Settings" })
+        {
+            mainVm.NavigateCommand.Execute(page);
+            await Task.Delay(350);
+            SaveVisualPng(_mainWindow, Path.Combine(outDir, $"Advanced_Dark_{page}.png"));
+        }
+
+        // Capture all 5 Settings tabs in Standard Mode too
+        uiModeSvc.SetMode(UiExperienceMode.Standard);
+        mainVm.NavigateCommand.Execute("Settings");
+        string[] tabNames = { "General", "VpnConnection", "ProtocolDns", "SplitTunnel", "Diagnostics" };
+        for (int t = 0; t < tabNames.Length; t++)
+        {
+            mainVm.Settings.SelectedTabIndex = t;
+            await Task.Delay(250);
+            SaveVisualPng(_mainWindow, Path.Combine(outDir, $"Standard_Dark_Settings_{tabNames[t]}.png"));
+        }
+        mainVm.Settings.SelectedTabIndex = 0;
+
+        // Also capture System icon state on Dashboard in Maximized state (Standard Mode) to verify zero clipping
+        uiModeSvc.SetMode(UiExperienceMode.Standard);
         themeSvc.ApplyTheme(AppThemeMode.System);
         mainVm.UpdateThemeIndicators();
         mainVm.NavigateCommand.Execute("Dashboard");
@@ -563,6 +593,7 @@ public partial class App : Application
 
         // UI Services & ViewModels
         services.AddSingleton<ThemeService>();
+        services.AddSingleton<UiModeService>();
         services.AddSingleton<LocalizationService>();
         services.AddSingleton<TrayIconService>();
         services.AddSingleton<AdaptiveRuntimeController>();

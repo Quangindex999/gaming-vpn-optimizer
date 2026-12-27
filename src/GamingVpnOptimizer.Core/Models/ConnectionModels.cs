@@ -92,6 +92,12 @@ public sealed class ConnectionProfile
     public bool EnableRobloxMode { get; set; } = false;
     public double MaxAcceptablePingMs { get; set; } = 150;
     public bool IsBuiltIn { get; set; }
+
+    public string ShortPurpose =>
+        EnableRobloxMode ? "Roblox Gaming"
+        : EnableKillSwitch ? "Privacy & Security"
+        : MaxAcceptablePingMs <= 100 ? "Low Latency"
+        : IsBuiltIn ? "General Use" : "Custom";
 }
 
 public sealed class ConnectionSession
@@ -107,6 +113,62 @@ public sealed class ConnectionSession
     public double? PacketLossPercent { get; set; }
     public string? AssignedPublicIp { get; set; }
     public string EndReason { get; set; } = "Active";
+
+    public SessionLifecycleStatus LifecycleStatus
+    {
+        get
+        {
+            string r = (EndReason ?? string.Empty).Trim();
+            if (r.StartsWith("Failed", StringComparison.OrdinalIgnoreCase) ||
+                r.Contains("Error", StringComparison.OrdinalIgnoreCase))
+                return SessionLifecycleStatus.Failed;
+
+            if (r.StartsWith("Interrupted", StringComparison.OrdinalIgnoreCase) ||
+                r.Contains("Terminated", StringComparison.OrdinalIgnoreCase) ||
+                r.Contains("Dropped", StringComparison.OrdinalIgnoreCase))
+                return SessionLifecycleStatus.Interrupted;
+
+            if (EndedUtc.HasValue)
+                return SessionLifecycleStatus.Disconnected;
+
+            return string.Equals(r, "Active", StringComparison.OrdinalIgnoreCase)
+                ? SessionLifecycleStatus.Active
+                : SessionLifecycleStatus.Interrupted;
+        }
+    }
+
+    public string DurationDisplay
+    {
+        get
+        {
+            if (EndedUtc.HasValue)
+            {
+                var span = EndedUtc.Value - StartedUtc;
+                if (span < TimeSpan.Zero) span = TimeSpan.Zero;
+                return FormatSpan(span);
+            }
+            if (LifecycleStatus == SessionLifecycleStatus.Active)
+            {
+                var live = DateTimeOffset.UtcNow - StartedUtc;
+                if (live < TimeSpan.Zero) live = TimeSpan.Zero;
+                return FormatSpan(live);
+            }
+            // Interrupted / Failed without verified end time: never invent a fake duration
+            return "—";
+        }
+    }
+
+    public string EndTimeDisplay =>
+        EndedUtc.HasValue
+            ? EndedUtc.Value.LocalDateTime.ToString("g")
+            : LifecycleStatus == SessionLifecycleStatus.Active
+                ? "Active"
+                : "Not recorded";
+
+    private static string FormatSpan(TimeSpan s) =>
+        s.TotalHours >= 1
+            ? $"{(int)s.TotalHours:D2}:{s.Minutes:D2}:{s.Seconds:D2}"
+            : $"{s.Minutes:D2}:{s.Seconds:D2}";
 }
 
 public sealed class SplitTunnelConfig

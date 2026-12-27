@@ -27,78 +27,26 @@
         <TextBlock Grid.Row="1" Text="{Binding StatusBanner}" Foreground="{DynamicResource AccentTextBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,12" />
 
         <TabControl Grid.Row="2">
-            <!-- TAB 1: WI-FI DIAGNOSTICS & REAL-TIME SIGNAL MONITORING -->
+            <!-- TAB 1: WI-FI OVERVIEW & LIVE SIGNAL MONITORING (Standard: 8 core metrics + collapsible Adapter Details) -->
             <TabItem Header="{DynamicResource WifiTabDiagMonitor}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1240">
-                        <!-- Unified Adapter & Connection Info Grid (clean table-like matrix instead of 8 nested mini-cards) -->
+                        <!-- Unified 8-Metric Wi-Fi Overview (Zero duplication across cards) -->
                         <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,0,0,12">
                             <StackPanel>
-                                <Grid Margin="16,12,16,12">
+                                <Grid Margin="16,12,16,10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource WifiAdapterCardTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Diagnostics.ConnectedSsid}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                                         <Border Style="{StaticResource AccentBadgeStyle}" Margin="0,0,6,0" Visibility="{Binding Diagnostics.Supports24Ghz, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="2.4 GHz" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
+                                            <TextBlock Text="2.4 GHz" FontSize="10.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
                                         </Border>
                                         <Border Style="{StaticResource AccentBadgeStyle}" Margin="0,0,6,0" Visibility="{Binding Diagnostics.Supports5Ghz, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="5 GHz" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
+                                            <TextBlock Text="5 GHz" FontSize="10.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
                                         </Border>
                                         <Border Style="{StaticResource AccentBadgeStyle}" Visibility="{Binding Diagnostics.Supports6Ghz, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="6 GHz" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
+                                            <TextBlock Text="6 GHz" FontSize="10.5" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" />
                                         </Border>
-                                    </StackPanel>
-                                </Grid>
-
-                                <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" />
-
-                                <UniformGrid Columns="4">
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
-                                        <StackPanel><TextBlock Text="Adapter" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.AdapterName}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0" /></StackPanel>
-                                    </Border>
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
-                                        <StackPanel><TextBlock Text="Manufacturer &amp; Driver" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.Manufacturer}" FontSize="12.5" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.DriverVersion, StringFormat='v{0}'}" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel>
-                                    </Border>
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
-                                        <StackPanel><TextBlock Text="SSID / BSSID" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.ConnectedSsid}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.Bssid}" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel>
-                                    </Border>
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10">
-                                        <StackPanel><TextBlock Text="Standard / Band / Ch" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.WifiStandard}" FontSize="12.5" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource InfoTextBrush}"><Run Text="{Binding Diagnostics.FrequencyBand}" /><Run Text=" · Ch " /><Run Text="{Binding Diagnostics.Channel}" /></TextBlock></StackPanel>
-                                    </Border>
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
-                                        <StackPanel><TextBlock Text="Signal Strength" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.SignalStrengthPercent, StringFormat='{}{0}%'}" FontSize="16" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource AccentTextBrush}" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.RssiDbm, StringFormat='RSSI: {0} dBm', TargetNullValue='RSSI: —'}" Style="{StaticResource CaptionTextStyle}" /></StackPanel>
-                                    </Border>
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
-                                        <StackPanel><TextBlock Text="Link Speed &amp; Security" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.LinkSpeedDisplay}" FontSize="12.5" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.SecurityProtocol}" Style="{StaticResource CaptionTextStyle}" /></StackPanel>
-                                    </Border>
-                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
-                                        <StackPanel><TextBlock Text="IP &amp; Default Gateway" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.IpAddress}" FontSize="12" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.GatewayAddress, StringFormat='GW: {0}'}" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel>
-                                    </Border>
-                                    <Border Padding="14,10">
-                                        <StackPanel><TextBlock Text="DNS Servers" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.DnsServers}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap" Margin="0,3,0,0" /></StackPanel>
-                                    </Border>
-                                </UniformGrid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Automatic Band Recommendation Banner -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource WifiBandRecTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,6" />
-                                <TextBlock Text="{Binding BandRecommendation.RecommendedBandLabel}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="{Binding BandRecommendation.Reasoning}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding BandRecommendation.SixGhzAvailabilityNote}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Real-Time Wi-Fi Signal & Latency Monitor -->
-                        <Border Style="{StaticResource CardBorderStyle}">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{DynamicResource WifiLiveMonitorTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
-                                        <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource WifiMonitorRobloxToggle}" IsChecked="{Binding AutoMonitorWithRoblox}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Content="{DynamicResource BtnSampleNow}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CaptureMonitorSampleCommand}" Margin="0,0,8,0" />
@@ -106,27 +54,110 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <Border Background="{DynamicResource BgSurfaceSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12">
-                                    <UniformGrid Columns="5">
-                                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="12,10">
-                                            <StackPanel><TextBlock Text="Stability" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LatestSample.StabilityLabel}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,3,0,0" /></StackPanel>
-                                        </Border>
-                                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="12,10">
-                                            <StackPanel><TextBlock Text="Gateway Ping" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LatestSample.GatewayLatencyMs, StringFormat='{}{0:F1} ms', TargetNullValue='—'}" FontSize="15" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Foreground="{DynamicResource InfoTextBrush}" Margin="0,3,0,0" /></StackPanel>
-                                        </Border>
-                                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="12,10">
-                                            <StackPanel><TextBlock Text="Internet Ping" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LatestSample.InternetLatencyMs, StringFormat='{}{0:F1} ms', TargetNullValue='—'}" FontSize="15" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Margin="0,3,0,0" /></StackPanel>
-                                        </Border>
-                                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="12,10">
-                                            <StackPanel><TextBlock Text="Jitter" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LatestSample.JitterMs, StringFormat='{}{0:F1} ms'}" FontSize="15" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Foreground="{DynamicResource WarningTextBrush}" Margin="0,3,0,0" /></StackPanel>
-                                        </Border>
-                                        <Border Padding="12,10">
-                                            <StackPanel><TextBlock Text="Packet Loss" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding LatestSample.PacketLossPercent, StringFormat='{}{0:F1}%'}" FontSize="15" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Foreground="{DynamicResource DangerTextBrush}" Margin="0,3,0,0" /></StackPanel>
-                                        </Border>
-                                    </UniformGrid>
-                                </Border>
+                                <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" />
 
-                                <!-- Historical Signal & Gateway Latency Charts -->
+                                <UniformGrid Columns="4">
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Signal Strength" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding Diagnostics.SignalStrengthPercent, StringFormat='{}{0}%'}" Style="{StaticResource MonoMetricStyle}" FontSize="17" Foreground="{DynamicResource AccentTextBrush}" Margin="0,3,0,0" />
+                                            <TextBlock Text="{Binding Diagnostics.RssiDbm, StringFormat='RSSI: {0} dBm', TargetNullValue='RSSI: —'}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Frequency Band" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding Diagnostics.FrequencyBand}" FontSize="16" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                            <TextBlock Text="{Binding Diagnostics.WifiStandard}" Style="{StaticResource CaptionTextStyle}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Channel" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding Diagnostics.Channel, StringFormat='Ch {0}'}" Style="{StaticResource MonoMetricStyle}" FontSize="16" Foreground="{DynamicResource InfoTextBrush}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Connection Stability" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding LatestSample.StabilityLabel}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Gateway Ping" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding LatestSample.GatewayLatencyMs, StringFormat='{}{0:F1} ms', TargetNullValue='—'}" Style="{StaticResource MonoMetricStyle}" FontSize="16" Foreground="{DynamicResource InfoTextBrush}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Internet Ping" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding LatestSample.InternetLatencyMs, StringFormat='{}{0:F1} ms', TargetNullValue='—'}" Style="{StaticResource MonoMetricStyle}" FontSize="16" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Jitter" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding LatestSample.JitterMs, StringFormat='{}{0:F1} ms'}" Style="{StaticResource MonoMetricStyle}" FontSize="16" Foreground="{DynamicResource WarningTextBrush}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Packet Loss" Style="{StaticResource CaptionTextStyle}" />
+                                            <TextBlock Text="{Binding LatestSample.PacketLossPercent, StringFormat='{}{0:F1}%'}" Style="{StaticResource MonoMetricStyle}" FontSize="16" Foreground="{DynamicResource DangerTextBrush}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Concise Band Recommendation (short recommendation + one-line reason) -->
+                        <Border Style="{StaticResource CardBorderStyle}" Padding="16,12" Margin="0,0,0,12" ToolTip="{Binding BandRecommendation.SixGhzAvailabilityNote}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource AccentBadgeStyle}" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="{Binding BandRecommendation.RecommendedBandLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding BandRecommendation.Reasoning}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Collapsible Adapter Details (BSSID, Manufacturer, Driver, IP, DNS, Security, Rx/Tx Link Speed) -->
+                        <Expander Header="{DynamicResource WifiAdapterDetailsHeader}" IsExpanded="{Binding UiMode.IsAdvancedMode, Mode=OneWay}" Margin="0,0,0,12">
+                            <Border Style="{StaticResource CardBorderStyle}" Padding="0" Margin="0,8,0,0">
+                                <UniformGrid Columns="4">
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
+                                        <StackPanel><TextBlock Text="Adapter" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.AdapterName}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
+                                        <StackPanel><TextBlock Text="Manufacturer &amp; Driver" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.Manufacturer}" FontSize="12" FontWeight="SemiBold" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.DriverVersion, StringFormat='v{0}'}" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,1" Padding="14,10">
+                                        <StackPanel><TextBlock Text="BSSID" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.Bssid}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Margin="0,3,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,10">
+                                        <StackPanel><TextBlock Text="Rx / Tx Link Speed" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.LinkSpeedDisplay}" FontSize="12" FontFamily="Cascadia Mono, Consolas" FontWeight="SemiBold" Margin="0,3,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
+                                        <StackPanel><TextBlock Text="Security Protocol" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.SecurityProtocol}" FontSize="12" FontWeight="SemiBold" Margin="0,3,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
+                                        <StackPanel><TextBlock Text="IP &amp; Default Gateway" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.IpAddress}" FontSize="12" FontFamily="Cascadia Mono, Consolas" Margin="0,3,0,0" /><TextBlock Text="{Binding Diagnostics.GatewayAddress, StringFormat='GW: {0}'}" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,10">
+                                        <StackPanel><TextBlock Text="DNS Servers" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding Diagnostics.DnsServers}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap" Margin="0,3,0,0" /></StackPanel>
+                                    </Border>
+                                    <Border Padding="14,10">
+                                        <StackPanel><TextBlock Text="6 GHz Hardware Note" Style="{StaticResource CaptionTextStyle}" /><TextBlock Text="{Binding BandRecommendation.SixGhzAvailabilityNote}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" /></StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                            </Border>
+                        </Expander>
+
+                        <!-- Real-Time Charts & Roblox Auto-Monitor Toggle -->
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource WifiMonitorRobloxToggle}" IsChecked="{Binding AutoMonitorWithRoblox}" Margin="0,0,0,10" />
                                 <UniformGrid Columns="2" Margin="-6,0,-6,0">
                                     <Border Style="{StaticResource ChartFrameStyle}" Margin="6" Padding="12">
                                         <StackPanel>
@@ -189,7 +220,8 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Dynamically Discovered Driver Properties -->
+                        <!-- Dynamically Discovered Driver Properties (Advanced Mode) -->
+                        <StackPanel Visibility="{Binding UiMode.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{DynamicResource WifiDynamicPropsTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,4,0,4" />
                         <TextBlock Text="{DynamicResource WifiDynamicPropsSubtitle}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,12" />
 
@@ -228,12 +260,13 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB 3: WI-FI CHANNEL ANALYZER -->
-            <TabItem Header="{DynamicResource WifiTabChannels}">
+            <!-- TAB 3: WI-FI CHANNEL ANALYZER (Advanced Mode) -->
+            <TabItem Header="{DynamicResource WifiTabChannels}" Visibility="{Binding UiMode.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1240">
                         <Border Style="{StaticResource CardBorderStyle}">
@@ -269,8 +302,8 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB 4: GAMING NETWORK DIAGNOSTICS -->
-            <TabItem Header="{DynamicResource WifiTabGamingDiag}">
+            <!-- TAB 4: GAMING NETWORK DIAGNOSTICS (Advanced Mode) -->
+            <TabItem Header="{DynamicResource WifiTabGamingDiag}" Visibility="{Binding UiMode.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1240">
                         <Border Style="{StaticResource CardBorderStyle}">

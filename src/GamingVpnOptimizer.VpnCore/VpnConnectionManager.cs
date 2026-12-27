@@ -26,6 +26,7 @@ public sealed class VpnConnectionManager : IVpnEngine, IDisposable
     private int _consecutiveDegradedChecks;
 
     public VpnTunnelStatus CurrentStatus { get; private set; } = new();
+    public string? ActiveSessionId => _activeSession?.Id;
     public event EventHandler<VpnTunnelStatus>? StatusChanged;
 
     public VpnConnectionManager(
@@ -291,6 +292,27 @@ public sealed class VpnConnectionManager : IVpnEngine, IDisposable
             ? string.Join(" | ", failures)
             : "Connection failed: no eligible servers succeeded.";
         UpdateStatus(ConnectionState.Failed, finalError);
+
+        if (candidates.Count > 0)
+        {
+            var first = candidates[0];
+            try
+            {
+                await _historyRepo.SaveConnectionSessionAsync(new ConnectionSession
+                {
+                    ServerId = first.Id,
+                    ServerName = first.Name,
+                    Country = first.Country,
+                    Protocol = first.Protocol,
+                    StartedUtc = DateTimeOffset.UtcNow,
+                    EndedUtc = DateTimeOffset.UtcNow,
+                    AverageLatencyMs = first.LastMetrics?.MedianPingMs,
+                    PacketLossPercent = first.LastMetrics?.PacketLossPercent,
+                    EndReason = $"Failed: {finalError}"
+                }, ct);
+            }
+            catch { }
+        }
 
         return new SmartConnectResult
         {
