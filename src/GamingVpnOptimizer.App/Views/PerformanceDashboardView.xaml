@@ -183,7 +183,17 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Text="{Binding StartupSearchQuery, UpdateSourceTrigger=PropertyChanged}" MaxWidth="340" HorizontalAlignment="Left" ToolTip="Filter startup apps by name, publisher, or path" />
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding ShowStartupSearchBar, Converter={StaticResource BoolToVisibility}}">
+                            <TextBox Width="280" Style="{StaticResource SearchTextBoxStyle}"
+                                     Tag="{DynamicResource PerfStartupSearchPlaceholder}"
+                                     Text="{Binding StartupSearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,6,0" />
+                            <Button Content="✕" Style="{StaticResource SecondaryButtonStyle}" MinWidth="28" MinHeight="28" Padding="6,2"
+                                    ToolTip="{DynamicResource BtnClear}"
+                                    Visibility="{Binding HasStartupSearchQuery, Converter={StaticResource BoolToVisibility}}"
+                                    Command="{Binding ClearStartupSearchCommand}" />
+                        </StackPanel>
                         <WrapPanel Grid.Column="1">
                             <Button Content="{DynamicResource BtnToggleStartup}" Style="{StaticResource TonalButtonStyle}" Command="{Binding ToggleStartupAppCommand}" CommandParameter="{Binding SelectedStartupApp}" Margin="0,0,8,0" />
                             <Button Content="{DynamicResource BtnRestoreStartup}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreStartupAppsCommand}" />

@@ -59,34 +59,65 @@ public sealed partial class WireGuardEngineManager : IWireGuardEngineManager
             wgCli = null;
 
         string version = "Not Installed";
+        bool runtimeHealthy = false;
         if (installed && exePath is not null)
         {
             version = ReadInstalledVersion(exePath, wgCli);
+            // Never report Ready solely because a file exists: verify executable integrity & companion runtime
+            try
+            {
+                var fi = new FileInfo(exePath);
+                bool hasValidBinary = fi.Exists && fi.Length > 64_000;
+                bool hasVersionOrCli = wgCli is not null || (!version.Contains("unknown", StringComparison.OrdinalIgnoreCase));
+                runtimeHealthy = hasValidBinary && hasVersionOrCli;
+            }
+            catch
+            {
+                runtimeHealthy = false;
+            }
         }
 
         string svcStatus = await QueryWireGuardManagerServiceStatusAsync(ct);
+        bool serviceBroken = svcStatus.Contains("Disabled", StringComparison.OrdinalIgnoreCase) ||
+                             svcStatus.Contains("Error", StringComparison.OrdinalIgnoreCase);
+
+        WireGuardRuntimeState runtimeState = !installed
+            ? WireGuardRuntimeState.NotInstalled
+            : (!runtimeHealthy || serviceBroken)
+                ? WireGuardRuntimeState.Error
+                : WireGuardRuntimeState.Ready;
+
         var notes = new List<string>();
         if (!installed)
         {
             notes.Add("WireGuard for Windows is not installed. Click 'Install Official WireGuard' to download and verify the signed installer from wireguard.com.");
         }
+        else if (runtimeState == WireGuardRuntimeState.Error)
+        {
+            notes.Add("WireGuard binary was found, but required runtime components or WireGuardManager service reported an error. Run Repair or reinstall from official wireguard.com.");
+            notes.Add($"WireGuard Manager Service: {svcStatus}");
+        }
         else
         {
-            notes.Add($"WireGuard executable detected: {exePath} (v{version}). Duplicate installation is not required.");
-            notes.Add(wgCli is not null ? $"CLI binary available: {wgCli}" : "wg.exe companion binary not found next to wireguard.exe — consider repairing installation.");
+            notes.Add($"WireGuard v{version} runtime verified. Duplicate installation is not required.");
+            notes.Add(wgCli is not null ? "Companion wg.exe CLI available." : "wg.exe companion binary not found — consider repairing installation.");
             notes.Add($"WireGuard Manager Service: {svcStatus}");
         }
 
         return new WireGuardEngineStatus
         {
+            RuntimeState = runtimeState,
             IsInstalled = installed,
             ExecutablePath = exePath,
             WgCliPath = wgCli,
             InstalledVersion = version,
             TunnelDriverStatus = svcStatus,
-            StatusMessage = installed
-                ? $"WireGuard v{version} installed and ready."
-                : guidance,
+            StatusMessage = runtimeState switch
+            {
+                WireGuardRuntimeState.Ready => $"WireGuard Ready · v{version}",
+                WireGuardRuntimeState.Error => "WireGuard Error (runtime/service check failed)",
+                _ => guidance
+            },
             TroubleshootingNotes = notes
         };
     }
@@ -116,9 +147,11 @@ public sealed partial class WireGuardEngineManager : IWireGuardEngineManager
                 if (status.IsInstalled && TryParseComparableVersion(status.InstalledVersion, out var curVer) && latest is not null)
                 {
                     status.IsUpdateAvailable = latest > curVer;
+                    if (status.IsUpdateAvailable && status.RuntimeState == WireGuardRuntimeState.Ready)
+                        status.RuntimeState = WireGuardRuntimeState.NeedsUpdate;
                     status.StatusMessage = status.IsUpdateAvailable
-                        ? $"WireGuard update available: v{status.InstalledVersion} → v{latestRaw} (official wireguard.com)."
-                        : $"WireGuard v{status.InstalledVersion} is up to date (latest official: v{latestRaw}).";
+                        ? $"WireGuard Needs Update (v{status.InstalledVersion} → v{latestRaw})"
+                        : $"WireGuard Ready · v{status.InstalledVersion}";
                 }
                 else if (!status.IsInstalled)
                 {

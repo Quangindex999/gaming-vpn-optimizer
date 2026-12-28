@@ -339,11 +339,19 @@ public interface IProviderProfileAdapter
 public interface IConfigurationImportManager : IDisposable
 {
     string ActiveWatchedFolder { get; }
+    IReadOnlyList<string> ActiveWatchedFolders { get; }
     bool IsWatching { get; }
     event Action<ParsedConfigCandidate>? NewConfigurationDetected;
 
     Task<ParsedConfigCandidate> InspectFileAsync(string filePath, CancellationToken ct = default);
     Task<IReadOnlyList<ParsedConfigCandidate>> ScanFolderAsync(string folderPath, CancellationToken ct = default);
+    Task<IReadOnlyList<ParsedConfigCandidate>> ScanFoldersAsync(
+        IEnumerable<string> folderPaths,
+        bool recursive = false,
+        int maxFiles = 200,
+        CancellationToken ct = default);
+    Task<IReadOnlyList<ParsedConfigCandidate>> ScanCommonUserFoldersAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<ParsedConfigCandidate>> ScanDriveSafelyAsync(string driveRoot, CancellationToken ct = default);
     Task<ConfigImportResult> ImportCandidateAsync(
         ParsedConfigCandidate candidate,
         bool allowReplaceDuplicate = false,
@@ -366,6 +374,7 @@ public interface IConfigurationImportManager : IDisposable
         bool overwriteExisting = false,
         CancellationToken ct = default);
     void StartWatchingFolder(string folderPath);
+    void StartWatchingFolders(IEnumerable<string> folderPaths);
     void StopWatching();
 }
 

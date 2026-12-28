@@ -68,7 +68,7 @@
                     <!-- Bottom Version & Permission Footer -->
                     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="12,10" MinHeight="52">
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="v2.6.0 · x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextMutedBrush}"
+                            <TextBlock Text="v2.7.0 · x64" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextMutedBrush}"
                                        Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding IsElevatedAdmin, Converter={StaticResource BoolToVisibility}}" ToolTip="{DynamicResource StatusAdmin}">
                                 <Ellipse Width="7" Height="7" Fill="{DynamicResource HealthExcellentBrush}" Margin="2,0,8,0" VerticalAlignment="Center" />
@@ -226,45 +226,83 @@
                                 <Popup IsOpen="{Binding IsThemePopupOpen, Mode=TwoWay}"
                                        PlacementTarget="{Binding ElementName=ThemeIconToggle}"
                                        Placement="Bottom"
-                                       HorizontalOffset="-96"
+                                       HorizontalOffset="-88"
                                        VerticalOffset="4"
                                        StaysOpen="False"
                                        AllowsTransparency="True"
                                        PopupAnimation="Fade">
-                                    <Border Background="{DynamicResource PopupBgBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="4" Width="168">
+                                    <Border Background="{DynamicResource PopupBgBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="3" Width="128">
                                         <StackPanel>
-                                            <Button Style="{StaticResource SubtleIconButtonStyle}" Width="Auto" Height="32" HorizontalContentAlignment="Stretch"
+                                            <Button Height="28" Margin="0,0,0,2" HorizontalContentAlignment="Stretch" Cursor="Hand"
                                                     Command="{Binding SelectThemeCommand}" CommandParameter="Light" ToolTip="{DynamicResource ThemeLightTooltip}">
-                                                <Grid Margin="8,0">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="22" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                    <Path Grid.Column="0" Data="M12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7Z M12 1V3 M12 21V23 M4.22 4.22L5.64 5.64 M18.36 18.36L19.78 19.78 M1 12H3 M21 12H23 M4.22 19.78L5.64 18.36 M18.36 5.64L19.78 4.22"
-                                                          Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1" Text="{DynamicResource ThemeOptLight}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                    <Path Grid.Column="2" Data="M2 6L5 9L11 2" Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.8"
-                                                          Visibility="{Binding IsLightThemeSelected, Converter={StaticResource BoolToVisibility}}" VerticalAlignment="Center" />
-                                                </Grid>
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBd" CornerRadius="4" Padding="8,0" Background="Transparent">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Path Data="M12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7Z M12 1V3 M12 21V23 M4.22 4.22L5.64 5.64 M18.36 18.36L19.78 19.78 M1 12H3 M21 12H23 M4.22 19.78L5.64 18.36 M18.36 5.64L19.78 4.22"
+                                                                      Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                                <TextBlock x:Name="ItemTxt" Text="{DynamicResource ThemeOptLight}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource ControlHoverBgBrush}" />
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding IsLightThemeSelected}" Value="True">
+                                                                <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource BorderStrongBrush}" />
+                                                                <Setter TargetName="ItemTxt" Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
-                                            <Button Style="{StaticResource SubtleIconButtonStyle}" Width="Auto" Height="32" HorizontalContentAlignment="Stretch"
+
+                                            <Button Height="28" Margin="0,0,0,2" HorizontalContentAlignment="Stretch" Cursor="Hand"
                                                     Command="{Binding SelectThemeCommand}" CommandParameter="Dark" ToolTip="{DynamicResource ThemeDarkTooltip}">
-                                                <Grid Margin="8,0">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="22" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                    <Path Grid.Column="0" Data="M21 12.79A9 9 0 1 1 11.21 3A7 7 0 0 0 21 12.79Z"
-                                                          Width="12.5" Height="12.5" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1" Text="{DynamicResource ThemeOptDark}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                    <Path Grid.Column="2" Data="M2 6L5 9L11 2" Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.8"
-                                                          Visibility="{Binding IsDarkThemeSelected, Converter={StaticResource BoolToVisibility}}" VerticalAlignment="Center" />
-                                                </Grid>
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBd" CornerRadius="4" Padding="8,0" Background="Transparent">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Path Data="M21 12.79A9 9 0 1 1 11.21 3A7 7 0 0 0 21 12.79Z"
+                                                                      Width="12.5" Height="12.5" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                                <TextBlock x:Name="ItemTxt" Text="{DynamicResource ThemeOptDark}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource ControlHoverBgBrush}" />
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding IsDarkThemeSelected}" Value="True">
+                                                                <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource BorderStrongBrush}" />
+                                                                <Setter TargetName="ItemTxt" Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
-                                            <Button Style="{StaticResource SubtleIconButtonStyle}" Width="Auto" Height="32" HorizontalContentAlignment="Stretch"
+
+                                            <Button Height="28" HorizontalContentAlignment="Stretch" Cursor="Hand"
                                                     Command="{Binding SelectThemeCommand}" CommandParameter="System" ToolTip="{DynamicResource ThemeSystemTooltip}">
-                                                <Grid Margin="8,0">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="22" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                    <Path Grid.Column="0" Data="M2 4H22V16H2Z M8 20H16 M12 16V20"
-                                                          Width="13" Height="12" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" HorizontalAlignment="Left" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1" Text="{DynamicResource ThemeOptSystem}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                                    <Path Grid.Column="2" Data="M2 6L5 9L11 2" Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.8"
-                                                          Visibility="{Binding IsSystemThemeSelected, Converter={StaticResource BoolToVisibility}}" VerticalAlignment="Center" />
-                                                </Grid>
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="ItemBd" CornerRadius="4" Padding="8,0" Background="Transparent">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Path Data="M2 4H22V16H2Z M8 20H16 M12 16V20"
+                                                                      Width="13" Height="12" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                                <TextBlock x:Name="ItemTxt" Text="{DynamicResource ThemeOptSystem}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource ControlHoverBgBrush}" />
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding IsSystemThemeSelected}" Value="True">
+                                                                <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource BorderStrongBrush}" />
+                                                                <Setter TargetName="ItemTxt" Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
                                         </StackPanel>
                                     </Border>

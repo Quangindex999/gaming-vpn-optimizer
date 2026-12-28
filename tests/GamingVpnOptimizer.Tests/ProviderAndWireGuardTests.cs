@@ -417,4 +417,78 @@ public sealed class ProviderAndWireGuardTests
             if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
         }
     }
+
+    [Fact]
+    public async Task GlobalConfigDiscovery_MonitorsMultipleFolders_AndBlocksSystemOrOtherUserPaths()
+    {
+        // Security guard: strictly blocks Windows, Program Files, ProgramData, AppData, and other user profiles
+        Assert.False(ConfigurationImportManager.IsSafeDirectoryToScan(@"C:\Windows\System32"));
+        Assert.False(ConfigurationImportManager.IsSafeDirectoryToScan(@"C:\Program Files\WireGuard"));
+        Assert.False(ConfigurationImportManager.IsSafeDirectoryToScan(@"C:\Program Files (x86)\Common Files"));
+        Assert.False(ConfigurationImportManager.IsSafeDirectoryToScan(@"C:\ProgramData\Microsoft"));
+        Assert.False(ConfigurationImportManager.IsSafeDirectoryToScan(@"C:\Users\SomeOtherWindowsAccount\Downloads"));
+        Assert.True(ConfigurationImportManager.IsSafeDirectoryToScan(ConfigurationImportManager.GetDefaultDownloadsFolder()));
+        Assert.True(ConfigurationImportManager.IsSafeDirectoryToScan(@"D:\MyVpnConfigs"));
+
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_multiwatch_" + Guid.NewGuid().ToString("N"));
+        string dirA = Path.Combine(tempDir, "FolderA");
+        string dirB = Path.Combine(tempDir, "FolderB");
+        Directory.CreateDirectory(dirA);
+        Directory.CreateDirectory(dirB);
+
+        try
+        {
+            var paths = new AppPaths(tempDir);
+            var db = new SqliteDatabaseContext(paths);
+            var repo = new SqliteServerRepository(db);
+            await repo.InitializeAsync();
+            var secretStore = new WindowsCredentialSecretStore(paths.VaultDirectory);
+            using var mgr = new ConfigurationImportManager(repo, secretStore, new StubDiagnostics());
+
+            var detectedNames = new System.Collections.Concurrent.ConcurrentBag<string>();
+            var twoDetected = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            mgr.NewConfigurationDetected += c =>
+            {
+                detectedNames.Add(c.FileName);
+                if (detectedNames.Count >= 2) twoDetected.TrySetResult(true);
+            };
+
+            mgr.StartWatchingFolders(new[] { dirA, dirB });
+            Assert.True(mgr.IsWatching);
+            Assert.Equal(2, mgr.ActiveWatchedFolders.Count);
+
+            await File.WriteAllTextAsync(Path.Combine(dirA, "wg-SG-FREE-24.conf"), SampleProtonSgWg);
+            await File.WriteAllTextAsync(Path.Combine(dirB, "proton-jp.ovpn"), "client\ndev tun\nproto udp\nremote 185.159.158.20 1194\n");
+
+            var winner = await Task.WhenAny(twoDetected.Task, Task.Delay(7000));
+            Assert.Same(twoDetected.Task, winner);
+            Assert.Contains("wg-SG-FREE-24.conf", detectedNames);
+            Assert.Contains("proton-jp.ovpn", detectedNames);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public async Task WireGuardEngineManager_NeverReportsReadyForTinyDummyExecutable()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "gvo_wgfake_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        string fakeExe = Path.Combine(tempDir, "wireguard.exe");
+        await File.WriteAllTextAsync(fakeExe, "not a real wireguard binary");
+
+        try
+        {
+            var wgMgr = new WireGuardEngineManager();
+            var status = await wgMgr.InspectInstallationAsync(new AppSettings { CustomWireGuardExePath = fakeExe });
+            Assert.NotEqual(WireGuardRuntimeState.Ready, status.RuntimeState);
+            Assert.Equal(WireGuardRuntimeState.Error, status.RuntimeState);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+        }
+    }
 }

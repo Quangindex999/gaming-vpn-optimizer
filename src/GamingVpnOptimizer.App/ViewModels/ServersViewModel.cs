@@ -39,6 +39,8 @@ public sealed partial class ServersViewModel : ObservableObject
     public ObservableCollection<VpnServer> ComparisonServers { get; } = new();
     public ObservableCollection<ProviderConfig> Providers { get; } = new();
     public ObservableCollection<ParsedConfigCandidate> PendingDetectedConfigs { get; } = new();
+    public ObservableCollection<string> MonitoredFolders { get; } = new();
+    public ObservableCollection<string> AvailableDrives { get; } = new();
 
     public IReadOnlyList<string> RegionFilterOptions { get; } = new[]
     {
@@ -63,7 +65,10 @@ public sealed partial class ServersViewModel : ObservableObject
     [ObservableProperty] private bool _isManagePanelExpanded;
     [ObservableProperty] private bool _isOnboardingGuideExpanded;
     [ObservableProperty] private bool _isMoreMenuOpen;
+    [ObservableProperty] private bool _isScanMenuOpen;
     [ObservableProperty] private string _watchedDownloadsFolder = string.Empty;
+    [ObservableProperty] private string? _selectedMonitoredFolder;
+    [ObservableProperty] private string? _selectedDriveToScan;
     [ObservableProperty] private bool _monitorDownloadsForVpnConfigs = true;
     [ObservableProperty] private bool _autoImportDetectedConfigs;
     [ObservableProperty] private ParsedConfigCandidate? _selectedPendingCandidate;
@@ -143,10 +148,25 @@ public sealed partial class ServersViewModel : ObservableObject
             : settings.WatchedDownloadsFolder;
         MonitorDownloadsForVpnConfigs = settings.MonitorDownloadsForVpnConfigs;
         AutoImportDetectedConfigs = settings.AutoImportDetectedConfigs;
+
+        MonitoredFolders.Clear();
+        var configuredFolders = settings.MonitoredConfigFolders
+            .Where(f => !string.IsNullOrWhiteSpace(f) && Directory.Exists(f))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (configuredFolders.Count == 0 && Directory.Exists(WatchedDownloadsFolder))
+            configuredFolders.Add(WatchedDownloadsFolder);
+        foreach (string dir in configuredFolders) MonitoredFolders.Add(dir);
+        SelectedMonitoredFolder = MonitoredFolders.FirstOrDefault();
+
+        AvailableDrives.Clear();
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType is DriveType.Fixed or DriveType.Removable))
+            AvailableDrives.Add(drive.Name);
+        SelectedDriveToScan ??= AvailableDrives.FirstOrDefault();
         _suppressWatcherSettingsSave = false;
 
-        if (MonitorDownloadsForVpnConfigs && Directory.Exists(WatchedDownloadsFolder))
-            _importManager.StartWatchingFolder(WatchedDownloadsFolder);
+        if (MonitorDownloadsForVpnConfigs && MonitoredFolders.Count > 0)
+            _importManager.StartWatchingFolders(MonitoredFolders);
         else
             _importManager.StopWatching();
 
@@ -244,21 +264,202 @@ public sealed partial class ServersViewModel : ObservableObject
     private async Task PersistWatcherSettingsAsync()
     {
         var s = await _settingsStore.LoadAsync();
-        s.WatchedDownloadsFolder = WatchedDownloadsFolder;
+        s.WatchedDownloadsFolder = MonitoredFolders.FirstOrDefault() ?? WatchedDownloadsFolder;
+        s.MonitoredConfigFolders = MonitoredFolders.ToList();
         s.MonitorDownloadsForVpnConfigs = MonitorDownloadsForVpnConfigs;
         s.AutoImportDetectedConfigs = AutoImportDetectedConfigs;
         await _settingsStore.SaveAsync(s);
 
-        if (MonitorDownloadsForVpnConfigs && Directory.Exists(WatchedDownloadsFolder))
+        if (MonitorDownloadsForVpnConfigs && MonitoredFolders.Count > 0)
         {
-            _importManager.StartWatchingFolder(WatchedDownloadsFolder);
-            StatusBanner = $"Monitoring '{WatchedDownloadsFolder}' for new .conf / .ovpn configurations (originals are never deleted).";
+            _importManager.StartWatchingFolders(MonitoredFolders);
+            StatusBanner = $"Monitoring {MonitoredFolders.Count} folder(s) for new .conf / .ovpn configurations (originals are never deleted).";
         }
         else
         {
             _importManager.StopWatching();
-            StatusBanner = "Downloads folder monitoring paused.";
+            StatusBanner = "Automatic folder monitoring paused.";
         }
+    }
+
+    [RelayCommand]
+    private async Task AddMonitoredFolderAsync()
+    {
+        using var dlg = new System.Windows.Forms.FolderBrowserDialog
+        {
+            Description = "Add a folder (on any drive) to monitor for WireGuard (.conf) and OpenVPN (.ovpn) files",
+            SelectedPath = ConfigurationImportManager.GetDefaultDownloadsFolder()
+        };
+        if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK || string.IsNullOrWhiteSpace(dlg.SelectedPath))
+            return;
+
+        if (!ConfigurationImportManager.IsSafeDirectoryToScan(dlg.SelectedPath))
+        {
+            StatusBanner = "System directories, Program Files, and other user accounts cannot be monitored for security reasons.";
+            return;
+        }
+
+        if (!MonitoredFolders.Contains(dlg.SelectedPath, StringComparer.OrdinalIgnoreCase))
+        {
+            MonitoredFolders.Add(dlg.SelectedPath);
+            SelectedMonitoredFolder = dlg.SelectedPath;
+            await PersistWatcherSettingsAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddSuggestedCommonFoldersAsync()
+    {
+        int added = 0;
+        foreach (string dir in ConfigurationImportManager.GetDefaultSuggestedFolders())
+        {
+            if (!MonitoredFolders.Contains(dir, StringComparer.OrdinalIgnoreCase))
+            {
+                MonitoredFolders.Add(dir);
+                added++;
+            }
+        }
+        if (added > 0)
+            await PersistWatcherSettingsAsync();
+        else
+            StatusBanner = "Downloads, Desktop, and Documents are already in your monitored folders list.";
+    }
+
+    [RelayCommand]
+    private async Task RemoveMonitoredFolderAsync(string? folder)
+    {
+        string? target = folder ?? SelectedMonitoredFolder;
+        if (string.IsNullOrWhiteSpace(target)) return;
+        MonitoredFolders.Remove(target);
+        SelectedMonitoredFolder = MonitoredFolders.FirstOrDefault();
+        await PersistWatcherSettingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task ScanCommonUserFoldersAsync()
+    {
+        IsScanMenuOpen = false;
+        IsBusy = true;
+        try
+        {
+            var found = await _importManager.ScanCommonUserFoldersAsync();
+            PopulateDetectedCandidates(found, "Common User Folders (Downloads, Desktop, Documents)");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ScanSelectedFolderAsync()
+    {
+        IsScanMenuOpen = false;
+        using var dlg = new System.Windows.Forms.FolderBrowserDialog
+        {
+            Description = "Select any user folder to scan for .conf and .ovpn VPN configuration files",
+            SelectedPath = MonitoredFolders.FirstOrDefault() ?? ConfigurationImportManager.GetDefaultDownloadsFolder()
+        };
+        if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK || string.IsNullOrWhiteSpace(dlg.SelectedPath))
+            return;
+
+        IsBusy = true;
+        try
+        {
+            var found = await _importManager.ScanFoldersAsync(new[] { dlg.SelectedPath }, recursive: true, maxFiles: 200);
+            PopulateDetectedCandidates(found, dlg.SelectedPath);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ScanSelectedDriveAsync()
+    {
+        IsScanMenuOpen = false;
+        string? drive = SelectedDriveToScan ?? AvailableDrives.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(drive))
+        {
+            StatusBanner = "No ready local drive selected.";
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Scan drive '{drive}' for WireGuard (.conf) and OpenVPN (.ovpn) files?\n\n" +
+            "• Runs once on explicit request only (never continuously).\n" +
+            "• Automatically skips Windows, Program Files, ProgramData, AppData, and other user accounts.\n" +
+            "• Never modifies or executes any files.",
+            "Confirm Safe Drive Scan",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        IsBusy = true;
+        StatusBanner = $"Safely scanning drive {drive} for .conf / .ovpn configurations...";
+        try
+        {
+            var found = await Task.Run(() => _importManager.ScanDriveSafelyAsync(drive));
+            PopulateDetectedCandidates(found, $"Drive {drive}");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public async Task HandleDroppedPathsAsync(string[] droppedPaths)
+    {
+        if (droppedPaths is null || droppedPaths.Length == 0) return;
+        IsBusy = true;
+        try
+        {
+            var collected = new List<ParsedConfigCandidate>();
+            foreach (string path in droppedPaths)
+            {
+                if (Directory.Exists(path))
+                {
+                    var folderItems = await _importManager.ScanFoldersAsync(new[] { path }, recursive: false, maxFiles: 100);
+                    collected.AddRange(folderItems);
+                }
+                else if (File.Exists(path) &&
+                         (path.EndsWith(".conf", StringComparison.OrdinalIgnoreCase) ||
+                          path.EndsWith(".ovpn", StringComparison.OrdinalIgnoreCase)))
+                {
+                    collected.Add(await _importManager.InspectFileAsync(path));
+                }
+            }
+
+            if (collected.Count == 0)
+            {
+                StatusBanner = "Drop valid WireGuard (.conf), OpenVPN (.ovpn) files, or a folder containing them.";
+                return;
+            }
+
+            PopulateDetectedCandidates(collected, "Drag & Drop");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void PopulateDetectedCandidates(IReadOnlyList<ParsedConfigCandidate> found, string sourceLabel)
+    {
+        PendingDetectedConfigs.Clear();
+        foreach (var c in found)
+            PendingDetectedConfigs.Add(c);
+
+        SelectedPendingCandidate = PendingDetectedConfigs.FirstOrDefault(c => c.IsValid && !c.IsDuplicate)
+                                   ?? PendingDetectedConfigs.FirstOrDefault();
+
+        int validNew = found.Count(c => c.IsValid && !c.IsDuplicate);
+        int dups = found.Count(c => c.IsDuplicate);
+        int invalid = found.Count(c => !c.IsValid);
+        StatusBanner = found.Count == 0
+            ? $"No .conf or .ovpn files found in {sourceLabel}."
+            : $"Scanned {sourceLabel}: {validNew} new valid, {dups} duplicate(s), {invalid} invalid. Review preview below to import.";
     }
 
     private void ApplyFilterAndSort()

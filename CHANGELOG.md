@@ -4,6 +4,20 @@ All notable changes to **Gaming VPN Optimizer** are documented in this file.
 
 ---
 
+## [v2.7.0] — Final Refinement Update: UI, Settings & Global Configuration Discovery
+### Highlights
+- **Split Tunnel Settings**: Simplified `Settings → Split Tunneling` to **Custom WireGuard AllowedIPs** and **Exclude Local Network (LAN)**, moved CIDR guidance into tooltips, and replaced the large amber warning box with a compact capability status (`Subnet-based routing: Supported` / `Per-application routing: Unsupported`).
+- **Advanced & Diagnostics Reorganization**: Structured into 5 clean sections (**Privacy**, **Permissions**, **Maintenance**, **Diagnostics**, and **Feature Verification**); Feature Verification is hidden in Standard Mode, collapsed by default in Advanced Mode, and includes live search & status filtering.
+- **Windows Optimizer Info Icons & Rollback Cleanup**: Replaced per-row `⋯` menus and whole-row tooltips with a real circular vector **`ⓘ`** icon next to each feature name (tooltip appears strictly on hovering the icon with Description, Impact, State, Support, and Restart note). Preserved individual rollback in an expandable **Manage Backed-Up Settings** section alongside global **Restore Defaults**.
+- **Advanced Wi-Fi Band Selection & Read-Back Verification**: Clearly separated **Preferred Band Setting (Driver Preference)** from **Currently Connected Band (Actual Link)**, preserved all 4 band preferences (`No Preference`, `2.4 GHz`, `5 GHz`, `6 GHz` when hardware-supported), added **Restore Driver Defaults**, and implemented mandatory post-change driver read-back verification so rejected changes are never falsely reported as applied.
+- **Startup Application Manager Search**: Upgraded the Startup search control with `"Search applications..."` placeholder, real live filtering, a **Clear (`✕`)** button, and auto-hide when the list is short.
+- **Dashboard Compact WireGuard Status**: Added a small clickable inline status indicator (`WireGuard Ready · v...`, `Not Installed`, `Needs Update`, `Error`) powered by real runtime/binary integrity checks (clicking opens `Settings → Protocol & DNS`, never exposing file paths).
+- **VPN Server Toolbar & Compact Theme Selector**: Separated Primary (`Download`, `Import`) and Secondary (`Scan ▾`, `Import Folder`, `Test All`, `Manage`, `More ▾`) actions with consistent spacing; compacted the Theme popup (`128px`, no green checkmark, high-contrast filled active item).
+- **Global VPN Configuration Discovery**: Upgraded `ConfigurationImportManager` to monitor multiple user-approved folders across any drive (with Downloads/Desktop/Documents suggestions, file-write-completion wait to prevent partial reads), added **Scan Common User Folders**, **Scan Selected Folder**, explicit **Scan Selected Drive** (strictly blocking Windows/Program Files/other user accounts), and full **Drag-and-Drop** `.conf`/`.ovpn`/folder import.
+- **Automated Regression Suite**: Expanded to **55/55 passing xUnit tests** and 38 verified QA screenshots.
+
+---
+
 ## [v2.6.0] — Final UI Cleanup, Single Source of Truth & Session Lifecycle Audit
 ### Highlights
 - **Windows Optimizer State Accuracy**: Toggle switches now initialize strictly from verified Windows configuration state (zero toggle vs. badge contradictions). Added staged `Pending Enable / Pending Restore / Pending Run` indicators, one global **Apply Changes (`N`)** action, and a clean `⋯` contextual menu per row.
@@ -100,3 +114,4 @@ All notable changes to **Gaming VPN Optimizer** are documented in this file.
 
 ## [v1.0.0] — Initial Release
 - Initial native Windows x64 release: WireGuard & OpenVPN adapters, Auto Lowest Ping Smart Connect with Automatic Fallback, Network Laboratory (Ping, Cloudflare Speed Test, Traceroute, DNS/Leak, Stability), Roblox Mode (read-only Process Monitor, Experience Checker, Dynamic Region Database with independent Hong Kong), Safe Windows Gaming Optimizer, Windows Credential Manager/DPAPI vault, and Inno Setup x64 installer.
+

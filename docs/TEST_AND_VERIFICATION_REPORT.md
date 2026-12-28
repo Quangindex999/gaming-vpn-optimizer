@@ -1,6 +1,6 @@
 # Gaming VPN Optimizer — Feature Verification & QA Test Report
 
-**Build Version**: `2.6.0` (Release x64, Self-Contained .NET 10 WPF)
+**Build Version**: `2.7.0` (Release x64, Self-Contained .NET 10 WPF)
 **Host Test Environment**: Windows 11 26H2 (Build 26300) x64 · 12th Gen Intel(R) Core(TM) i5-12450H (8C/12T) · 15.7 GB RAM · NVIDIA GeForce RTX 3050 Laptop GPU (4.0 GB VRAM) + Intel UHD Graphics · NVMe SSD (284.8 GB) · MediaTek Wi-Fi 6 MT7921 (`Driver 3.6.0.1434`) · AC Power · Standard User Account · .NET SDK 10.0.404 · Inno Setup 6.7.3
 
 ---
@@ -26,6 +26,7 @@ Every feature is classified strictly using required statuses (`Tested`, `Impleme
 | **Module 2 (v2.4.0): Internal Opt-In Synthetic Stress Test** | 6 Isolated Synthetic Stress Scenarios (Concurrent Scans, 50-Config Batch Parse, Bounded Queue Saturation, Disconnect Backoff, High CPU/Low RAM Degradation & VPN Priority, UI Responsiveness Burst), Strictly Opt-In with Confirmation & Synthetic Classification Banner | **Tested** | Verified by `InternalLoadTestEngine_ExecutesAllSyntheticStressScenariosCleanlyAndLabelsSynthetic` (6/6 synthetic scenarios pass; explicitly labeled distinct from real-world performance; never runs automatically). |
 | **UI Simplification & IA Refinement (v2.5.0)** | Standard Mode (Default) vs Advanced Mode Toggle (Persisted, zero config side-effects), Global Text & Boolean Cleanup, Dashboard Direct-vs-VPN Latency Separation & Single Status, VPN Servers Primary Toolbar + More Menu + Details Strip, Smart Connect Collapsible Advanced Thresholds/Weights, Roblox Mode Clean Standard View + Advanced Region DB, Simplified About + Settings > Advanced & Diagnostics Verification Matrix & Secret-Free JSON Export, Progressive Disclosure across all 12 Views | **Tested** | Verified by `UiModeSetting_DefaultsToStandardAndPersistsWithoutAlteringVpnSettings` (50/50 tests pass) and 33 rendered QA screenshots (`Standard` Dark/Light × 12 pages, `Advanced` Dark × 8 pages, `System_Dashboard_Maximized`) compared against `v2.4.0` baseline. |
 | **Final UI Cleanup & Source-of-Truth Unification (v2.6.0)** | Windows Optimizer Staged Toggles matching Actual Windows State + Global `Apply Changes (N)` + Row `⋯` Context Menu, Wi-Fi 8-Metric Overview + Collapsible Adapter Details, PC Performance Diagnostics Separated from Windows Optimizer + Compact Hardware Summary, Network Lab Compact Empty States + Expandable Advanced Options, Profiles Clean Cards + View Details, Connection History 7 Localized Columns + Search/Filter/Pagination + Stale-Active Session Lifecycle Audit (`Active`/`Disconnected`/`Interrupted`/`Failed`, never fabricating end times), Authoritative Settings Sync (`SettingsSaved`), Conditional Emergency Kill Switch with Confirmation, Collapsed Optional DNS, Split Tunneling & Diagnostics Path Relocation | **Tested** | Verified by 3 new regression tests (`OptimizationItem` state parity, `SessionHistory` stale-active reconciliation, `SettingsStore` authoritative sync — **53/53 tests pass**) and 38 rendered QA screenshots (all 12 pages Standard Dark/Light + 8 Advanced + all 5 Settings tabs) compared against `v2.5.0` baseline. |
+| **Final Refinement Update (v2.7.0)** | Split Tunnel compact capability status, 5-section Advanced & Diagnostics (searchable collapsed Feature Verification hidden in Standard Mode), Windows Optimizer circular `ⓘ` icons (icon-only tooltip, zero 3-dot menus, expandable rollback), Wi-Fi separate Preferred vs Connected Band + mandatory driver read-back verification, Startup search placeholder + Clear button, Dashboard clickable WireGuard runtime status pill (`WireGuard Ready · v1.1.1`), separated Servers toolbar + Drag-and-Drop + Multi-Folder/Drive Discovery (safe system/other-user exclusions + file-write-completion wait), compact Theme popup (`128px`, no green checkmark) | **Tested** | Verified by 2 new regression tests (multi-folder watcher + system/other-user path guard, fake-binary WireGuard runtime rejection — **55/55 tests pass**) and 38 rendered QA screenshots (`qa_shots_v270`) compared against `v2.6.0`. |
 | **Module 1 (v2.3.0): Proton VPN Assisted Integration & Automatic Import** | Dedicated `ProtonVpnProviderAdapter`, `ConfigurationImportManager` Downloads Watcher, Safe Preview (zero PrivateKey exposure), Duplicate Guard, Batch Folder Import, Re-import/Replace, Disable/Enable, Vault Validation, DPAPI Encrypted Backup/Restore & Current-User NTFS ACLs | **Tested** | Verified by `ProviderAndWireGuardTests` (new WG/OVPN import, duplicate block, invalid/missing files, live `FileSystemWatcher` detection, DPAPI backup with zero plaintext secrets, restore, restart persistence, and Smart Connect fallback). Live tunnel activation requires interactive Admin UAC. |
 | **Module 2 (v2.3.0): Automatic WireGuard Engine Management** | WireGuard Detection & Version Extraction, Official HTTPS Origin Allowlist (`download.wireguard.com`), Native `WinVerifyTrust` Authenticode + X.509 Publisher Check, UAC-Elevated Install (`runas`), Active VPN Preservation Guard, Update Check & Repair Diagnostics | **Tested (Detection/Security Guards) / Implemented (Interactive UAC Install)** | Verified live WireGuard detection (`C:\Program Files\WireGuard\wireguard.exe`) and URL/signature guards in `ProviderAndWireGuardTests`; actual installer execution requires interactive UAC approval. |
 | **Laptop Wi-Fi Optimizer & Admin UAC** | 14-Field Wi-Fi Diagnostics, Band & Channel Analysis, Dynamic Driver Properties, `asInvoker` + UAC Recommendation Dialog + Authenticated Elevated Helper | **Tested (Read-Only) / Implemented (UAC Write)** | Verified live on MediaTek MT7921 (`Driver 3.6.0.1434`); UAC write actions require interactive user consent. |
@@ -50,19 +51,19 @@ Per mandatory verification rules, no benchmark results are invented and physical
 ## 3. Automated Test Suite Results (`dotnet test`)
 
 - **Command**: `dotnet test d:\vpn_app\tests\GamingVpnOptimizer.Tests\GamingVpnOptimizer.Tests.csproj --configuration Release --no-build --verbosity normal`
-- **Result**: **53 Passed / 0 Failed / 0 Skipped**
+- **Result**: **55 Passed / 0 Failed / 0 Skipped**
 - **Covered Suites**:
   - `VpnCoreAndParsersTests` (9 tests)
   - `SecurityAndStorageTests` (4 tests)
   - `ScoringNetworkRobloxOptimizerTests` (6 tests)
-  - `AdvancedWindowsWifiOptimizerTests` (17 tests — includes `UiMode` persistence, `OptimizationItem` actual-state parity & pending tracking, `SessionHistory` stale-active lifecycle reconciliation without fake end times, and `SettingsStore` single-source-of-truth sync)
+  - `AdvancedWindowsWifiOptimizerTests` (17 tests)
   - `AdaptivePerformanceOptimizerTests` (7 tests)
-  - `ProviderAndWireGuardTests` (5 tests)
-  - `AdaptiveLoadManagementTests` (5 tests — bounded queue + VPN fast-lane, duplicate & obsolete cancellation, timeout/backoff/gaming guard, graceful shutdown, and 6-scenario synthetic stress test)
+  - `ProviderAndWireGuardTests` (7 tests — includes multi-folder watcher, safe directory/drive scan exclusion guard, and WireGuard dummy-binary runtime rejection)
+  - `AdaptiveLoadManagementTests` (5 tests)
 
 ---
 
 ## 4. Release Build & Installer Artifact
 
 - **Standalone Publish**: `publish\win-x64\GamingVpnOptimizer.exe` (Self-contained `.NET 10` Windows x64)
-- **Installer Artifact**: `dist\GamingVpnOptimizer-Setup-2.6.0-x64.exe` (compiled with Inno Setup 6.7.3; older `2.5.0` installer automatically removed by `scripts\build-release.ps1`).
+- **Installer Artifact**: `dist\GamingVpnOptimizer-Setup-2.7.0-x64.exe` (compiled with Inno Setup 6.7.3; older `2.6.0` installer automatically removed by `scripts\build-release.ps1`).

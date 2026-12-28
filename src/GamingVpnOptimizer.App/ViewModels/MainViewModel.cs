@@ -94,6 +94,11 @@ public sealed partial class MainViewModel : ObservableObject
 
         Dashboard.NavigateToSmartConnect = () => Navigate("SmartConnect");
         Dashboard.NavigateToOptimizer = () => Navigate("Optimizer");
+        Dashboard.NavigateToProtocolSettings = () =>
+        {
+            Settings.SelectedTabIndex = 2;
+            Navigate("Settings");
+        };
         Performance.NavigateToOptimizer = () => Navigate("Optimizer");
         SmartConnect.NavigateToSettings = () =>
         {

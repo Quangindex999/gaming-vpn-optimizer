@@ -3,8 +3,40 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,18,24,20" MaxWidth="1240">
-            <!-- Clean Page Header (Concise) -->
-            <TextBlock Text="{DynamicResource NavDashboard}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,12" />
+            <!-- Clean Page Header + Compact Inline Clickable WireGuard Status Pill -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{DynamicResource NavDashboard}" Style="{StaticResource PageTitleStyle}" Margin="0" VerticalAlignment="Center" />
+
+                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,2" VerticalAlignment="Center"
+                        Command="{Binding OpenProtocolSettingsCommand}"
+                        ToolTip="{DynamicResource DashWgStatusTooltip}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WireGuardRuntimeState}" Value="Ready">
+                                            <Setter Property="Fill" Value="{DynamicResource HealthExcellentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding WireGuardRuntimeState}" Value="NeedsUpdate">
+                                            <Setter Property="Fill" Value="{DynamicResource WarningTextBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding WireGuardRuntimeState}" Value="Error">
+                                            <Setter Property="Fill" Value="{DynamicResource DangerTextBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding WireGuardInlineStatus}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
 
             <!-- Primary Connection Status & Control Strip (Single source of truth for VPN Status) -->
             <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">

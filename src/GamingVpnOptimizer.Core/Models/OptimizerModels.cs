@@ -86,10 +86,13 @@ public sealed class OptimizationItem : INotifyPropertyChanged
         }
     }
 
+    public string SupportStatusText => IsSupportedOnSystem ? "Supported" : $"Unsupported ({UnsupportedReason})";
+    public string RestartNoteText => RequiresReboot ? "Restart required after applying." : string.Empty;
+
     public string TooltipDetails =>
         IsSupportedOnSystem
-            ? $"{Description}\n\nExpected Impact: {ExpectedImpact}\nActual System State: {CurrentStateSummary}"
-            : $"{Description}\n\nUnsupported: {UnsupportedReason}";
+            ? $"{Description}\n\nImpact: {ExpectedImpact}\nState: {CurrentStateSummary}\nSupport: Supported{(RequiresReboot ? "\nRestart: Required after change" : "")}"
+            : $"{Description}\n\nState: {CurrentStateSummary}\nSupport: Unsupported — {UnsupportedReason}";
 
     private void NotifyStateProperties()
     {

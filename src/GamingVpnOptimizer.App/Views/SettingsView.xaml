@@ -211,101 +211,145 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB 4: SPLIT TUNNELING (Clearly organized: Routing Security Notice + WireGuard Subnet Split + Honest Limitation) -->
+            <!-- TAB 4: SPLIT TUNNELING (Simplified: AllowedIPs, Exclude LAN, Compact Routing Status) -->
             <TabItem Header="{DynamicResource TabSplitTunnel}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="780" HorizontalAlignment="Left">
                         <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
                             <StackPanel>
-                                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
-                                    <TextBlock Text="{DynamicResource SetSplitTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,8,0" />
+                                <WrapPanel VerticalAlignment="Center" Margin="0,0,0,10">
+                                    <TextBlock Text="{DynamicResource SetSplitTitleShort}" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,8,0" />
                                     <Border Style="{StaticResource WarningBadgeStyle}">
                                         <TextBlock Text="VPN Routing" FontSize="10.5" Foreground="{DynamicResource WarningTextBrush}" />
                                     </Border>
                                 </WrapPanel>
-                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetEnableSplit}" IsChecked="{Binding EnableWireGuardSubnetSplit}" Margin="0,0,0,10" />
-                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetExcludeLan}" IsChecked="{Binding ExcludeLocalLanSubnets}" Margin="0,0,0,10" />
 
-                                <StackPanel Visibility="{Binding EnableWireGuardSubnetSplit, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="{DynamicResource SetIncludedCidrs}" Style="{StaticResource FieldLabelStyle}" />
-                                    <TextBox Text="{Binding IncludedCidrs}" Margin="0,0,0,4" />
+                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetEnableSplitShort}" IsChecked="{Binding EnableWireGuardSubnetSplit}"
+                                          ToolTip="{DynamicResource SetSplitCidrTooltip}" Margin="0,0,0,10" />
+                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetExcludeLanShort}" IsChecked="{Binding ExcludeLocalLanSubnets}"
+                                          ToolTip="Keeps local LAN traffic (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) direct outside the VPN tunnel." Margin="0,0,0,10" />
+
+                                <!-- AllowedIPs input visible when enabled or in Advanced Mode -->
+                                <StackPanel Visibility="{Binding EnableWireGuardSubnetSplit, Converter={StaticResource BoolToVisibility}}" Margin="0,2,0,6">
+                                    <TextBlock Text="{DynamicResource SetIncludedCidrs}" Style="{StaticResource FieldLabelStyle}" ToolTip="{DynamicResource SetSplitCidrTooltip}" />
+                                    <TextBox Text="{Binding IncludedCidrs}" ToolTip="{DynamicResource SetSplitCidrTooltip}" />
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
 
-                        <Border Style="{StaticResource WarningBannerStyle}">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource SetPerAppTitle}" FontWeight="SemiBold" Foreground="{DynamicResource WarningTextBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="{Binding PerAppLimitationNote}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                <!-- Compact Informational Routing Capability Status (Replaces oversized amber warning panel) -->
+                                <Border Style="{StaticResource SettingRowBorderStyle}" Padding="12,8" Margin="0,6,0,0" ToolTip="{Binding PerAppLimitationNote}">
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{DynamicResource HealthExcellentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource SetSplitSubnetSupported}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{DynamicResource TextMutedBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource SetSplitPerAppUnsupported}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </Border>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB 5: ADVANCED & DIAGNOSTICS (Privacy, Security, Local Paths, Feature Verification Matrix & JSON Export) -->
+            <!-- TAB 5: ADVANCED & DIAGNOSTICS (5 Structured Sections: Privacy, Permissions, Maintenance, Diagnostics, Feature Verification) -->
             <TabItem Header="{DynamicResource TabAdvancedDiag}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,12,0,16" MaxWidth="1120" HorizontalAlignment="Left">
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12" MaxWidth="820" HorizontalAlignment="Left">
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource SetPrivacyTitle}" Style="{StaticResource SectionHeadingStyle}" />
-                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetTelemetry}" IsChecked="{Binding TelemetryEnabled}" ToolTip="{DynamicResource SetPrivacyDesc}" Margin="0,0,0,12" />
+                        <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                            <!-- 1. Privacy -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource SetSecPrivacy}" Style="{StaticResource SectionHeadingStyle}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetTelemetry}" IsChecked="{Binding TelemetryEnabled}" ToolTip="{DynamicResource SetPrivacyDesc}" Margin="0,0,0,6" />
+                                    <TextBlock Text="{DynamicResource SetPrivacyShortNote}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
 
-                                <TextBlock Text="{DynamicResource SetMaintenanceTitle}" Style="{StaticResource SectionHeadingStyle}" />
-                                <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetAlwaysRequestAdmin}" IsChecked="{Binding AlwaysRequestAdminOnStartup}" ToolTip="{DynamicResource SetAlwaysRequestAdminDesc}" Margin="0,0,0,12" />
+                            <!-- 2. Permissions -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource SetSecPermissions}" Style="{StaticResource SectionHeadingStyle}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource SetAlwaysRequestAdmin}" IsChecked="{Binding AlwaysRequestAdminOnStartup}" ToolTip="{DynamicResource SetAlwaysRequestAdminDesc}" Margin="0,0,0,10" />
+                                    <WrapPanel>
+                                        <Button Content="{DynamicResource BtnRestartAdmin}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" Margin="0,0,8,4" />
+                                        <Button Content="{DynamicResource BtnResetAdminPref}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetAdminDialogPreferenceCommand}" Margin="0,0,0,4" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
 
-                                <WrapPanel Margin="0,0,0,10">
-                                    <Button Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource TonalButtonStyle}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,8,6" />
-                                    <Button Content="{DynamicResource BtnOpenLogs}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,8,6" />
-                                    <Button Content="{DynamicResource BtnRestartAdmin}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestartAsAdministratorCommand}" Margin="0,0,8,6" />
-                                    <Button Content="{DynamicResource BtnResetAdminPref}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetAdminDialogPreferenceCommand}" Margin="0,0,8,6" />
-                                    <Button Content="{DynamicResource BtnExportDiagReport}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ExportDiagnosticReportCommand}" Margin="0,0,0,6" />
-                                </WrapPanel>
+                            <!-- 3. Maintenance -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource SetSecMaintenance}" Style="{StaticResource SectionHeadingStyle}" />
+                                    <WrapPanel>
+                                        <Button Content="{DynamicResource BtnCheckUpdates}" Style="{StaticResource TonalButtonStyle}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,8,4" />
+                                        <Button Content="{DynamicResource BtnResetDefaults}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ResetDefaultsCommand}" Margin="0,0,0,4" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
 
-                                <!-- Local Configuration & Diagnostic Paths (Moved out of General into Diagnostics) -->
-                                <Expander Header="{DynamicResource SetDiagPathsTitle}" IsExpanded="False">
-                                    <StackPanel Margin="0,8,0,0">
-                                        <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                            <Run Text="Settings: " /><Run Text="{Binding LocalSettingsPath, Mode=OneWay}" />
-                                        </TextBlock>
-                                        <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0">
-                                            <Run Text="Logs: " /><Run Text="{Binding LocalLogsPath, Mode=OneWay}" />
-                                        </TextBlock>
-                                        <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0">
-                                            <Run Text="Encrypted Vault: " /><Run Text="{Binding LocalVaultPath, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Expander>
-                            </StackPanel>
-                        </Border>
+                            <!-- 4. Diagnostics -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource SetSecDiagnostics}" Style="{StaticResource SectionHeadingStyle}" />
+                                    <WrapPanel Margin="0,0,0,10">
+                                        <Button Content="{DynamicResource BtnOpenLogs}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenLogsFolderCommand}" Margin="0,0,8,4" />
+                                        <Button Content="{DynamicResource BtnExportDiagReport}" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ExportDiagnosticReportCommand}" Margin="0,0,0,4" />
+                                    </WrapPanel>
+                                    <Expander Header="{DynamicResource SetDiagPathsTitle}" IsExpanded="False">
+                                        <StackPanel Margin="0,8,0,0">
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap">
+                                                <Run Text="Settings: " /><Run Text="{Binding LocalSettingsPath, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0">
+                                                <Run Text="Logs: " /><Run Text="{Binding LocalLogsPath, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0">
+                                                <Run Text="Encrypted Vault: " /><Run Text="{Binding LocalVaultPath, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Expander>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
 
-                        <!-- Complete Feature Verification Matrix -->
-                        <Border Style="{StaticResource CardBorderStyle}">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource AboutMatrixTitle}" Style="{StaticResource SectionHeadingStyle}" Margin="0" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Content="{DynamicResource BtnRefresh}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshDiagnosticsMatrixCommand}" />
-                                </Grid>
-                                <DataGrid ItemsSource="{Binding VerificationMatrix}" Height="300" HorizontalScrollBarVisibility="Auto">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="100" />
-                                        <DataGridTextColumn Header="Feature" Binding="{Binding FeatureName}" Width="240" />
-                                        <DataGridTemplateColumn Header="Status" Width="205">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Ellipse Width="8" Height="8" Fill="{Binding Status, Converter={StaticResource VerificationStatusToBrush}}" Margin="0,0,8,0" />
-                                                        <TextBlock Text="{Binding Status}" FontWeight="SemiBold" />
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="Details" Binding="{Binding Notes}" Width="*" MinWidth="240" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </StackPanel>
+                        <!-- 5. Feature Verification (Advanced Mode ONLY, Collapsed by default, with Search & Status Filter) -->
+                        <Border Style="{StaticResource CardBorderStyle}"
+                                Visibility="{Binding UiModeService.IsAdvancedMode, Converter={StaticResource BoolToVisibility}}">
+                            <Expander Header="{DynamicResource SetSecVerification}" IsExpanded="False">
+                                <StackPanel Margin="0,10,0,0">
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBox Width="240" Style="{StaticResource SearchTextBoxStyle}" Tag="{DynamicResource SetVerificationSearchPlaceholder}"
+                                                     Text="{Binding VerificationSearchQuery, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                                            <ComboBox Width="190" ItemsSource="{Binding VerificationStatusFilters}" SelectedItem="{Binding SelectedVerificationFilter}" Margin="0,0,8,0" />
+                                            <Button Content="{DynamicResource BtnClear}" Style="{StaticResource SecondaryButtonStyle}" MinHeight="30" Padding="10,2" Command="{Binding ClearVerificationSearchCommand}" />
+                                        </WrapPanel>
+                                        <Button Grid.Column="1" Content="{DynamicResource BtnRefresh}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshDiagnosticsMatrixCommand}" />
+                                    </Grid>
+                                    <DataGrid ItemsSource="{Binding FilteredVerificationMatrix}" Height="300" HorizontalScrollBarVisibility="Auto">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="100" />
+                                            <DataGridTextColumn Header="Feature" Binding="{Binding FeatureName}" Width="240" />
+                                            <DataGridTemplateColumn Header="Status" Width="205">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="8" Height="8" Fill="{Binding Status, Converter={StaticResource VerificationStatusToBrush}}" Margin="0,0,8,0" />
+                                                            <TextBlock Text="{Binding Status}" FontWeight="SemiBold" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="Details" Binding="{Binding Notes}" Width="*" MinWidth="240" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Expander>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

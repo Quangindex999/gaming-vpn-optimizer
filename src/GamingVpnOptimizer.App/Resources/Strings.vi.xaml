@@ -438,4 +438,37 @@
     <sys:String x:Key="SetCustomExePathsTitle">Đường Dẫn File Thực Thi Tùy Chỉnh (Nâng Cao)</sys:String>
     <sys:String x:Key="SetDiagPathsTitle">Đường Dẫn Cấu Hình &amp; Chẩn Đoán Cục Bộ</sys:String>
 
+    <!-- v2.7.0: Tinh Chỉnh Cuối Cùng -->
+    <sys:String x:Key="SetSplitTitleShort">Chia Luồng Theo Subnet WireGuard</sys:String>
+    <sys:String x:Key="SetEnableSplitShort">Tùy chỉnh WireGuard AllowedIPs</sys:String>
+    <sys:String x:Key="SetExcludeLanShort">Loại trừ mạng nội bộ (LAN)</sys:String>
+    <sys:String x:Key="SetSplitCidrTooltip">Quy định các dải CIDR AllowedIPs đi qua VPN. Lưu lượng ngoài dải này sẽ đi trực tiếp qua mạng ISP.</sys:String>
+    <sys:String x:Key="SetSplitSubnetSupported">Định tuyến theo Subnet: Hỗ trợ</sys:String>
+    <sys:String x:Key="SetSplitPerAppUnsupported">Định tuyến theo ứng dụng: Chưa hỗ trợ</sys:String>
+    <sys:String x:Key="SetSecPrivacy">Quyền Riêng Tư</sys:String>
+    <sys:String x:Key="SetPrivacyShortNote">Mọi khóa và thông tin cấu hình được mã hóa cục bộ bằng Windows DPAPI, không tải lên máy chủ ngoài hay ghi vào log.</sys:String>
+    <sys:String x:Key="SetSecPermissions">Quyền Hệ Thống</sys:String>
+    <sys:String x:Key="SetSecMaintenance">Bảo Trì</sys:String>
+    <sys:String x:Key="SetSecDiagnostics">Chẩn Đoán</sys:String>
+    <sys:String x:Key="SetSecVerification">Bảng Xác Minh Tính Năng Thực Tế</sys:String>
+    <sys:String x:Key="SetVerificationSearchPlaceholder">Tìm tính năng hoặc module...</sys:String>
+    <sys:String x:Key="OptRollbackSectionTitle">Quản Lý Bản Sao Lưu (Khôi Phục Từng Mục)</sys:String>
+    <sys:String x:Key="OptRollbackHint">Các tối ưu Windows đã thay đổi sẽ hiện tại đây để bạn khôi phục từng mục hoặc dùng nút Khôi Phục Mặc Định.</sys:String>
+    <sys:String x:Key="WifiPreferredBandLabel">Cài Đặt Ưu Tiên Băng Tần (Driver)</sys:String>
+    <sys:String x:Key="WifiConnectedBandLabel">Băng Tần Đang Kết Nối Thực Tế</sys:String>
+    <sys:String x:Key="WifiPreferredBandHonestyNote">Preferred Band chỉ là mức ưu tiên của driver, không đảm bảo ép cứng băng tần. Mọi thay đổi đều được đọc lại từ driver và kiểm tra ping gateway.</sys:String>
+    <sys:String x:Key="BtnRestoreDriverDefaults">Khôi Phục Mặc Định Driver</sys:String>
+    <sys:String x:Key="PerfStartupSearchPlaceholder">Tìm ứng dụng...</sys:String>
+    <sys:String x:Key="DashWgStatusTooltip">Nhấn để mở Cài Đặt &gt; Giao Thức &amp; DNS cài đặt, cập nhật hoặc sửa WireGuard.</sys:String>
+    <sys:String x:Key="BtnScanMenu">Quét ▾</sys:String>
+    <sys:String x:Key="BtnScanCommonFolders">Quét Thư Mục Phổ Biến</sys:String>
+    <sys:String x:Key="BtnScanSelectedFolder">Quét Thư Mục Tùy Chọn...</sys:String>
+    <sys:String x:Key="BtnScanSelectedDrive">Quét Ổ Đĩa</sys:String>
+    <sys:String x:Key="ChkMonitorFolders">Tự theo dõi các thư mục đã duyệt (.conf / .ovpn)</sys:String>
+    <sys:String x:Key="SrvMonitoredFoldersTitle">Thư Mục Đang Theo Dõi (Mọi Ổ Đĩa Được Duyệt)</sys:String>
+    <sys:String x:Key="BtnAddFolder">+ Thêm Thư Mục...</sys:String>
+    <sys:String x:Key="BtnAddCommonFolders">+ Downloads / Desktop / Docs</sys:String>
+    <sys:String x:Key="BtnRemoveFolder">Bỏ</sys:String>
+    <sys:String x:Key="SrvDragDropHint">Mẹo: Bạn cũng có thể kéo thả trực tiếp file .conf / .ovpn hoặc cả thư mục vào trang này.</sys:String>
+
 </ResourceDictionary>

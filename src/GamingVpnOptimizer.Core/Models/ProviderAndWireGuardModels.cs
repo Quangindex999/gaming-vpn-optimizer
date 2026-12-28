@@ -95,6 +95,14 @@ public sealed class ProviderDashboardSummary
     public string ConfigurationHealth { get; set; } = "No configurations imported yet";
 }
 
+public enum WireGuardRuntimeState
+{
+    NotInstalled = 0,
+    Ready = 1,
+    NeedsUpdate = 2,
+    Error = 3
+}
+
 /// <summary>
 /// WireGuard runtime detection, signature verification, update check, and repair diagnostics.
 /// </summary>
@@ -103,6 +111,7 @@ public sealed class WireGuardEngineStatus
     public const string OfficialInstallPageUrl = "https://www.wireguard.com/install/";
     public const string OfficialWindowsInstallerUrl = "https://download.wireguard.com/windows-client/wireguard-installer.exe";
 
+    public WireGuardRuntimeState RuntimeState { get; set; } = WireGuardRuntimeState.NotInstalled;
     public bool IsInstalled { get; set; }
     public string? ExecutablePath { get; set; }
     public string? WgCliPath { get; set; }

@@ -46,8 +46,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     public IReadOnlyList<ServerSelectionMode> SelectionModes { get; } = Enum.GetValues<ServerSelectionMode>();
     public IReadOnlyList<SmartConnectStrategy> Strategies { get; } = Enum.GetValues<SmartConnectStrategy>();
 
-    // Complete Feature Verification Matrix (Moved from About -> Settings > Advanced > Diagnostics)
+    // Complete Feature Verification Matrix (Moved from About -> Settings > Advanced > Diagnostics; searchable & filterable)
     public ObservableCollection<FeatureVerificationItem> VerificationMatrix { get; } = new();
+    public ObservableCollection<FeatureVerificationItem> FilteredVerificationMatrix { get; } = new();
+    public IReadOnlyList<string> VerificationStatusFilters { get; } = new[] { "All", "Tested", "Implemented", "RequiresExternalConfiguration", "Unsupported" };
+    [ObservableProperty] private string _verificationSearchQuery = string.Empty;
+    [ObservableProperty] private string _selectedVerificationFilter = "All";
 
     [ObservableProperty] private AppLanguage _language = AppLanguage.English;
     [ObservableProperty] private AppThemeMode _themeMode = AppThemeMode.Dark;
@@ -537,6 +541,33 @@ public sealed partial class SettingsViewModel : ObservableObject
         SaveStatusMessage = "Administrator prompt preference reset. The recommendation dialog will show again on next standard-user launch.";
     }
 
+    partial void OnVerificationSearchQueryChanged(string value) => ApplyVerificationFilter();
+    partial void OnSelectedVerificationFilterChanged(string value) => ApplyVerificationFilter();
+
+    private void ApplyVerificationFilter()
+    {
+        string q = (VerificationSearchQuery ?? string.Empty).Trim();
+        FilteredVerificationMatrix.Clear();
+        foreach (var item in VerificationMatrix)
+        {
+            bool statusMatch = string.Equals(SelectedVerificationFilter, "All", StringComparison.OrdinalIgnoreCase) ||
+                               string.Equals(item.Status.ToString(), SelectedVerificationFilter, StringComparison.OrdinalIgnoreCase);
+            bool textMatch = string.IsNullOrEmpty(q) ||
+                             item.FeatureName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                             item.Module.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                             item.Notes.Contains(q, StringComparison.OrdinalIgnoreCase);
+            if (statusMatch && textMatch)
+                FilteredVerificationMatrix.Add(item);
+        }
+    }
+
+    [RelayCommand]
+    private void ClearVerificationSearch()
+    {
+        VerificationSearchQuery = string.Empty;
+        SelectedVerificationFilter = "All";
+    }
+
     [RelayCommand]
     public async Task RefreshDiagnosticsMatrixAsync()
     {
@@ -562,6 +593,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         };
 
         foreach (var it in items) VerificationMatrix.Add(it);
+        ApplyVerificationFilter();
     }
 
     [RelayCommand]
@@ -581,7 +613,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var report = new
         {
             ExportedAtUtc = DateTimeOffset.UtcNow,
-            AppVersion = "2.6.0",
+            AppVersion = "2.7.0",
             OsVersion = Environment.OSVersion.VersionString,
             DotNetRuntime = Environment.Version.ToString(),
             IsElevatedAdmin = _optimizer.IsElevatedAdministrator(),
@@ -613,7 +645,7 @@ public sealed partial class AboutViewModel : ObservableObject
     [ObservableProperty] private string _updateStatusText = string.Empty;
     [ObservableProperty] private bool _isCheckingUpdates;
 
-    public string AppVersion => "2.6.0";
+    public string AppVersion => "2.7.0";
     public string BuildInfo => "Release x64 · Windows 10 / 11 · .NET 10";
     public string RuntimeInfo => $"{Environment.OSVersion.VersionString} · .NET {Environment.Version}";
     public string RepositoryUrl => "https://github.com/Quangindex999/gaming-vpn-optimizer";

@@ -63,6 +63,8 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
 
     // Startup Manager filter & selection (Module 2)
     [ObservableProperty] private string _startupSearchQuery = string.Empty;
+    [ObservableProperty] private bool _hasStartupSearchQuery;
+    [ObservableProperty] private bool _showStartupSearchBar;
     [ObservableProperty] private EnhancedStartupAppItem? _selectedStartupApp;
 
     // Storage selection & cleanup (Module 4)
@@ -314,10 +316,18 @@ public sealed partial class PerformanceDashboardViewModel : ObservableObject
         foreach (var sug in mem.CloseSuggestions) MemorySuggestions.Add(sug);
     }
 
-    partial void OnStartupSearchQueryChanged(string value) => ApplyStartupFilter();
+    partial void OnStartupSearchQueryChanged(string value)
+    {
+        HasStartupSearchQuery = !string.IsNullOrWhiteSpace(value);
+        ApplyStartupFilter();
+    }
+
+    [RelayCommand]
+    private void ClearStartupSearch() => StartupSearchQuery = string.Empty;
 
     private void ApplyStartupFilter()
     {
+        ShowStartupSearchBar = _allStartupApps.Count > 3 || !string.IsNullOrWhiteSpace(StartupSearchQuery);
         string q = (StartupSearchQuery ?? string.Empty).Trim();
         FilteredStartupApps.Clear();
         foreach (var item in _allStartupApps)

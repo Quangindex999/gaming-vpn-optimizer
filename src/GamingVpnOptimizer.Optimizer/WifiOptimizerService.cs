@@ -716,17 +716,40 @@ public sealed partial class WifiOptimizerService : IWifiOptimizerService
             }, null);
         }
 
-        // Wait briefly for Wi-Fi adapter to re-associate if the driver resets the link, then run post-change test
+        // Wait briefly for Wi-Fi adapter to re-associate if the driver resets the link
         await Task.Delay(2500, ct);
+
+        // Step 3: Read back ACTUAL driver configuration — NEVER claim change succeeded if driver rejected/reverted it!
+        var readBackProps = await GetSupportedAdapterSettingsAsync(interfaceName, ct);
+        var readBack = readBackProps.FirstOrDefault(p => p.RegistryKeyword.Equals(setting.RegistryKeyword, StringComparison.OrdinalIgnoreCase));
+        if (readBack is null || !readBack.CurrentDisplayValue.Equals(newDisplayValue, StringComparison.OrdinalIgnoreCase))
+        {
+            string actual = readBack?.CurrentDisplayValue ?? "Unreadable";
+            return (new OptimizationExecutionResult
+            {
+                OptimizationId = backupKey,
+                OptimizationName = setting.DisplayName,
+                Outcome = OptimizationApplyOutcome.Failed,
+                Message = $"Driver did not apply '{newDisplayValue}' — actual driver read-back remains '{actual}'."
+            }, null);
+        }
+
+        // Step 4 & 5: Verify current connection state (actual connected band) & run gateway latency/loss test
+        var liveDiag = await GetWifiDiagnosticsAsync(ct);
         var postTest = await RunQuickGatewayVerificationAsync(ct);
+        string bandNote = liveDiag.IsConnected
+            ? $" Connected band: {liveDiag.FrequencyBand} (Ch {liveDiag.Channel})."
+            : " Adapter reconnecting.";
+        string pingNote = postTest is { IsReachable: true }
+            ? $" Gateway ping: median {postTest.MedianMs:F1} ms, jitter {postTest.JitterMs:F1} ms, loss {postTest.PacketLossPercent:F0}%."
+            : " Gateway settling — re-test in a few seconds.";
 
         return (new OptimizationExecutionResult
         {
             OptimizationId = backupKey,
             OptimizationName = setting.DisplayName,
             Outcome = OptimizationApplyOutcome.Success,
-            Message = $"Changed '{setting.DisplayName}' from '{liveMatch.CurrentDisplayValue}' to '{newDisplayValue}'." +
-                      (postTest is { IsReachable: true } ? $" Post-change gateway ping: median {postTest.MedianMs:F1} ms, jitter {postTest.JitterMs:F1} ms, loss {postTest.PacketLossPercent:F0}%." : " Link settling — re-test connection if needed.")
+            Message = $"Verified driver read-back: '{setting.DisplayName}' = '{readBack.CurrentDisplayValue}'.{bandNote}{pingNote}"
         }, postTest);
     }
 

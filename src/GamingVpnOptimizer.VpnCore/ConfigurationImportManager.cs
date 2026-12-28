@@ -25,12 +25,20 @@ public sealed class ConfigurationImportManager : IConfigurationImportManager
     private readonly INetworkDiagnosticsService _diagnostics;
     private readonly IReadOnlyList<IProviderProfileAdapter> _adapters;
     private readonly ConcurrentDictionary<string, DateTimeOffset> _recentEvents = new(StringComparer.OrdinalIgnoreCase);
-
-    private FileSystemWatcher? _watcher;
+    private readonly List<FileSystemWatcher> _watchers = new();
+    private readonly List<string> _watchedFolders = new();
+    private readonly object _watcherLock = new();
     private bool _disposed;
 
-    public string ActiveWatchedFolder { get; private set; } = string.Empty;
-    public bool IsWatching => _watcher is not null && _watcher.EnableRaisingEvents;
+    public string ActiveWatchedFolder => _watchedFolders.FirstOrDefault() ?? string.Empty;
+    public IReadOnlyList<string> ActiveWatchedFolders
+    {
+        get { lock (_watcherLock) return _watchedFolders.ToList(); }
+    }
+    public bool IsWatching
+    {
+        get { lock (_watcherLock) return _watchers.Any(w => w.EnableRaisingEvents); }
+    }
     public event Action<ParsedConfigCandidate>? NewConfigurationDetected;
 
     public ConfigurationImportManager(
@@ -56,6 +64,86 @@ public sealed class ConfigurationImportManager : IConfigurationImportManager
         string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string downloads = Path.Combine(userProfile, "Downloads");
         return Directory.Exists(downloads) ? downloads : userProfile;
+    }
+
+    public static IReadOnlyList<string> GetDefaultSuggestedFolders()
+    {
+        var folders = new List<string>();
+        string downloads = GetDefaultDownloadsFolder();
+        string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+        foreach (string dir in new[] { downloads, desktop, documents })
+        {
+            if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir) &&
+                !folders.Contains(dir, StringComparer.OrdinalIgnoreCase))
+            {
+                folders.Add(dir);
+            }
+        }
+        return folders;
+    }
+
+    /// <summary>
+    /// Security &amp; scope guard: strictly forbids scanning Windows system directories,
+    /// installed application directories, or other Windows user accounts.
+    /// </summary>
+    public static bool IsSafeDirectoryToScan(string directoryPath, bool allowAppData = false)
+    {
+        if (string.IsNullOrWhiteSpace(directoryPath))
+            return false;
+
+        string full;
+        try { full = Path.GetFullPath(directoryPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar); }
+        catch { return false; }
+
+        string? root = Path.GetPathRoot(full)?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (string.IsNullOrWhiteSpace(root))
+            return false;
+
+        string relative = full.Length > root.Length
+            ? full[(root.Length + 1)..]
+            : string.Empty;
+
+        if (!string.IsNullOrEmpty(relative))
+        {
+            string topSegment = relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries)[0];
+            string[] forbiddenTopDirs =
+            {
+                "Windows", "Program Files", "Program Files (x86)", "ProgramData",
+                "$Recycle.Bin", "System Volume Information", "Recovery", "PerfLogs",
+                "MSOCache", "Intel", "AMD", "NVIDIA", "Windows.old", "Config.Msi"
+            };
+            if (forbiddenTopDirs.Any(f => topSegment.Equals(f, StringComparison.OrdinalIgnoreCase)))
+                return false;
+
+            // Block accessing other Windows user accounts under C:\Users\<OtherUser>
+            if (topSegment.Equals("Users", StringComparison.OrdinalIgnoreCase))
+            {
+                string currentUserProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string usersRoot = Path.Combine(root + Path.DirectorySeparatorChar, "Users");
+
+                // Allow C:\Users only to traverse into the current user's profile; block other accounts
+                if (!full.Equals(usersRoot, StringComparison.OrdinalIgnoreCase) &&
+                    !full.Equals(currentUserProfile, StringComparison.OrdinalIgnoreCase) &&
+                    !full.StartsWith(currentUserProfile + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+
+            // Skip noisy hidden/system folders like AppData (during recursive drive scans), .git, node_modules
+            foreach (string seg in relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if ((!allowAppData && seg.Equals("AppData", StringComparison.OrdinalIgnoreCase)) ||
+                    seg.Equals(".git", StringComparison.OrdinalIgnoreCase) ||
+                    seg.Equals("node_modules", StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     public async Task<ParsedConfigCandidate> InspectFileAsync(string filePath, CancellationToken ct = default)
@@ -160,19 +248,105 @@ public sealed class ConfigurationImportManager : IConfigurationImportManager
     }
 
     public async Task<IReadOnlyList<ParsedConfigCandidate>> ScanFolderAsync(string folderPath, CancellationToken ct = default)
+        => await ScanFoldersAsync(new[] { folderPath }, recursive: false, maxFiles: 100, ct);
+
+    public async Task<IReadOnlyList<ParsedConfigCandidate>> ScanCommonUserFoldersAsync(CancellationToken ct = default)
+        => await ScanFoldersAsync(GetDefaultSuggestedFolders(), recursive: false, maxFiles: 150, ct);
+
+    public async Task<IReadOnlyList<ParsedConfigCandidate>> ScanDriveSafelyAsync(string driveRoot, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
+        if (string.IsNullOrWhiteSpace(driveRoot) || !Directory.Exists(driveRoot))
             return Array.Empty<ParsedConfigCandidate>();
 
-        var files = Directory.EnumerateFiles(folderPath, "*.*", SearchOption.TopDirectoryOnly)
-            .Where(f => f.EndsWith(".conf", StringComparison.OrdinalIgnoreCase) ||
-                        f.EndsWith(".ovpn", StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(File.GetLastWriteTimeUtc)
-            .Take(100)
+        return await ScanFoldersAsync(new[] { driveRoot }, recursive: true, maxFiles: 250, ct);
+    }
+
+    public async Task<IReadOnlyList<ParsedConfigCandidate>> ScanFoldersAsync(
+        IEnumerable<string> folderPaths,
+        bool recursive = false,
+        int maxFiles = 200,
+        CancellationToken ct = default)
+    {
+        var discoveredFiles = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string rawFolder in folderPaths.Where(f => !string.IsNullOrWhiteSpace(f)))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!Directory.Exists(rawFolder)) continue;
+            if (recursive && !IsSafeDirectoryToScan(rawFolder)) continue;
+
+            if (!recursive)
+            {
+                try
+                {
+                    foreach (string f in Directory.EnumerateFiles(rawFolder, "*.*", SearchOption.TopDirectoryOnly))
+                    {
+                        if (discoveredFiles.Count >= maxFiles) break;
+                        if ((f.EndsWith(".conf", StringComparison.OrdinalIgnoreCase) ||
+                             f.EndsWith(".ovpn", StringComparison.OrdinalIgnoreCase)) &&
+                            seen.Add(f))
+                        {
+                            discoveredFiles.Add(f);
+                        }
+                    }
+                }
+                catch { }
+            }
+            else
+            {
+                // Bounded, safe BFS traversal skipping Windows/Program Files/other user profiles/reparse points
+                var queue = new Queue<(string Path, int Depth)>();
+                queue.Enqueue((rawFolder, 0));
+                const int maxDepth = 5;
+
+                while (queue.Count > 0 && discoveredFiles.Count < maxFiles)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var (cur, depth) = queue.Dequeue();
+                    if (!IsSafeDirectoryToScan(cur)) continue;
+
+                    try
+                    {
+                        foreach (string f in Directory.EnumerateFiles(cur, "*.*", SearchOption.TopDirectoryOnly))
+                        {
+                            if (discoveredFiles.Count >= maxFiles) break;
+                            if ((f.EndsWith(".conf", StringComparison.OrdinalIgnoreCase) ||
+                                 f.EndsWith(".ovpn", StringComparison.OrdinalIgnoreCase)) &&
+                                seen.Add(f))
+                            {
+                                discoveredFiles.Add(f);
+                            }
+                        }
+
+                        if (depth < maxDepth)
+                        {
+                            foreach (string sub in Directory.EnumerateDirectories(cur))
+                            {
+                                if (!IsSafeDirectoryToScan(sub)) continue;
+                                try
+                                {
+                                    var attrs = File.GetAttributes(sub);
+                                    if ((attrs & FileAttributes.ReparsePoint) != 0 || (attrs & FileAttributes.System) != 0)
+                                        continue;
+                                }
+                                catch { continue; }
+                                queue.Enqueue((sub, depth + 1));
+                            }
+                        }
+                    }
+                    catch { }
+                }
+            }
+        }
+
+        var ordered = discoveredFiles
+            .OrderByDescending(f => { try { return File.GetLastWriteTimeUtc(f); } catch { return DateTime.MinValue; } })
+            .Take(maxFiles)
             .ToList();
 
-        var results = new List<ParsedConfigCandidate>(files.Count);
-        foreach (string file in files)
+        var results = new List<ParsedConfigCandidate>(ordered.Count);
+        foreach (string file in ordered)
         {
             ct.ThrowIfCancellationRequested();
             results.Add(await InspectFileAsync(file, ct));
@@ -583,42 +757,56 @@ public sealed class ConfigurationImportManager : IConfigurationImportManager
     }
 
     public void StartWatchingFolder(string folderPath)
+        => StartWatchingFolders(string.IsNullOrWhiteSpace(folderPath) ? Array.Empty<string>() : new[] { folderPath });
+
+    public void StartWatchingFolders(IEnumerable<string> folderPaths)
     {
         StopWatching();
-        if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
-            return;
+        var distinct = folderPaths
+            .Where(f => !string.IsNullOrWhiteSpace(f) && Directory.Exists(f) && IsSafeDirectoryToScan(f, allowAppData: true))
+            .Select(f => Path.GetFullPath(f).TrimEnd(Path.DirectorySeparatorChar))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
-        ActiveWatchedFolder = folderPath;
-        try
+        lock (_watcherLock)
         {
-            _watcher = new FileSystemWatcher(folderPath)
+            foreach (string folder in distinct)
             {
-                IncludeSubdirectories = false,
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime,
-                EnableRaisingEvents = true
-            };
-            _watcher.Created += OnFileActivity;
-            _watcher.Renamed += OnFileRenamed;
-        }
-        catch
-        {
-            StopWatching();
+                try
+                {
+                    var w = new FileSystemWatcher(folder)
+                    {
+                        IncludeSubdirectories = false,
+                        NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.Size,
+                        EnableRaisingEvents = true
+                    };
+                    w.Created += OnFileActivity;
+                    w.Renamed += OnFileRenamed;
+                    _watchers.Add(w);
+                    _watchedFolders.Add(folder);
+                }
+                catch { }
+            }
         }
     }
 
     public void StopWatching()
     {
-        if (_watcher is not null)
+        lock (_watcherLock)
         {
-            try
+            foreach (var w in _watchers)
             {
-                _watcher.EnableRaisingEvents = false;
-                _watcher.Created -= OnFileActivity;
-                _watcher.Renamed -= OnFileRenamed;
-                _watcher.Dispose();
+                try
+                {
+                    w.EnableRaisingEvents = false;
+                    w.Created -= OnFileActivity;
+                    w.Renamed -= OnFileRenamed;
+                    w.Dispose();
+                }
+                catch { }
             }
-            catch { }
-            _watcher = null;
+            _watchers.Clear();
+            _watchedFolders.Clear();
         }
     }
 
@@ -633,22 +821,60 @@ public sealed class ConfigurationImportManager : IConfigurationImportManager
             return;
 
         var now = DateTimeOffset.UtcNow;
-        if (_recentEvents.TryGetValue(fullPath, out var prev) && (now - prev) < TimeSpan.FromSeconds(3))
+        if (_recentEvents.TryGetValue(fullPath, out var prev) && (now - prev) < TimeSpan.FromSeconds(4))
             return;
         _recentEvents[fullPath] = now;
 
-        // Debounce 650ms so browsers finish writing/renaming .crdownload -> .conf before parsing
+        // Wait until browser download or copy operation fully completes (stable size + readable lock) before parsing
         _ = Task.Run(async () =>
         {
             try
             {
-                await Task.Delay(650);
-                if (!File.Exists(fullPath)) return;
+                bool ready = await WaitForFileWriteCompletionAsync(fullPath, TimeSpan.FromSeconds(4));
+                if (!ready || !File.Exists(fullPath)) return;
                 var candidate = await InspectFileAsync(fullPath);
                 NewConfigurationDetected?.Invoke(candidate);
             }
             catch { }
         });
+    }
+
+    private static async Task<bool> WaitForFileWriteCompletionAsync(string filePath, TimeSpan maxWait)
+    {
+        var deadline = DateTimeOffset.UtcNow + maxWait;
+        long previousLength = -1;
+        int stableChecks = 0;
+
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            try
+            {
+                if (!File.Exists(filePath)) return false;
+                var fi = new FileInfo(filePath);
+                if (fi.Length > 0)
+                {
+                    using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    if (fi.Length == previousLength)
+                    {
+                        stableChecks++;
+                        if (stableChecks >= 2)
+                            return true;
+                    }
+                    else
+                    {
+                        previousLength = fi.Length;
+                        stableChecks = 0;
+                    }
+                }
+            }
+            catch (IOException)
+            {
+                stableChecks = 0;
+            }
+            await Task.Delay(250);
+        }
+
+        return File.Exists(filePath) && previousLength > 0;
     }
 
     private static string ExtractOpenVpnDnsHint(string rawConfig)

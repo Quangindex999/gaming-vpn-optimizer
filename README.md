@@ -3,7 +3,7 @@
 [![Release](https://img.shields.io/github/v/release/Quangindex999/gaming-vpn-optimizer?style=flat-square&color=10B981)](https://github.com/Quangindex999/gaming-vpn-optimizer/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4?style=flat-square)](https://github.com/Quangindex999/gaming-vpn-optimizer/releases)
 [![Runtime](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat-square)](https://dotnet.microsoft.com/)
-[![Tests](https://img.shields.io/badge/xUnit%20Tests-53%2F53%20Passing-10B981?style=flat-square)](docs/TEST_AND_VERIFICATION_REPORT.md)
+[![Tests](https://img.shields.io/badge/xUnit%20Tests-55%2F55%20Passing-10B981?style=flat-square)](docs/TEST_AND_VERIFICATION_REPORT.md)
 
 **Native Windows 10/11 Gaming VPN Client, Network Laboratory, Roblox Mode, Laptop Wi-Fi Optimizer & Safe Windows Performance Suite.**
 
@@ -24,8 +24,8 @@ Built natively for **Windows 10 & Windows 11 (x64)** with **C# / .NET 10 WPF**, 
 
 ### 1. VPN Core, Auto Lowest Ping & Multi-Provider Management
 - **Auto Lowest Ping (Default ON)**: Clicking **CONNECT** performs fresh parallel multi-probe measurements (never trusting stale latency or geography), ranks by Median Ping, Jitter, and Packet Loss, verifies Public IP & DNS, and automatically falls back through the next-best servers on failure.
-- **Proton VPN Assisted Import (Free & Paid)**: Opens the official [Proton VPN Downloads Portal](https://account.protonvpn.com/downloads) (never asking for your Proton password), automatically detects downloaded `.conf` / `.ovpn` files via Downloads Watcher, validates syntax, prevents silent duplicate overwrites, and supports DPAPI-encrypted backup/restore.
-- **Signed WireGuard Engine Management**: Detects installed WireGuard version, downloads only from the official `download.wireguard.com` origin, verifies Authenticode + X.509 publisher signatures via `WinVerifyTrust`, and installs with official Windows UAC elevation.
+- **Global VPN Configuration Discovery & Proton VPN Assisted Import (Free & Paid)**: Opens the official [Proton VPN Downloads Portal](https://account.protonvpn.com/downloads) (never asking for your Proton password), monitors multiple user-approved folders on any drive (with Downloads / Desktop / Documents quick suggestions and file-write-completion wait), supports Drag-and-Drop `.conf` / `.ovpn` / folder import, explicit safe folder/drive scans (blocking Windows, Program Files, AppData, and other user accounts), duplicate protection, and DPAPI-encrypted backup/restore.
+- **Signed WireGuard Engine Management & Dashboard Status**: Compact clickable Dashboard status indicator (`WireGuard Ready · v...`, `Not Installed`, `Needs Update`, `Error`) powered by real binary/runtime verification, official `download.wireguard.com` origin allowlist, native `WinVerifyTrust` Authenticode + X.509 publisher checks, and UAC-elevated install.
 - **OpenVPN & Custom Provider API**: Supports WireGuard (`.conf`), OpenVPN (`.ovpn` UDP/TCP), and custom provider JSON APIs.
 - **Kill Switch & Split Tunneling**: Scoped Windows Firewall Kill Switch (with explicit confirmation and conditional emergency disable) plus WireGuard CIDR/LAN subnet split routing (with transparent disclosure that per-app split tunneling requires a signed WFP kernel driver).
 
@@ -42,11 +42,11 @@ Built natively for **Windows 10 & Windows 11 (x64)** with **C# / .NET 10 WPF**, 
 
 ### 4. Laptop Wi-Fi Gaming Optimizer
 - **Unified 8-Metric Overview**: Signal Strength, Frequency Band (`2.4 / 5 / 6 GHz`), Channel, Connection Stability, Gateway Ping, Internet Ping, Jitter, and Packet Loss — with collapsible **Adapter Details** (`BSSID`, `Driver`, `IP`, `DNS`, `Security`, `Rx/Tx Link Speed`).
-- **Safe Band Recommendation & Wi-Fi Profiles**: Recommends 5 GHz only when signal quality supports it; offers 6 GHz only when hardware supports Wi-Fi 6E/7; protects laptop battery life.
+- **Safe Band Recommendation & Read-Back Verified Wi-Fi Profiles**: Displays **Preferred Band Setting** separately from **Currently Connected Band**, preserves all 4 band preferences (`No Preference`, `2.4 GHz`, `5 GHz`, `6 GHz` when hardware-supported), reads back actual driver state after every change (never claiming success if the driver rejected it), and protects laptop battery life.
 - **Advanced Diagnostics**: Dynamically discovered driver properties (with backup & automatic post-change gateway verification), nearby channel congestion analyzer, and Before vs. After VPN gaming diagnostics.
 
 ### 5. Safe Windows Optimizer & Adaptive PC Performance
-- **Windows Optimizer**: Toggle switches strictly match verified actual Windows state (`Game Mode`, `Power Plan`, `Background Apps`, `Xbox Game DVR`, `Visual Effects`, `HAGS`, `NIC Power Saving`, `Flush DNS`, `Safe Temp Cleanup`) with staged pending indicators, global **Apply Changes**, **One-Click Optimize**, and **Restore Defaults** via SQLite backups.
+- **Windows Optimizer**: Toggle switches strictly match verified actual Windows state (`Game Mode`, `Power Plan`, `Background Apps`, `Xbox Game DVR`, `Visual Effects`, `HAGS`, `NIC Power Saving`, `Flush DNS`, `Safe Temp Cleanup`) with circular `ⓘ` icon tooltips, staged pending indicators, global **Apply Changes**, **One-Click Optimize**, expandable per-item rollback, and **Restore Defaults** via SQLite backups.
 - **PC Performance Overview**: Local-only hardware detection (`Lite` / `Balanced` / `Performance`), safe **Startup Manager** (never deletes entries; locks security/AV/VPN/drivers), **Memory Diagnostics**, **SSD/NVMe TRIM-aware Storage Optimization**, and **Adaptive Runtime Self-Tuning**.
 - **Adaptive Load Management (v2.4.0)**: Bounded priority task scheduler with permanent fast-lane priority for VPN Tunnel, Kill Switch, Reconnection, and active Roblox gaming, plus an opt-in 6-scenario synthetic stress test.
 
@@ -60,7 +60,7 @@ Built natively for **Windows 10 & Windows 11 (x64)** with **C# / .NET 10 WPF**, 
 
 ## Installation (Windows 10 / 11 x64)
 
-1. Download the latest **`GamingVpnOptimizer-Setup-2.6.0-x64.exe`** from [GitHub Releases](https://github.com/Quangindex999/gaming-vpn-optimizer/releases/latest).
+1. Download the latest **`GamingVpnOptimizer-Setup-2.7.0-x64.exe`** from [GitHub Releases](https://github.com/Quangindex999/gaming-vpn-optimizer/releases/latest).
 2. Run the installer and launch **Gaming VPN Optimizer**.
 3. Open **VPN Servers** → click **Download Configuration from Proton** (Free or Paid account) or **+ Import WG / OVPN** to add your real WireGuard (`.conf`) or OpenVPN (`.ovpn`) server configurations.
 4. Click **CONNECT** on the Dashboard to automatically scan and connect to the lowest-ping server.
@@ -83,7 +83,7 @@ GamingVpnOptimizer.sln
 │   ├── GamingVpnOptimizer.Optimizer/   # Safe Windows Optimizer, Laptop Wi-Fi Optimizer, Adaptive Hardware/System Service, Elevated Helper
 │   └── GamingVpnOptimizer.App/         # Fluent 2 WPF Desktop UI (12 modules, Light/Dark/System, Standard/Advanced, EN/VI, Tray, Auto-Updater)
 ├── tests/
-│   └── GamingVpnOptimizer.Tests/       # 53 automated xUnit tests
+│   └── GamingVpnOptimizer.Tests/       # 55 automated xUnit tests
 ├── samples/                            # Secret-free WireGuard, OpenVPN & Region DB templates
 ├── installer/                          # Inno Setup 6 script (GamingVpnOptimizer.iss)
 ├── scripts/                            # Release build automation (build-release.ps1)
@@ -105,7 +105,7 @@ dotnet test tests\GamingVpnOptimizer.Tests\GamingVpnOptimizer.Tests.csproj -c Re
 powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1 -SkipRestore
 ```
 
-See [`docs/TEST_AND_VERIFICATION_REPORT.md`](docs/TEST_AND_VERIFICATION_REPORT.md) for the complete Feature Verification Matrix, hardware compatibility matrix, and test results (**53/53 passing**).
+See [`docs/TEST_AND_VERIFICATION_REPORT.md`](docs/TEST_AND_VERIFICATION_REPORT.md) for the complete Feature Verification Matrix, hardware compatibility matrix, and test results (**55/55 passing**).
 
 ---
 
@@ -113,6 +113,7 @@ See [`docs/TEST_AND_VERIFICATION_REPORT.md`](docs/TEST_AND_VERIFICATION_REPORT.m
 
 | Version | Highlights |
 | :--- | :--- |
+| **[v2.7.0](CHANGELOG.md#v270--final-refinement-update-ui-settings--global-configuration-discovery)** | Simplified Split Tunneling, 5-section Advanced & Diagnostics (searchable collapsed Feature Verification hidden in Standard Mode), Windows Optimizer circular `ⓘ` info icons (no 3-dot rows), Wi-Fi Preferred vs. Connected Band + driver read-back verification, Startup search with placeholder/clear, Dashboard clickable WireGuard status pill, separated Servers toolbar + Drag-and-Drop + Multi-Folder/Drive Discovery, compact Theme popup (`55/55` tests) |
 | **[v2.6.0](CHANGELOG.md#v260--final-ui-cleanup-single-source-of-truth--session-lifecycle-audit)** | Final UI cleanup across all 12 pages & 5 Settings tabs, Standard/Advanced UI modes, Windows Optimizer actual-state toggle sync + staged Apply Changes, Wi-Fi 8-metric overview, PC Performance separation, Network Lab compact empty states, Connection History search/filter/pagination + stale-session lifecycle audit, single authoritative settings sync (`53/53` tests) |
 | **[v2.4.0](CHANGELOG.md#v240--adaptive-load-management--internal-stress-testing)** | Bounded priority `AdaptiveWorkloadScheduler`, VPN & active Roblox fast-lane protection, graceful degradation, and opt-in 6-scenario synthetic stress test |
 | **[v2.3.0](CHANGELOG.md#v230--proton-vpn-assisted-import--signed-wireguard-manager)** | Proton VPN Assisted Import (Free & Paid), automatic Downloads `.conf`/`.ovpn` watcher, DPAPI encrypted backup/restore, and Authenticode-verified WireGuard Engine Manager |

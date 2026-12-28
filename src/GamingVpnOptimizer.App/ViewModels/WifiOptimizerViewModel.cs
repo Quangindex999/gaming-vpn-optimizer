@@ -43,7 +43,8 @@ public sealed partial class WifiOptimizerViewModel : ObservableObject
     public IReadOnlyList<WifiGamingProfileType> WifiProfiles { get; } = Enum.GetValues<WifiGamingProfileType>();
     [ObservableProperty] private WifiGamingProfileType _selectedWifiProfile = WifiGamingProfileType.BalancedWifi;
     [ObservableProperty] private bool _explicitBatteryConsent;
-    [ObservableProperty] private string _postChangeTestSummary = "After any adapter property change, a live gateway latency & loss test runs automatically.";
+    [ObservableProperty] private string _currentPreferredBandSetting = "Driver Default";
+    [ObservableProperty] private string _postChangeTestSummary = "After any adapter property change, driver read-back and a live gateway latency/loss test run automatically.";
 
     // E. Channel Analysis
     [ObservableProperty] private WifiChannelAnalysisReport _channelReport = new();
@@ -109,6 +110,11 @@ public sealed partial class WifiOptimizerViewModel : ObservableObject
                 var props = await propsTask;
                 AdapterSettings.Clear();
                 foreach (var p in props) AdapterSettings.Add(p);
+
+                var prefBand = props.FirstOrDefault(p => p.Category == "Preferred Band");
+                CurrentPreferredBandSetting = prefBand is not null && !string.IsNullOrWhiteSpace(prefBand.CurrentDisplayValue)
+                    ? prefBand.CurrentDisplayValue
+                    : "Not exposed by driver";
 
                 ChannelReport = await chanTask;
                 NearbyNetworks.Clear();

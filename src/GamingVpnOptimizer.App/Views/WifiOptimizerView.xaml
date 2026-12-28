@@ -209,13 +209,39 @@
 
                                 <CheckBox Style="{StaticResource ToggleSwitchStyle}" Content="{DynamicResource OptBatteryConsentLabel}" IsChecked="{Binding ExplicitBatteryConsent}" Margin="0,2,0,14" />
 
+                                <!-- Separate Preferred Band Setting vs Currently Connected Band -->
+                                <Border Background="{DynamicResource BgSurfaceSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12">
+                                    <UniformGrid Columns="2">
+                                        <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="12,8">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource WifiPreferredBandLabel}" Style="{StaticResource CaptionTextStyle}" />
+                                                <TextBlock Text="{Binding CurrentPreferredBandSetting}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource InfoTextBrush}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Padding="12,8">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource WifiConnectedBandLabel}" Style="{StaticResource CaptionTextStyle}" />
+                                                <TextBlock FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource AccentTextBrush}" Margin="0,2,0,0">
+                                                    <Run Text="{Binding Diagnostics.FrequencyBand, Mode=OneWay}" /><Run Text=" · Ch " /><Run Text="{Binding Diagnostics.Channel, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                </Border>
+
                                 <TextBlock Text="{DynamicResource WifiQuickBandTitle}" Style="{StaticResource FieldLabelStyle}" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                <WrapPanel Margin="0,0,0,8">
-                                    <Button Content="No Preference" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="NoPreference" Margin="0,0,8,4" />
-                                    <Button Content="Prefer 2.4 GHz" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="2.4GHz" Margin="0,0,8,4" />
-                                    <Button Content="Prefer 5 GHz" Style="{StaticResource TonalButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="5GHz" Margin="0,0,8,4" />
-                                    <Button Content="Prefer 6 GHz" Style="{StaticResource TonalButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="6GHz" IsEnabled="{Binding BandRecommendation.CanOffer6Ghz}" Margin="0,0,0,4" />
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Content="No Preference" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="NoPreference" Margin="0,0,8,4"
+                                            ToolTip="Allow adapter and driver to select band automatically." />
+                                    <Button Content="Prefer 2.4 GHz" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="2.4GHz" Margin="0,0,8,4"
+                                            ToolTip="Prioritize wider coverage and wall penetration." />
+                                    <Button Content="Prefer 5 GHz" Style="{StaticResource TonalButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="5GHz" Margin="0,0,8,4"
+                                            ToolTip="Prioritize higher throughput and lower interference when signal quality is adequate." />
+                                    <Button Content="Prefer 6 GHz" Style="{StaticResource TonalButtonStyle}" Command="{Binding ApplyBandPreferenceCommand}" CommandParameter="6GHz" IsEnabled="{Binding BandRecommendation.CanOffer6Ghz}" Margin="0,0,8,4"
+                                            ToolTip="Available only when both wireless adapter and router support Wi-Fi 6E / Wi-Fi 7 (6 GHz)." />
+                                    <Button Content="{DynamicResource BtnRestoreDriverDefaults}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreAllWifiDefaultsCommand}" Margin="0,0,0,4" />
                                 </WrapPanel>
+                                <TextBlock Text="{DynamicResource WifiPreferredBandHonestyNote}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <TextBlock Text="{Binding PostChangeTestSummary}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>

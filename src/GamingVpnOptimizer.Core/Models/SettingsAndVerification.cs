@@ -76,8 +76,9 @@ public sealed class AppSettings
     public int? CustomScanConcurrency { get; set; }
     public int? CustomResourceMonitorSeconds { get; set; }
 
-    // v2.3.0: VPN Provider Assisted Import & Downloads Watcher
+    // v2.3.0 / v2.7.0: Global VPN Configuration Discovery & Multi-Folder Monitoring
     public string WatchedDownloadsFolder { get; set; } = string.Empty;
+    public List<string> MonitoredConfigFolders { get; set; } = new();
     public bool MonitorDownloadsForVpnConfigs { get; set; } = true;
     public bool AutoImportDetectedConfigs { get; set; } = false;
 }

@@ -15,6 +15,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly ISettingsStore _settingsStore;
     private readonly IWindowsOptimizerService _optimizer;
     private readonly INetworkDiagnosticsService _diagnostics;
+    private readonly IWireGuardEngineManager _wireGuardManager;
     private readonly LocalizationService _localization;
     private readonly AdaptiveRuntimeController _adaptiveController;
     private readonly UiModeService _uiMode;
@@ -88,7 +89,9 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty] private string _scanBestCandidate = "—";
     [ObservableProperty] private double _scanProgressPercent;
 
-    // Engine readiness notice
+    // Compact Inline WireGuard Status Pill (Actual runtime + version detection; click -> Settings > Protocol & DNS)
+    [ObservableProperty] private string _wireGuardInlineStatus = "Checking WireGuard...";
+    [ObservableProperty] private WireGuardRuntimeState _wireGuardRuntimeState = WireGuardRuntimeState.NotInstalled;
     [ObservableProperty] private string _engineReadinessSummary = string.Empty;
     [ObservableProperty] private bool _hasEngineWarning;
     [ObservableProperty] private string _connectButtonText = "CONNECT";
@@ -96,12 +99,14 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public Action? NavigateToSmartConnect { get; set; }
     public Action? NavigateToOptimizer { get; set; }
+    public Action? NavigateToProtocolSettings { get; set; }
 
     public DashboardViewModel(
         IVpnEngine vpnEngine,
         ISettingsStore settingsStore,
         IWindowsOptimizerService optimizer,
         INetworkDiagnosticsService diagnostics,
+        IWireGuardEngineManager wireGuardManager,
         LocalizationService localization,
         AdaptiveRuntimeController adaptiveController,
         UiModeService uiMode)
@@ -110,6 +115,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         _settingsStore = settingsStore;
         _optimizer = optimizer;
         _diagnostics = diagnostics;
+        _wireGuardManager = wireGuardManager;
         _localization = localization;
         _adaptiveController = adaptiveController;
         _uiMode = uiMode;
@@ -441,23 +447,37 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public async Task RefreshEngineReadinessAsync()
     {
+        var settings = await _settingsStore.LoadAsync();
+        var wgStatus = await _wireGuardManager.InspectInstallationAsync(settings);
         var (wg, _, ovpn, _) = await _vpnEngine.GetEngineReadinessAsync();
         bool vi = _localization.IsVietnamese;
 
+        WireGuardRuntimeState = wgStatus.RuntimeState;
+        WireGuardInlineStatus = wgStatus.RuntimeState switch
+        {
+            WireGuardRuntimeState.Ready => $"WireGuard Ready · v{wgStatus.InstalledVersion}",
+            WireGuardRuntimeState.NeedsUpdate => $"WireGuard Needs Update · v{wgStatus.InstalledVersion}",
+            WireGuardRuntimeState.Error => vi ? "WireGuard Lỗi Runtime" : "WireGuard Error",
+            _ => vi ? "WireGuard Chưa Cài" : "WireGuard Not Installed"
+        };
+
+        // Never restore large banner when WireGuard or OpenVPN is available
         if (wg || ovpn)
         {
-            // Keep Dashboard free of executable paths & redundant diagnostics (available in Settings > Protocol & DNS).
             EngineReadinessSummary = string.Empty;
             HasEngineWarning = false;
         }
         else
         {
             EngineReadinessSummary = vi
-                ? "Chưa cài WireGuard hoặc OpenVPN. Vào Máy Chủ VPN hoặc Cài Đặt > Giao Thức & DNS để cài đặt."
-                : "WireGuard or OpenVPN is not installed yet. Install it from VPN Servers or Settings > Protocol & DNS.";
+                ? "Chưa cài WireGuard hoặc OpenVPN. Nhấn vào trạng thái WireGuard phía trên để cài đặt."
+                : "WireGuard or OpenVPN is not installed. Click the WireGuard status indicator above to install.";
             HasEngineWarning = true;
         }
     }
+
+    [RelayCommand]
+    private void OpenProtocolSettings() => NavigateToProtocolSettings?.Invoke();
 
     [RelayCommand]
     private async Task CopyIpAsync()

@@ -438,4 +438,37 @@
     <sys:String x:Key="SetCustomExePathsTitle">Custom Engine Executable Paths (Advanced)</sys:String>
     <sys:String x:Key="SetDiagPathsTitle">Local Configuration &amp; Diagnostic Paths</sys:String>
 
+    <!-- v2.7.0: Final Refinement Update -->
+    <sys:String x:Key="SetSplitTitleShort">WireGuard Subnet Split Tunneling</sys:String>
+    <sys:String x:Key="SetEnableSplitShort">Custom WireGuard AllowedIPs</sys:String>
+    <sys:String x:Key="SetExcludeLanShort">Exclude Local Network (LAN)</sys:String>
+    <sys:String x:Key="SetSplitCidrTooltip">Controls WireGuard AllowedIPs CIDRs routed through the VPN tunnel. Traffic outside these CIDRs goes directly through your ISP.</sys:String>
+    <sys:String x:Key="SetSplitSubnetSupported">Subnet-based routing: Supported</sys:String>
+    <sys:String x:Key="SetSplitPerAppUnsupported">Per-application routing: Unsupported</sys:String>
+    <sys:String x:Key="SetSecPrivacy">Privacy</sys:String>
+    <sys:String x:Key="SetPrivacyShortNote">Imported keys and credentials stay encrypted locally via Windows DPAPI and are never uploaded or logged.</sys:String>
+    <sys:String x:Key="SetSecPermissions">Permissions</sys:String>
+    <sys:String x:Key="SetSecMaintenance">Maintenance</sys:String>
+    <sys:String x:Key="SetSecDiagnostics">Diagnostics</sys:String>
+    <sys:String x:Key="SetSecVerification">Feature Verification Matrix</sys:String>
+    <sys:String x:Key="SetVerificationSearchPlaceholder">Search features or modules...</sys:String>
+    <sys:String x:Key="OptRollbackSectionTitle">Manage Backed-Up Settings (Individual Restore)</sys:String>
+    <sys:String x:Key="OptRollbackHint">Backed-up Windows optimizations appear here when modified and can be restored individually or via Restore Defaults.</sys:String>
+    <sys:String x:Key="WifiPreferredBandLabel">Preferred Band Setting (Driver Preference)</sys:String>
+    <sys:String x:Key="WifiConnectedBandLabel">Currently Connected Band (Actual Link)</sys:String>
+    <sys:String x:Key="WifiPreferredBandHonestyNote">Preferred Band is a driver preference, not a guaranteed forced band. Every change is read back from the driver and verified with a gateway ping test.</sys:String>
+    <sys:String x:Key="BtnRestoreDriverDefaults">Restore Driver Defaults</sys:String>
+    <sys:String x:Key="PerfStartupSearchPlaceholder">Search applications...</sys:String>
+    <sys:String x:Key="DashWgStatusTooltip">Click to open Settings &gt; Protocol &amp; DNS for WireGuard install, update, or repair.</sys:String>
+    <sys:String x:Key="BtnScanMenu">Scan ▾</sys:String>
+    <sys:String x:Key="BtnScanCommonFolders">Scan Common User Folders</sys:String>
+    <sys:String x:Key="BtnScanSelectedFolder">Scan Selected Folder...</sys:String>
+    <sys:String x:Key="BtnScanSelectedDrive">Scan Drive</sys:String>
+    <sys:String x:Key="ChkMonitorFolders">Auto-monitor approved folders for .conf / .ovpn</sys:String>
+    <sys:String x:Key="SrvMonitoredFoldersTitle">Monitored Folders (Any Approved Drive)</sys:String>
+    <sys:String x:Key="BtnAddFolder">+ Add Folder...</sys:String>
+    <sys:String x:Key="BtnAddCommonFolders">+ Downloads / Desktop / Docs</sys:String>
+    <sys:String x:Key="BtnRemoveFolder">Remove</sys:String>
+    <sys:String x:Key="SrvDragDropHint">Tip: You can also drag and drop .conf / .ovpn files or a folder directly anywhere onto this page.</sys:String>
+
 </ResourceDictionary>
